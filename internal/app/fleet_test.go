@@ -170,101 +170,133 @@ func TestTwoServersKeepFirstStream(t *testing.T) {
 	}
 }
 
-func TestZCodeEndpointsRoundTrip(t *testing.T) {
-	raw := []byte(`{"schemaVersion":2,"config":{"providerOrder":["private"],"providerConfigRules":{"providerRules":[{"providerId":"private","config":{"custom":true}}]},"defaultModelSelection":{"providerId":"private","options":{"reasoningLevel":"high"}}}}`)
-	ep := []zEndpoint{{CloudVast, 1, 8080, 3001}, {CloudVast, 2, 8082, 3003}, {CloudQuickPod, 1, 8081, 3002}, {CloudQuickPod, 2, 8083, 3004}}
-	check := func(raw []byte) {
+func TestZCodeMigratesToSingleProvider(t *testing.T) {
+	raw := []byte(`{
+		"schemaVersion": 2,
+		"config": {
+			"providerOrder": ["llms-vast", "llms-quickpod", "llms-vast-2", "private"],
+			"providerConfigRules": {
+				"providerRules": [
+					{"providerId": "llms-vast", "providerName": "LLMS · Vast", "enabled": true, "config": {"api": {"baseUrl": "http://127.0.0.1:8080/v1"}}},
+					{"providerId": "llms-quickpod", "providerName": "LLMS · QuickPod", "enabled": true, "config": {"api": {"baseUrl": "http://127.0.0.1:8081/v1"}}},
+					{"providerId": "llms-vast-2", "providerName": "Vast · Сервер 2", "enabled": true, "config": {"api": {"baseUrl": "http://127.0.0.1:8082/v1"}}},
+					{"providerId": "private", "config": {"custom": true}}
+				]
+			},
+			"modelConfigRules": {
+				"providerModelRules": [
+					{"providerId": "llms-vast", "modelId": "sc117-abliterated-iq3_xxs", "config": {"enabled": true}},
+					{"providerId": "llms-quickpod-2", "modelId": "sc117-abliterated-iq3_xxs", "config": {"enabled": true}},
+					{"modelId": "qwen4-gsq-rco-iq3xxs-uncensored", "config": {"enabled": true}}
+				]
+			},
+			"defaultModelSelection": {"providerId": "private", "options": {"reasoningLevel": "high"}}
+		}
+	}`)
+	const baseURL = "http://127.0.0.1:17841/v1"
+	const apiKey = "llms-test-key-123"
+
+	check := func(input []byte) {
 		t.Helper()
-		b, err := updateZCode(raw, ep)
+		b, err := updateZCodeRouter(input, baseURL, apiKey)
 		if err != nil {
 			t.Fatal(err)
 		}
-		again, err := updateZCode(b, ep)
+		again, err := updateZCodeRouter(b, baseURL, apiKey)
 		if err != nil || string(again) != string(b) {
 			t.Fatal("sync not idempotent", err)
 		}
-		for _, p := range ep {
-			if !strings.Contains(string(b), slotID(p.cloud, p.n)) || !strings.Contains(string(b), fmt.Sprintf(":%d/v1", p.port)) {
-				t.Fatal(p)
+		for _, legacy := range []string{"llms-vast", "llms-vast-2", "llms-quickpod", "llms-quickpod-2"} {
+			if strings.Contains(string(b), `"`+legacy+`"`) {
+				t.Fatalf("legacy provider %s still present after migration", legacy)
 			}
 		}
-		var old, new map[string]any
-		json.Unmarshal(raw, &old)
-		json.Unmarshal(b, &new)
-		oldCfg, newCfg := old["config"].(map[string]any), new["config"].(map[string]any)
+		var oldDoc, newDoc map[string]any
+		_ = json.Unmarshal(input, &oldDoc)
+		_ = json.Unmarshal(b, &newDoc)
+		oldCfg, newCfg := oldDoc["config"].(map[string]any), newDoc["config"].(map[string]any)
 		providerRows := newCfg["providerConfigRules"].(map[string]any)["providerRules"].([]any)
 		modelRows := newCfg["modelConfigRules"].(map[string]any)["providerModelRules"].([]any)
-		managed := map[string]bool{}
-		for _, ep := range ep {
-			id := slotID(ep.cloud, ep.n)
-			managed[id] = true
+
+		llmsCount := 0
+		for _, row := range providerRows {
+			r := row.(map[string]any)
+			if r["providerId"] != RouterProviderID {
+				continue
+			}
+			llmsCount++
+			cfg := r["config"].(map[string]any)
+			api := cfg["api"].(map[string]any)
+			if api["type"] != "openai-chat-completions" || api["baseUrl"] != baseURL || cfg["access"].(map[string]any)["apiKey"] != apiKey {
+				t.Fatalf("unexpected router provider config: %+v", cfg)
+			}
+		}
+		if llmsCount != 1 {
+			t.Fatalf("expected 1 llms provider, got %d", llmsCount)
+		}
+
+		for model, levels := range map[string][]string{
+			"qwen4-gsq-rco-iq3xxs-uncensored": {"none", "low", "high", "xhigh"},
+			"sc117-abliterated-iq3_xxs":       {"none", "low", "medium", "high"},
+		} {
 			count := 0
-			for _, row := range providerRows {
+			for _, row := range modelRows {
 				r := row.(map[string]any)
-				if r["providerId"] != id {
+				if r["providerId"] != RouterProviderID || r["modelId"] != model {
 					continue
 				}
 				count++
 				cfg := r["config"].(map[string]any)
-				api := cfg["api"].(map[string]any)
-				if api["type"] != "openai-chat-completions" || api["baseUrl"] != fmt.Sprintf("http://127.0.0.1:%d/v1", ep.port) || cfg["access"].(map[string]any)["apiKey"] != "local" {
-					t.Fatal("provider", id)
+				props := cfg["properties"].(map[string]any)
+				if props["contextWindow"] != float64(262144) || props["supportsToolCall"] != true || props["inputFormat"].(map[string]any)["supportsImage"] != (model == "qwen4-gsq-rco-iq3xxs-uncensored") {
+					t.Fatal("capabilities", model)
+				}
+				opts := cfg["optionSpecs"].(map[string]any)["reasoningLevel"].(map[string]any)["values"].([]any)
+				for _, level := range levels {
+					if !slices.Contains(opts, any(level)) {
+						t.Fatal(model, level)
+					}
+				}
+				if len(opts) != len(levels) {
+					t.Fatal(model, opts)
 				}
 			}
 			if count != 1 {
-				t.Fatal("duplicate provider", id)
+				t.Fatal("model count", model, count)
 			}
-			for model, levels := range map[string][]string{"qwen4-gsq-rco-iq3xxs-uncensored": {"none", "low", "high", "xhigh"}, "sc117-abliterated-iq3_xxs": {"none", "low", "medium", "high"}} {
-				count = 0
-				for _, row := range modelRows {
-					r := row.(map[string]any)
-					if r["providerId"] != id || r["modelId"] != model {
-						continue
+		}
+
+		// Preserve third-party providers and global defaultModelSelection.
+		if oldPR, ok := oldCfg["providerConfigRules"].(map[string]any); ok {
+			if rows, ok := oldPR["providerRules"].([]any); ok {
+				for _, row := range rows {
+					id, _ := row.(map[string]any)["providerId"].(string)
+					if id != RouterProviderID && !isLegacyZCodeProvider(id) && !slices.ContainsFunc(providerRows, func(x any) bool { return reflect.DeepEqual(x, row) }) {
+						t.Fatal("unmanaged provider changed:", id)
 					}
-					count++
-					cfg := r["config"].(map[string]any)
-					props := cfg["properties"].(map[string]any)
-					if props["contextWindow"] != float64(262144) || props["supportsToolCall"] != true || props["inputFormat"].(map[string]any)["supportsImage"] != (model == "qwen4-gsq-rco-iq3xxs-uncensored") {
-						t.Fatal("capabilities", id, model)
-					}
-					opts := cfg["optionSpecs"].(map[string]any)["reasoningLevel"].(map[string]any)["values"].([]any)
-					for _, level := range levels {
-						if !slices.Contains(opts, any(level)) {
-							t.Fatal(id, model, level)
-						}
-					}
-					if len(opts) != len(levels) {
-						t.Fatal(id, model)
-					}
-				}
-				if count != 1 {
-					t.Fatal("model count", id, model, count)
 				}
 			}
 		}
-		for _, row := range oldCfg["providerConfigRules"].(map[string]any)["providerRules"].([]any) {
-			id, _ := row.(map[string]any)["providerId"].(string)
-			if !managed[id] && !slices.ContainsFunc(providerRows, func(x any) bool { return reflect.DeepEqual(x, row) }) {
-				t.Fatal("unmanaged provider changed")
+		if oldSel, ok := oldCfg["defaultModelSelection"].(map[string]any); ok {
+			oldPID, _ := oldSel["providerId"].(string)
+			newSel, _ := newCfg["defaultModelSelection"].(map[string]any)
+			if isLegacyZCodeProvider(oldPID) {
+				if newSel["providerId"] != RouterProviderID {
+					t.Fatalf("legacy defaultModelSelection provider %q did not migrate to %q", oldPID, RouterProviderID)
+				}
+			} else {
+				op, _ := json.Marshal(oldSel)
+				np, _ := json.Marshal(newSel)
+				if string(op) != string(np) {
+					t.Fatal("changed unmanaged selected model")
+				}
 			}
-		}
-		op, _ := json.Marshal(old["config"].(map[string]any)["defaultModelSelection"])
-		np, _ := json.Marshal(new["config"].(map[string]any)["defaultModelSelection"])
-		if string(op) != string(np) {
-			t.Fatal("changed selected model")
 		}
 	}
+
 	check(raw)
 	if path, e := zPath(); e == nil {
 		if b, e := os.ReadFile(path); e == nil {
-			copy := filepath.Join(t.TempDir(), "provider_config.json")
-			if e = os.WriteFile(copy, b, 0600); e != nil {
-				t.Fatal(e)
-			}
-			b, e = os.ReadFile(copy)
-			if e != nil {
-				t.Fatal(e)
-			}
 			check(b)
 		}
 	}
@@ -330,45 +362,147 @@ func TestNearOffersListEveryMismatch(t *testing.T) {
 
 func TestZCodeDefersAndBacksUp(t *testing.T) {
 	dir := t.TempDir()
-	c := NewPanel(dir, CloudVast)
 	path := filepath.Join(dir, "provider_config.json")
-	raw := []byte("{\"schemaVersion\":2,\"config\":{}}")
-	if real, e := zPath(); e == nil {
-		if b, e := os.ReadFile(real); e == nil {
-			raw = b
-		}
-	}
-	if err := writeJSON(c.path("config.json"), map[string]int{"local_port": 18591, "grafana_port": 18592}); err != nil {
+	raw := []byte(`{"schemaVersion":2,"config":{"providerOrder":["llms-vast"],"providerConfigRules":{"providerRules":[{"providerId":"llms-vast","config":{}}]}}}`)
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(path, raw, 0600); err != nil {
-		t.Fatal(err)
-	}
+	const routerURL = "http://127.0.0.1:17841/v1"
+	const key = "llms-key-test"
+
 	open := true
 	running := func() bool { return open }
-	if err := c.syncZCodeFile(path, running); err != nil {
+	pending, changed, err := SyncZCodeRouterFile(path, routerURL, key, running)
+	if err != nil {
 		t.Fatal(err)
 	}
 	saved, _ := os.ReadFile(path)
-	if string(saved) != string(raw) || !c.ZCodePending() {
-		t.Fatal("modified open configuration")
+	if string(saved) != string(raw) || !pending || changed {
+		t.Fatal("modified open configuration or wrong pending flag")
 	}
 	open = false
-	for range 2 {
-		if err := c.syncZCodeFile(path, running); err != nil {
+	for i := range 2 {
+		pending, changed, err = SyncZCodeRouterFile(path, routerURL, key, running)
+		if err != nil {
 			t.Fatal(err)
 		}
+		if i == 0 && (!changed || pending) {
+			t.Fatalf("first sync expected changed=true pending=false, got changed=%v pending=%v", changed, pending)
+		}
+		if i == 1 && (changed || pending) {
+			t.Fatalf("second sync should be no-op, got changed=%v pending=%v", changed, pending)
+		}
 	}
-	backups, _ := filepath.Glob(filepath.Join(dir, "provider_config.before-*.json"))
-	if len(backups) != 1 || c.ZCodePending() {
-		t.Fatal("wrong backup count or pending flag")
+	backups, _ := filepath.Glob(filepath.Join(dir, "provider_config.before-router-*.json"))
+	if len(backups) != 1 {
+		t.Fatalf("wrong backup count: %v", backups)
 	}
 	previous, err := os.ReadFile(backups[0])
 	if err != nil || string(previous) != string(raw) {
 		t.Fatal("invalid backup", err)
 	}
 	final, err := os.ReadFile(path)
-	if err != nil || !strings.Contains(string(final), "llms-quickpod-2") {
-		t.Fatal("new rules absent", err)
+	if err != nil || !strings.Contains(string(final), routerURL) || strings.Contains(string(final), `"llms-vast"`) {
+		t.Fatalf("unexpected final ZCode config: %s", string(final))
 	}
+}
+
+func TestParallelRentSameCloud(t *testing.T) {
+	rig := newRig(t, "", "downloading 1 из 28 ГБ")
+	c := NewPanel(rig.dir, CloudQuickPod)
+	cfg := c.Config()
+	cfg.Key = "local-test"
+	cfg.Template = "tpl-1"
+	base := 15000 + (os.Getpid()%2000)*8
+	for !portsFree(base, base+1) || !portsFree(base+2, base+3) {
+		base += 4
+	}
+	cfg.LocalPort, cfg.GrafanaPort = base, base+1
+	cfg.UsdRub = 83
+	cfg.RateDate = time.Now().Format("02.01.2006")
+	c.setConfig(cfg)
+	c.poll = time.Millisecond
+	c.rates = rig.srv.URL + "/rate"
+	c.Choose = func(context.Context, func(context.Context) (SelectionData, error)) (Offer, bool, error) {
+		return Offer{ID: "101", Model: Model, Dph: 0.1, Machine: 1, GPU: "RTX 3090"}, true, nil
+	}
+
+	signer, _, err := loadKey(c.path("ssh_key.pem"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	releaseReady := make(chan struct{})
+	var releaseOnce sync.Once
+	unblock := func() { releaseOnce.Do(func() { close(releaseReady) }) }
+	defer unblock()
+
+	firstBooting := make(chan struct{}, 4)
+	engine := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, `{"data":[{"id":%q}]}`, Model)
+	}))
+	defer engine.Close()
+
+	addr := sshd(t, signer.PublicKey(), strings.TrimPrefix(engine.URL, "http://"), func(cmd string) string {
+		if strings.HasPrefix(cmd, "cat /opt/llm/state") {
+			select {
+			case firstBooting <- struct{}{}:
+			default:
+			}
+			select {
+			case <-releaseReady:
+				return "ready\n"
+			case <-time.After(10 * time.Millisecond):
+				return "downloading 1 из 28 ГБ\n"
+			}
+		}
+		return "OK\n"
+	})
+	_, port, _ := net.SplitHostPort(addr)
+	q := c.p.(*QuickPod)
+	q.Base, q.Pause = rig.srv.URL, time.Millisecond
+	rig.fake.sshPort = port
+
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	// Launch first rental; it stays blocked in waitReady until releaseReady is closed.
+	err1 := make(chan error, 1)
+	go func() {
+		err1 <- c.UpWith(ctx, UpOptions{Additional: true})
+	}()
+	select {
+	case <-firstBooting:
+	case e := <-err1:
+		t.Fatalf("first rent exited early: %v", e)
+	case <-time.After(5 * time.Second):
+		t.Fatal("first rent did not reach waitReady")
+	}
+
+	// Launch second rental in the SAME cloud WITHOUT waiting for the first to finish waitReady.
+	err2 := make(chan error, 1)
+	go func() {
+		err2 <- c.UpWith(ctx, UpOptions{Additional: true})
+	}()
+
+	// Wait until both rentals are registered on distinct slots.
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		if len(c.Servers()) >= 2 && c.Servers()[0].ID != "" && c.Servers()[1].ID != "" {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	srvs := c.Servers()
+	if len(srvs) < 2 || srvs[0].ID == "" || srvs[1].ID == "" || srvs[0].ID == srvs[1].ID {
+		t.Fatalf("second parallel rent did not start while first was booting: %+v", srvs)
+	}
+
+	unblock()
+	if e := <-err1; e != nil {
+		t.Fatalf("first rent failed: %v", e)
+	}
+	if e := <-err2; e != nil {
+		t.Fatalf("second rent failed: %v", e)
+	}
+	_ = c.RemoveServer(ctx, "", true)
 }

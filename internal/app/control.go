@@ -28,6 +28,7 @@ import (
 type UpOptions struct {
 	resumeOnly bool
 	reconnect  bool
+	onRented   func()
 	Additional bool   `json:"additional,omitempty"`
 	Model      string `json:"model,omitempty"`
 	OfferID    string `json:"offer_id,omitempty"`
@@ -268,7 +269,7 @@ func (c *Core) UpWith(ctx context.Context, opts UpOptions) error {
 	if opts.OfferID != "" || opts.Cheapest {
 		choose = c.programmaticChoose(opts)
 	}
-	err := c.upWith(runCtx, choose)
+	err := c.upWith(runCtx, choose, opts.onRented)
 	if err != nil && runCtx.Err() == nil {
 		c.set("error", err.Error())
 	}
@@ -945,26 +946,10 @@ func (c *Core) Doctor(ctx context.Context) DoctorReport {
 		}
 	}
 
-	if c.fleet != nil {
-		ep, e := c.zEndpoints()
-		path, pe := zPath()
-		raw, re := os.ReadFile(path)
-		if e != nil || pe != nil || re != nil {
-			add("zcode_config", false, "конфигурация ZCode недоступна")
-		} else {
-			for _, target := range ep {
-				updated, e := updateZCode(raw, []zEndpoint{target})
-				ok := e == nil && bytes.Equal(updated, raw)
-				name := slotID(target.cloud, target.n)
-				msg := fmt.Sprintf("%s · API :%d · модели и reasoning", name, target.port)
-				if !ok {
-					msg += " · ожидается синхронизация"
-				}
-				add("zcode_"+name, ok, msg)
-			}
+	if c.fleet == nil {
+		if zCheck, ok, present := checkZCodeProvider(c.cloud, cfg.LocalPort); present {
+			add("zcode_config", ok, zCheck)
 		}
-	} else if zCheck, ok, present := checkZCodeProvider(c.cloud, cfg.LocalPort); present {
-		add("zcode_config", ok, zCheck)
 	}
 
 	allOK := true

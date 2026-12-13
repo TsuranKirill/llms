@@ -4,7 +4,7 @@
 > Репозиторий `https://github.com/TsuranKirill/llms` сделан публичным для бесплатных безлимитных сборок GitHub Actions (`image.yml` и `test.yml`). Всё, что попадает в Git (код, конфиги, тесты, бенчмарки, документация, сообщения коммитов), **видно всему интернету**.
 >
 > **Категорически запрещено коммитить, пушить или писать в файлах репозитория и коммитах:**
-> - любые API-ключи, токены, куки, пароли, приватные SSH-ключи и файлы состояния (`vast\`, `quickpod\`, `*.config.json`, `*.state.json`, `*.ssh_key.pem`, `llms.control.json`, `logs\`);
+> - любые API-ключи, токены, куки, пароли, приватные SSH-ключи и файлы состояния (`vast\`, `quickpod\`, `*.config.json`, `*.state.json`, `*.ssh_key.pem`, `llms.control.json`, `llms.router.key`, `logs\`);
 > - UUID личных шаблонов, приватные IP/адреса, личные email/логины и локальные пути с именем пользователя (`C:\Users\<user>\...`);
 > - любые секретные значения из переменных окружения, переписки или вывода команд.
 >
@@ -13,7 +13,7 @@
 Единый Go-проект (`https://github.com/TsuranKirill/llms`) для аренды GPU в облаках **Vast.ai** и **QuickPod**, запуска выбранной модели на официальном движке **Strata v0.2.30 (`0.1.79`)** с мониторингом (Prometheus/Loki/Alloy/Grafana) и пробросом OpenAI-совместимого API для ZCode.
 
 Управление идёт через два лёгких Go-бинарника без Win32 GUI (`lxn/walk` удалён):
-- **`llmsd.exe`** (`cmd/llmsd`) — фоновый демон со встроенной через `go:embed` веб-панелью на непопулярном локальном порту **`http://127.0.0.1:17840`** (SSE-стриминг, CSRF/Origin/Host защита, автозапуск через Планировщик Windows).
+- **`llmsd.exe`** (`cmd/llmsd`) — фоновый демон со встроенной через `go:embed` светлой веб-панелью на порту **`http://127.0.0.1:17840`** (SSE-стриминг, CSRF/Origin/Host защита, автозапуск через Планировщик Windows) и встроенным лёгким OpenAI-роутером для ZCode на порту **`http://127.0.0.1:17841/v1`** (`internal/router`, маршрутизация по полю `model`, least-inflight балансировка и KV-кэш липкость).
 - **`llms-cli.exe`** (`cmd/llms-cli`) — единая консольная утилита для агентов и терминала с 1:1 паритетом команд и автоматическим подключением к `llmsd.exe` через `llms.control.json`.
 
 ## Структура
@@ -29,7 +29,8 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
     llmd\                     управляющий демон внутри GPU-контейнера
   internal\
     app\                      ядро: CloudSpec, Provider (vast.go, quickpod.go), Fleet, Hub, SSH-туннели, ZCode sync, команды, doctor
-    web\                      HTTP/SSE API, CSRF-защита и встроенный SPA (static/*)
+    router\                   встроенный OpenAI-роутер (127.0.0.1:17841/v1) с маршрутизацией по model, least-inflight и KV-кэш липкостью
+    web\                      HTTP/SSE API, CSRF-защита и встроенный светлый SPA (static/*)
     cli\                      единый CLI (daemon.go + run.go)
     profiles\                 каталог моделей
   image\                      Dockerfile (Niko1221/Strata v0.2.30), model.json, qwen4-gsq-dflash2.json, monitoring\
@@ -47,6 +48,7 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
 | Что | Где |
 |---|---|
 | Веб-панель (localhost only) | `http://127.0.0.1:17840` (`llmsd.exe`, автозапуск `LLMSWebPanel`) |
+| Единый OpenAI-роутер ZCode | `http://127.0.0.1:17841/v1` (`internal\router\router.go`, ключ в `llms.router.key` в `.gitignore`) |
 | Настройки и ключ Vast | `vast\vast.config.json` (секрет, в `.gitignore`) |
 | Настройки, ключ QuickPod и UUID шаблона | `quickpod\quickpod.config.json` (секрет, в `.gitignore`) |
 | Шаблон QuickPod | console.quickpod.io -> Templates; образ `ghcr.io/tsurankirill/llms:latest`, mode docker, `-p 22:22` |
@@ -59,7 +61,7 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
 | Единый реестр команд (Web <-> CLI) | `internal\app\commands.go` (`Commands`, `ExecuteCommand`) |
 | Мост Daemon <-> CLI | `llms.control.json` (`internal\app\hub.go`) и `internal\cli\daemon.go` |
 | Настройки ZCode | `%USERPROFILE%\.zcode\v2\provider_config.json` (копии: `provider_config.before-*.json`) |
-| Порты (API / Grafana / Web UI) | Web UI `17840`; Vast `8080 / 3001` (слот 2: `8082 / 3003`); QuickPod `8081 / 3002` (слот 2: `8083 / 3004`) |
+| Порты (Web UI / Роутер / внутренние слоты) | Web UI `17840`; Роутер ZCode `17841` (единый провайдер `llms`); внутренние туннели Vast `8080/8082+`, QuickPod `8081/8083+`; Grafana `3001/3003+` и `3002/3004+` |
 | Основные модели в ZCode | `qwen4-gsq-rco-iq3xxs-uncensored` (с `supportsImage: true`), `sc117-abliterated-iq3_xxs`, контекст `262144` |
 
 ## Работа с CLI (`llms-cli.exe`)
@@ -67,7 +69,9 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
 Если запущен `llmsd.exe`, CLI автоматически общается с ним по `http://127.0.0.1:17840/api/v1/*` с Bearer-токеном из `llms.control.json`, поэтому веб-панель, SSH-туннели и CLI всегда синхронны.
 
 - `.\llms-cli.exe start [--open]` / `stop [--force]` / `open` / `health [--json]` — управление веб-демоном.
-- `.\llms-cli.exe status [--cloud vast|quickpod|all] [--json]` — сводка по облакам, машинам, балансам и курсу ЦБ.
+- `.\llms-cli.exe status [--cloud vast|quickpod|all] [--json]` — сводка по облакам, машинам, роутеру, балансам и курсу ЦБ.
+- `.\llms-cli.exe router [--json]` — статус единого роутера `127.0.0.1:17841/v1`, активные модели, `inflight` и счётчики запросов по машинам.
+- `.\llms-cli.exe zcode sync [--json]` — синхронизация единого провайдера `llms` в ZCode (при закрытом ZCode, с резервной копией).
 - `.\llms-cli.exe offers [--cloud all|vast|quickpod] [--model <id>] [--gpu "RTX 3090"] [--rejected] [--json]` — живые GPU-предложения в ₽/ч.
 - `.\llms-cli.exe doctor [--cloud all|vast|quickpod] [--json]` — read-only проверка ключей, ЦБ, балансов, GHCR `:latest`, портов и ZCode.
 - `.\llms-cli.exe logs [--cloud all|vast|quickpod] [--tail 80]` — чтение локального журнала.
@@ -88,7 +92,7 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
 ## Правила безопасности и эксплуатации
 
 - Все изменения фиксируются через `git-workflow`. Push, PR, merge, релиз — только с разрешения пользователя.
-- `vast\`, `quickpod\`, `*.config.json`, `*.state.json`, `*.ssh_key.pem`, `llms.control.json` — данные пользователя: не удалять, не перезаписывать, не коммитить; ключи никогда не выводить в логи, API, чат или коммиты.
+- `vast\`, `quickpod\`, `*.config.json`, `*.state.json`, `*.ssh_key.pem`, `llms.control.json`, `llms.router.key` — данные пользователя: не удалять, не перезаписывать, не коммитить; ключи никогда не выводить в логи, API, чат или коммиты.
 - Перед заменой `llmsd.exe` / `llms-cli.exe`: остановить `llmsd.exe` и убедиться, что арендованных машин нет.
 - Аренда машины — это деньги. Тестовые аренды — только по явной просьбе пользователя, после теста удалить машины и проверить через API, что ничего не осталось.
 - Настройки ZCode — правка только с резервной копией рядом и при закрытом ZCode.

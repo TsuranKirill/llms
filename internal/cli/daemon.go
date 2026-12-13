@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/TsuranKirill/llms/internal/app"
+	"github.com/TsuranKirill/llms/internal/router"
 )
 
 // DaemonClient communicates with a running llmsd instance via llms.control.json.
@@ -188,7 +189,9 @@ func printUnifiedUsage(w io.Writer, version string) {
   health [--json]                           проверить состояние веб-демона
 
 Основные команды (работают через llmsd или автономно):
-  status [--json]                           статус облаков, активных серверов, балансов и курса ЦБ
+  status [--json]                           статус облаков, активных серверов, балансов, роутера и курса ЦБ
+  router [--json]                           статус единого OpenAI-роутера ZCode и активных моделей
+  zcode sync [--json]                       синхронизировать единого провайдера LLMS в ZCode (при закрытом ZCode)
   offers [--model <id>] [--gpu <имя>] [--rejected] [--json]
                                             живые GPU-предложения в ₽/ч (сразу по обоим облакам)
   up --cloud <vast|quickpod> (<offer_id> | --cheapest) [--model <id>] [--gpu <имя>] [--wait] [--json]
@@ -546,6 +549,44 @@ func runViaDaemon(ctx context.Context, dc *DaemonClient, sub, cloudFlag string, 
 		}
 		return 0
 
+	case "router":
+		var res struct {
+			Router       router.Snapshot `json:"router"`
+			ZCodePending bool            `json:"zcode_pending"`
+			ZCodeError   string          `json:"zcode_error"`
+		}
+		if err := dc.Call(ctx, http.MethodGet, "/api/v1/router", nil, &res); err != nil {
+			fmt.Fprintf(stderr, "ошибка: %v\n", err)
+			return 1
+		}
+		if asJSON {
+			writeOutJSON(stdout, res)
+		} else {
+			printRouterStatus(stdout, res.Router, res.ZCodePending, res.ZCodeError)
+		}
+		return 0
+
+	case "zcode":
+		var res struct {
+			OK      bool `json:"ok"`
+			Pending bool `json:"pending"`
+			Changed bool `json:"changed"`
+		}
+		if err := dc.Call(ctx, http.MethodPost, "/api/v1/zcode/sync", map[string]any{}, &res); err != nil {
+			fmt.Fprintf(stderr, "ошибка синхронизации ZCode: %v\n", err)
+			return 1
+		}
+		if asJSON {
+			writeOutJSON(stdout, res)
+		} else if res.Pending {
+			fmt.Fprintln(stdout, "ZCode сейчас открыт. Закройте ZCode - синхронизация выполнится автоматически.")
+		} else if res.Changed {
+			fmt.Fprintln(stdout, "Настройки ZCode обновлены на единый роутер LLMS (резервная копия сохранена рядом).")
+		} else {
+			fmt.Fprintln(stdout, "Настройки ZCode уже синхронизированы.")
+		}
+		return 0
+
 	case "doctor":
 		q := url.Values{}
 		if cloudFlag != "" {
@@ -559,18 +600,7 @@ func runViaDaemon(ctx context.Context, dc *DaemonClient, sub, cloudFlag string, 
 		if asJSON {
 			writeOutJSON(stdout, rep)
 		} else {
-			for _, cl := range app.AllClouds() {
-				if dr, ok := rep.Clouds[string(cl)]; ok {
-					fmt.Fprintf(stdout, "=== Doctor: %s ===\n", dr.Cloud)
-					for _, ch := range dr.Checks {
-						tag := "[OK]  "
-						if !ch.OK {
-							tag = "[FAIL]"
-						}
-						fmt.Fprintf(stdout, "  %s %-15s %s\n", tag, ch.Name+":", ch.Detail)
-					}
-				}
-			}
+			printHubDoctor(stdout, rep)
 		}
 		if !rep.OK {
 			return 1
@@ -774,13 +804,37 @@ func runViaDaemon(ctx context.Context, dc *DaemonClient, sub, cloudFlag string, 
 
 func runStandaloneUnified(ctx context.Context, rootDir, version, sub, cloudFlag string, args []string, asJSON bool, stdout, stderr io.Writer) int {
 	if cloudFlag == "" || cloudFlag == "all" {
-		if sub == "status" || sub == "doctor" || sub == "offers" || sub == "logs" {
+		if sub == "status" || sub == "doctor" || sub == "offers" || sub == "logs" || sub == "router" || sub == "zcode" {
 			hub := app.NewHub(rootDir, version)
 			for _, cl := range app.AllClouds() {
 				p, _ := hub.Panel(cl)
 				_, _ = p.EnsureLoaded()
 			}
 			switch sub {
+			case "router":
+				rs := hub.RouterSnapshot()
+				if asJSON {
+					writeOutJSON(stdout, map[string]any{"router": rs})
+				} else {
+					printRouterStatus(stdout, rs, false, "")
+				}
+				return 0
+			case "zcode":
+				pending, changed, err := hub.SyncZCode()
+				if err != nil {
+					fmt.Fprintf(stderr, "ошибка синхронизации ZCode: %v\n", err)
+					return 1
+				}
+				if asJSON {
+					writeOutJSON(stdout, map[string]any{"ok": true, "pending": pending, "changed": changed})
+				} else if pending {
+					fmt.Fprintln(stdout, "ZCode сейчас открыт. Закройте ZCode и повторите llms-cli zcode sync.")
+				} else if changed {
+					fmt.Fprintln(stdout, "Настройки ZCode обновлены на единый роутер LLMS (резервная копия сохранена рядом).")
+				} else {
+					fmt.Fprintln(stdout, "Настройки ZCode уже синхронизированы.")
+				}
+				return 0
 			case "status":
 				st := hub.Status(ctx)
 				for _, cl := range app.AllClouds() {
@@ -798,18 +852,7 @@ func runStandaloneUnified(ctx context.Context, rootDir, version, sub, cloudFlag 
 				if asJSON {
 					writeOutJSON(stdout, rep)
 				} else {
-					for _, cl := range app.AllClouds() {
-						if dr, ok := rep.Clouds[string(cl)]; ok {
-							fmt.Fprintf(stdout, "=== Doctor: %s ===\n", dr.Cloud)
-							for _, ch := range dr.Checks {
-								tag := "[OK]  "
-								if !ch.OK {
-									tag = "[FAIL]"
-								}
-								fmt.Fprintf(stdout, "  %s %-15s %s\n", tag, ch.Name+":", ch.Detail)
-							}
-						}
-					}
+					printHubDoctor(stdout, rep)
 				}
 				if !rep.OK {
 					return 1
@@ -868,14 +911,81 @@ func writeOutJSON(w io.Writer, v any) {
 	_ = enc.Encode(v)
 }
 
+func printHubDoctor(w io.Writer, rep app.HubDoctor) {
+	if len(rep.Global) > 0 {
+		fmt.Fprintln(w, "=== Doctor: Роутер и ZCode ===")
+		for _, ch := range rep.Global {
+			tag := "[OK]  "
+			if !ch.OK {
+				tag = "[FAIL]"
+			}
+			fmt.Fprintf(w, "  %s %-15s %s\n", tag, ch.Name+":", ch.Detail)
+		}
+	}
+	for _, cl := range app.AllClouds() {
+		if dr, ok := rep.Clouds[string(cl)]; ok {
+			fmt.Fprintf(w, "=== Doctor: %s ===\n", dr.Cloud)
+			for _, ch := range dr.Checks {
+				tag := "[OK]  "
+				if !ch.OK {
+					tag = "[FAIL]"
+				}
+				fmt.Fprintf(w, "  %s %-15s %s\n", tag, ch.Name+":", ch.Detail)
+			}
+		}
+	}
+}
+
+func printRouterStatus(w io.Writer, rs router.Snapshot, zPending bool, zErr string) {
+	state := "остановлен"
+	if rs.Running {
+		state = "работает"
+	}
+	fmt.Fprintf(w, "Роутер ZCode: %s (%s)\n", rs.BaseURL, state)
+	if rs.Error != "" {
+		fmt.Fprintf(w, "Ошибка:       %s\n", rs.Error)
+	}
+	if zErr != "" {
+		fmt.Fprintf(w, "ZCode:        ошибка: %s\n", zErr)
+	} else if zPending {
+		fmt.Fprintln(w, "ZCode:        ожидается закрытие ZCode для синхронизации")
+	} else {
+		fmt.Fprintln(w, "ZCode:        провайдер LLMS")
+	}
+	if len(rs.ActiveModels) == 0 {
+		fmt.Fprintln(w, "Модели:       нет готовых серверов")
+	} else {
+		var parts []string
+		for _, m := range rs.ActiveModels {
+			parts = append(parts, fmt.Sprintf("%s (%d серв., в работе %d)", m.ID, m.Ready, m.Inflight))
+		}
+		fmt.Fprintf(w, "Модели:       %s\n", strings.Join(parts, "; "))
+	}
+	for _, u := range rs.Upstreams {
+		st := "booting"
+		if u.Ready {
+			st = "ready"
+		}
+		fmt.Fprintf(w, "  %-11s | %-32s | %-12s | %5.1f ₽/ч | %-7s | в работе: %d | всего: %d\n",
+			u.Key, u.Model, u.GPU, u.DphRUB, st, u.Inflight, u.RequestsTotal)
+	}
+}
+
 func printHubStatus(w io.Writer, st app.HubStatus) {
 	if st.Addr != "" {
-		fmt.Fprintf(w, "Веб-панель:  http://%s (llmsd PID %d, v%s)\n", st.Addr, st.PID, st.Version)
+		fmt.Fprintf(w, "Веб-панель:   http://%s (llmsd PID %d, v%s)\n", st.Addr, st.PID, st.Version)
 	} else {
-		fmt.Fprintln(w, "Веб-панель:  llmsd не запущен (автономная проверка)")
+		fmt.Fprintln(w, "Веб-панель:   llmsd не запущен (автономная проверка)")
+	}
+	if st.Router != nil {
+		state := "остановлен"
+		if st.Router.Running {
+			state = "работает"
+		}
+		fmt.Fprintf(w, "Роутер ZCode: %s (%s, активных моделей: %d)\n", st.Router.BaseURL, state, len(st.Router.ActiveModels))
 	}
 	if st.Rate > 0 {
-		fmt.Fprintf(w, "Курс ЦБ РФ:  1 $ = %.2f ₽ (%s)\n", st.Rate, st.RateDate)
+		fmt.Fprintf(w, "Курс ЦБ РФ:   1 $ = %.2f ₽ (%s)\n", st.Rate, st.RateDate)
 	}
 	for _, cl := range st.CloudOrder {
 		if rep, ok := st.Clouds[cl]; ok {
@@ -897,7 +1007,11 @@ func printCloudStatusSummary(w io.Writer, rep app.StatusReport, _ string) {
 		if s.ID == "" && s.Phase == "off" {
 			continue
 		}
-		fmt.Fprintf(w, "  #%d %s | %s | [%s] %s | API :%d | Grafana :%d\n", s.Number, s.ID, s.GPU, s.Phase, s.Message, s.API, s.Grafana)
+		rk := s.RouterKey
+		if rk == "" {
+			rk = fmt.Sprintf("slot-%d", s.Number)
+		}
+		fmt.Fprintf(w, "  #%d %s | %s | %s | [%s] %s | роутер %s | Grafana :%d\n", s.Number, s.ID, s.Model, s.GPU, s.Phase, s.Message, rk, s.Grafana)
 	}
 }
 

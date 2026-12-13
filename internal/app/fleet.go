@@ -45,6 +45,7 @@ type ServerInfo struct {
 	Grafana    int     `json:"grafana_port"`
 	Dph        float64 `json:"usd_per_hour"`
 	ProviderID string  `json:"zcode_provider"`
+	RouterKey  string  `json:"router_key,omitempty"`
 }
 
 func NewPanel(dir string, cloud Cloud) *Core {
@@ -203,7 +204,16 @@ func (f *Fleet) snapshot() []*Core { f.mu.Lock(); defer f.mu.Unlock(); return sl
 func (w *Core) serverInfo() ServerInfo {
 	v := w.View()
 	slot := w.slot
-	r := ServerInfo{Number: slot.number, API: slot.api, Grafana: slot.grafana, Phase: v.Phase, Message: v.Message, Model: v.Model, ProviderID: slotID(w.cloud, slot.number)}
+	r := ServerInfo{
+		Number:     slot.number,
+		API:        slot.api,
+		Grafana:    slot.grafana,
+		Phase:      v.Phase,
+		Message:    v.Message,
+		Model:      v.Model,
+		ProviderID: RouterProviderID,
+		RouterKey:  fmt.Sprintf("%s/%d", w.cloud, slot.number),
+	}
 	if len(v.Machines) > 0 {
 		m := v.Machines[0]
 		r.ID, r.GPU, r.Dph = m.ID, m.GPU, m.Dph
@@ -285,7 +295,7 @@ func (f *Fleet) vacant() (*Core, error) {
 	if err != nil {
 		return nil, err
 	}
-	other := map[int]bool{}
+	other := map[int]bool{17840: true, 17841: true}
 	for _, ep := range endpoints {
 		if ep.cloud != f.owner.cloud {
 			other[ep.port] = true
@@ -503,9 +513,11 @@ func (f *Fleet) up(ctx context.Context, opt UpOptions) error {
 	}
 	defer release()
 	if !f.addMu.TryLock() {
-		return errors.New("другой запуск ещё выполняется")
+		return errors.New("другой запуск ещё подтверждается в облаке, подождите пару секунд")
 	}
-	defer f.addMu.Unlock()
+	var releaseAddOnce sync.Once
+	unlockAdd := func() { releaseAddOnce.Do(func() { f.addMu.Unlock() }) }
+	defer unlockAdd()
 	if err := f.refresh(ctx); err != nil {
 		return err
 	}
@@ -518,7 +530,8 @@ func (f *Fleet) up(ctx context.Context, opt UpOptions) error {
 		}
 	}
 	w := f.defaultWorker()
-	if opt.Additional {
+	needNewSlot := opt.Additional || ((opt.OfferID != "" || opt.Cheapest) && !slotFree(w))
+	if needNewSlot {
 		f.refreshMu.Lock()
 		var err error
 		w, err = f.vacant()
@@ -534,6 +547,7 @@ func (f *Fleet) up(ctx context.Context, opt UpOptions) error {
 	if slotFree(w) && !portsFree(w.slot.api, w.slot.grafana) {
 		return fmt.Errorf("локальные порты %d/%d заняты", w.slot.api, w.slot.grafana)
 	}
+	opt.onRented = unlockAdd
 	return w.UpWith(ctx, opt)
 }
 func (f *Fleet) defaultWorker() *Core {

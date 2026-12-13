@@ -16,6 +16,7 @@ import (
 
 	"github.com/TsuranKirill/llms/internal/app"
 	"github.com/TsuranKirill/llms/internal/cli"
+	"github.com/TsuranKirill/llms/internal/router"
 	"github.com/TsuranKirill/llms/internal/web"
 )
 
@@ -200,6 +201,28 @@ func TestWebServerAPIRedactionCommandsAndSSE(t *testing.T) {
 		t.Fatalf("GET /api/v1/commands failed: status=%d", resp.StatusCode)
 	}
 
+	// GET /api/v1/router returns live router snapshot.
+	resp, err = http.Get(ts.URL + "/api/v1/router")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawRouter, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(rawRouter), `"base_url"`) {
+		t.Fatalf("GET /api/v1/router failed: status=%d body=%s", resp.StatusCode, rawRouter)
+	}
+
+	// GET /static/app.css serves light theme palette without dark backgrounds.
+	resp, err = http.Get(ts.URL + "/static/app.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawCSS, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(rawCSS), "color-scheme: light") || strings.Contains(string(rawCSS), "#0c0f14") {
+		t.Fatalf("expected light theme CSS, got status=%d", resp.StatusCode)
+	}
+
 	// SSE /api/v1/events immediately emits an initial status event.
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
@@ -226,6 +249,16 @@ func TestWebServerAPIRedactionCommandsAndSSE(t *testing.T) {
 func TestUnifiedCLIViaLiveDaemon(t *testing.T) {
 	stopped := make(chan struct{}, 1)
 	dir, hub, _ := setupTestHub(t)
+	rt, err := router.New(router.Config{Addr: "127.0.0.1:0", APIKey: "test-router-key", Source: hub})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := rt.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer rt.Close(context.Background())
+	hub.AttachRouter(rt, "test-router-key")
+
 	srv, err := web.NewServer(hub, "127.0.0.1:0", func() {
 		select {
 		case stopped <- struct{}{}:
@@ -264,6 +297,11 @@ func TestUnifiedCLIViaLiveDaemon(t *testing.T) {
 	code, out, errOut = runCLI("--cloud", "vast", "config", "--json")
 	if code != 0 || strings.Contains(out, "super-secret-vast-key-xyz") || !strings.Contains(out, `"api_key_set": true`) {
 		t.Fatalf("config failed or leaked key: code=%d out=%s err=%s", code, out, errOut)
+	}
+
+	code, out, errOut = runCLI("router", "--json")
+	if code != 0 || !strings.Contains(out, `"running": true`) || !strings.Contains(out, rt.BaseURL()) {
+		t.Fatalf("router CLI failed: code=%d out=%s err=%s", code, out, errOut)
 	}
 
 	code, out, errOut = runCLI("stop", "--json")

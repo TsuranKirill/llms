@@ -5,6 +5,8 @@ quickpod/
 *.state.json
 *.ssh_key.pem
 *.control.json
+llms.router.key
+*.key
 panel.lock
 logs/
 

@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/TsuranKirill/llms/internal/profiles"
+	"github.com/TsuranKirill/llms/internal/router"
 )
 
 // DefaultWebAddr is the unpopular loopback address for llmsd's web UI and API.
@@ -24,10 +25,11 @@ const maxHubLogLines = 600
 
 // DaemonControlInfo is written to llms.control.json (0600) while llmsd is running so llms-cli can talk to it.
 type DaemonControlInfo struct {
-	Addr    string `json:"addr"`
-	Token   string `json:"token"`
-	PID     int    `json:"pid"`
-	Version string `json:"version"`
+	Addr       string `json:"addr"`
+	RouterAddr string `json:"router_addr,omitempty"`
+	Token      string `json:"token"`
+	PID        int    `json:"pid"`
+	Version    string `json:"version"`
 }
 
 func DaemonControlPath(rootDir string) string {
@@ -110,6 +112,10 @@ type HubStatus struct {
 	Version        string                  `json:"version"`
 	PID            int                     `json:"pid"`
 	Addr           string                  `json:"addr,omitempty"`
+	RouterAddr     string                  `json:"router_addr,omitempty"`
+	Router         *router.Snapshot        `json:"router,omitempty"`
+	ZCodePending   bool                    `json:"zcode_pending,omitempty"`
+	ZCodeError     string                  `json:"zcode_error,omitempty"`
 	StartedAt      time.Time               `json:"started_at"`
 	UptimeSec      int64                   `json:"uptime_sec"`
 	Rate           float64                 `json:"usd_rub"`
@@ -145,9 +151,10 @@ type HubOffers struct {
 	RejectedCount int                     `json:"rejected_count"`
 }
 
-// HubDoctor aggregates doctor reports across one or all clouds.
+// HubDoctor aggregates doctor reports across one or all clouds plus global router/ZCode checks.
 type HubDoctor struct {
 	OK     bool                    `json:"ok"`
+	Global []DoctorCheck           `json:"global,omitempty"`
 	Clouds map[string]DoctorReport `json:"clouds"`
 }
 
@@ -159,15 +166,20 @@ type Hub struct {
 
 	panels map[Cloud]*Core
 
-	mu        sync.Mutex
-	addr      string
-	releases  []func()
-	cancel    context.CancelFunc
-	logs      map[Cloud][]LogEntry
-	subs      map[chan HubEvent]struct{}
-	wg        sync.WaitGroup
-	started   bool
-	onCloseFn func()
+	mu           sync.Mutex
+	addr         string
+	router       *router.Router
+	routerAddr   string
+	routerKey    string
+	zcodePending bool
+	zcodeErr     string
+	releases     []func()
+	cancel       context.CancelFunc
+	logs         map[Cloud][]LogEntry
+	subs         map[chan HubEvent]struct{}
+	wg           sync.WaitGroup
+	started      bool
+	onCloseFn    func()
 }
 
 // ParseCloud parses "vast" or "quickpod" case-insensitively.
@@ -220,6 +232,137 @@ func (h *Hub) Addr() string {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	return h.addr
+}
+
+// AttachRouter binds the live local OpenAI router and its API key to the hub.
+func (h *Hub) AttachRouter(rt *router.Router, apiKey string) {
+	h.mu.Lock()
+	h.router = rt
+	h.routerKey = apiKey
+	if rt != nil {
+		h.routerAddr = rt.Addr()
+	}
+	h.mu.Unlock()
+}
+
+func (h *Hub) RouterAddr() string {
+	h.mu.Lock()
+	rt := h.router
+	addr := h.routerAddr
+	h.mu.Unlock()
+	if rt != nil {
+		return rt.Addr()
+	}
+	if addr != "" {
+		return addr
+	}
+	return DefaultRouterAddr
+}
+
+func (h *Hub) RouterBaseURL() string {
+	return "http://" + h.RouterAddr() + "/v1"
+}
+
+func (h *Hub) RouterSnapshot() router.Snapshot {
+	h.mu.Lock()
+	rt := h.router
+	addr := h.routerAddr
+	h.mu.Unlock()
+	if rt != nil {
+		return rt.Snapshot()
+	}
+	if addr == "" {
+		addr = DefaultRouterAddr
+	}
+	return router.Snapshot{
+		Addr:         addr,
+		BaseURL:      "http://" + addr + "/v1",
+		Running:      false,
+		ActiveModels: []router.ModelSummary{},
+		Upstreams:    []router.UpstreamStatus{},
+	}
+}
+
+// Upstreams implements router.Source by collecting every configured server slot across all clouds.
+func (h *Hub) Upstreams() []router.Upstream {
+	var rate float64
+	for _, cloud := range AllClouds() {
+		if c, ok := h.panels[cloud]; ok {
+			if cfg := c.Config(); cfg.UsdRub > 0 {
+				rate = cfg.UsdRub
+				break
+			}
+		}
+	}
+	var out []router.Upstream
+	for _, cloud := range AllClouds() {
+		c, ok := h.panels[cloud]
+		if !ok || c.fleet == nil {
+			continue
+		}
+		for _, w := range c.fleet.snapshot() {
+			info := w.serverInfo()
+			if info.ID == "" && info.Phase == "off" {
+				continue
+			}
+			ready := info.Phase == "ready" && w.tunnel().alive() && info.API > 0 && info.Model != ""
+			out = append(out, router.Upstream{
+				Key:    fmt.Sprintf("%s/%d", cloud, info.Number),
+				Cloud:  string(cloud),
+				Slot:   info.Number,
+				ID:     info.ID,
+				GPU:    info.GPU,
+				Model:  info.Model,
+				Port:   info.API,
+				Ready:  ready,
+				DphRUB: info.Dph * rate,
+			})
+		}
+	}
+	return out
+}
+
+// NotifyStatusChanged broadcasts a lightweight status refresh to connected SSE clients.
+func (h *Hub) NotifyStatusChanged() {
+	h.broadcast(HubEvent{Type: "status"})
+}
+
+// SyncZCode ensures ZCode's provider_config.json points to the single local LLMS router.
+func (h *Hub) SyncZCode() (pending bool, changed bool, err error) {
+	h.mu.Lock()
+	key := h.routerKey
+	h.mu.Unlock()
+	if key == "" {
+		if k, e := EnsureRouterKey(h.RootDir); e == nil {
+			key = k
+			h.mu.Lock()
+			h.routerKey = k
+			h.mu.Unlock()
+		} else {
+			return false, false, e
+		}
+	}
+	baseURL := h.RouterBaseURL()
+	pending, changed, err = SyncZCodeRouter(baseURL, key)
+
+	h.mu.Lock()
+	prevPending := h.zcodePending
+	h.zcodePending = pending
+	if err != nil {
+		h.zcodeErr = err.Error()
+	} else {
+		h.zcodeErr = ""
+	}
+	h.mu.Unlock()
+
+	if changed {
+		h.appendLog(CloudVast, fmt.Sprintf("ZCode синхронизирован на единый роутер %s", baseURL))
+		h.broadcast(HubEvent{Type: "status"})
+	} else if pending && !prevPending {
+		h.appendLog(CloudVast, "ZCode открыт - подключение переключится на единый роутер автоматически после его закрытия")
+		h.broadcast(HubEvent{Type: "status"})
+	}
+	return pending, changed, err
 }
 
 func (h *Hub) SetOnClose(fn func()) {
@@ -285,6 +428,7 @@ func (h *Hub) Start(ctx context.Context) error {
 	h.wg.Add(1)
 	go func() {
 		defer h.wg.Done()
+		_, _, _ = h.SyncZCode()
 		ticker := time.NewTicker(30 * time.Second)
 		defer ticker.Stop()
 		for {
@@ -295,6 +439,12 @@ func (h *Hub) Start(ctx context.Context) error {
 				for _, cloud := range AllClouds() {
 					c := h.panels[cloud]
 					c.Tick()
+				}
+				h.mu.Lock()
+				needSync := h.zcodePending
+				h.mu.Unlock()
+				if needSync {
+					_, _, _ = h.SyncZCode()
 				}
 				h.broadcast(HubEvent{Type: "status"})
 			}
@@ -420,15 +570,25 @@ func modelCatalog() []ModelInfo {
 }
 
 func (h *Hub) Status(ctx context.Context) HubStatus {
+	rs := h.RouterSnapshot()
+	h.mu.Lock()
+	zPending := h.zcodePending
+	zErr := h.zcodeErr
+	h.mu.Unlock()
+
 	st := HubStatus{
-		Version:    h.Version,
-		PID:        os.Getpid(),
-		Addr:       h.Addr(),
-		StartedAt:  h.StartedAt,
-		UptimeSec:  int64(time.Since(h.StartedAt).Seconds()),
-		Models:     modelCatalog(),
-		Clouds:     make(map[string]StatusReport, len(AllClouds())),
-		CloudOrder: make([]string, 0, len(AllClouds())),
+		Version:      h.Version,
+		PID:          os.Getpid(),
+		Addr:         h.Addr(),
+		RouterAddr:   rs.Addr,
+		Router:       &rs,
+		ZCodePending: zPending,
+		ZCodeError:   zErr,
+		StartedAt:    h.StartedAt,
+		UptimeSec:    int64(time.Since(h.StartedAt).Seconds()),
+		Models:       modelCatalog(),
+		Clouds:       make(map[string]StatusReport, len(AllClouds())),
+		CloudOrder:   make([]string, 0, len(AllClouds())),
 	}
 	pid := os.Getpid()
 	for _, cloud := range AllClouds() {
@@ -568,6 +728,33 @@ func (h *Hub) Doctor(ctx context.Context, cloudFilter string) HubDoctor {
 		}()
 	}
 	wg.Wait()
+
+	// Global checks: unified local router and ZCode single-provider sync.
+	routerAddr := h.RouterAddr()
+	routerKey, _ := ReadRouterKey(h.RootDir)
+	if routerKey == "" {
+		h.mu.Lock()
+		routerKey = h.routerKey
+		h.mu.Unlock()
+	}
+	addGlobal := func(name string, ok bool, detail string) {
+		out.Global = append(out.Global, DoctorCheck{Name: name, OK: ok, Detail: detail})
+		if !ok {
+			out.OK = false
+		}
+	}
+	if routerKey == "" {
+		addGlobal("router", false, fmt.Sprintf("ключ %s ещё не создан (запустите llmsd)", filepath.Base(RouterKeyPath(h.RootDir))))
+	} else if models, err := ProbeRouter(ctx, routerAddr, routerKey); err != nil {
+		addGlobal("router", false, fmt.Sprintf("роутер http://%s/v1 не отвечает: %v", routerAddr, err))
+	} else if len(models) == 0 {
+		addGlobal("router", true, fmt.Sprintf("роутер http://%s/v1 работает (активных моделей: 0)", routerAddr))
+	} else {
+		addGlobal("router", true, fmt.Sprintf("роутер http://%s/v1 работает (активны: %s)", routerAddr, strings.Join(models, ", ")))
+	}
+	zOK, zMsg := CheckZCodeRouter("http://"+routerAddr+"/v1", routerKey)
+	addGlobal("zcode", zOK, zMsg)
+
 	return out
 }
 

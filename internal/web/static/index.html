@@ -54,6 +54,7 @@
         </div>
       </div>
 
+      <div id="routerBar" class="router-bar"></div>
       <div id="cloudBars" class="cloud-bars"></div>
       <div id="serversGrid" class="servers-grid"></div>
     </section>
@@ -89,7 +90,8 @@
         <label class="field">
           <span>Сортировка</span>
           <select id="offerSort">
-            <option value="price">Дешевле (₽/ч)</option>
+            <option value="price">Дешевле сначала (₽/ч)</option>
+            <option value="gpu">Видеокарта (внутри - дешевле)</option>
             <option value="bw">Быстрее VRAM (ГБ/с)</option>
             <option value="vram">Больше VRAM</option>
             <option value="inet">Быстрее сеть</option>

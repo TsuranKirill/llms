@@ -599,14 +599,14 @@ func (c *Core) Up() {
 	_ = c.UpWith(context.Background(), UpOptions{})
 }
 
-func (c *Core) upWith(ctx context.Context, choose Choose) error {
+func (c *Core) upWith(ctx context.Context, choose Choose, onRented func()) error {
 	start := time.Now()
 	c.mu.Lock()
 	id := c.st.ID
 	c.mu.Unlock()
 	if id == "" {
 		var err error
-		id, err = c.rentSelectedWith(ctx, choose)
+		id, err = c.rentSelectedWith(ctx, choose, onRented)
 		if err != nil {
 			return err
 		}
@@ -614,10 +614,15 @@ func (c *Core) upWith(ctx context.Context, choose Choose) error {
 			c.set("off", "выбор отменён, ничего не арендовано")
 			return nil
 		}
-	} else if !c.tunnel().alive() {
-		c.set("booting", fmt.Sprintf("подключаюсь к машине %s", short(id)))
-		if err := c.reconnect(ctx, 5*time.Minute); err != nil {
-			return fmt.Errorf("машина %s не отвечает по SSH (%w). Up — повторить, Down — удалить", short(id), err)
+	} else {
+		if onRented != nil {
+			onRented()
+		}
+		if !c.tunnel().alive() {
+			c.set("booting", fmt.Sprintf("подключаюсь к машине %s", short(id)))
+			if err := c.reconnect(ctx, 5*time.Minute); err != nil {
+				return fmt.Errorf("машина %s не отвечает по SSH (%w). Up — повторить, Down — удалить", short(id), err)
+			}
 		}
 	}
 	err := c.waitReady(ctx, id, start)
@@ -728,7 +733,7 @@ func (c *Core) blockedLocked() []int64 {
 }
 
 // rentSelectedWith rents exactly the accepted offer, or resumes an existing pending machine.
-func (c *Core) rentSelectedWith(ctx context.Context, choose Choose) (string, error) {
+func (c *Core) rentSelectedWith(ctx context.Context, choose Choose, onRented func()) (string, error) {
 	if c.signer == nil {
 		var err error
 		if c.signer, c.pub, err = loadKey(c.path("ssh_key.pem")); err != nil {
@@ -832,6 +837,9 @@ func (c *Core) rentSelectedWith(ctx context.Context, choose Choose) (string, err
 			c.Log(fmt.Sprintf("арендована %s: %s, %.1f ₽/ч, скачивание ≈ %.0f ₽", short(id), describe(o), o.Dph*cfg.UsdRub, o.DownloadUSD*cfg.UsdRub))
 			break
 		}
+	}
+	if onRented != nil {
+		onRented()
 	}
 	c.set("booting", "машина качает образ и запускается (~5 мин)")
 	client, hostKey, err := c.dial(ctx, r.ID, "", 10*time.Minute)

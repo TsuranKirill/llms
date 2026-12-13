@@ -144,6 +144,48 @@
       });
     }
 
+    // Router & ZCode unified endpoint bar
+    const rt = st.router || {};
+    const routerURL = rt.base_url || (st.router_addr ? `http://${st.router_addr}/v1` : "http://127.0.0.1:17841/v1");
+    const activeModels = rt.active_models || [];
+    const upstreamsByKey = {};
+    (rt.upstreams || []).forEach((u) => { upstreamsByKey[u.key] = u; });
+
+    const zBadge = st.zcode_error
+      ? `<span class="pill pill-err" title="${esc(st.zcode_error)}">ZCode: ошибка</span>`
+      : st.zcode_pending
+        ? `<span class="pill pill-warn">ZCode: ждёт закрытия для синка</span>`
+        : `<span class="pill pill-ok">ZCode: провайдер LLMS</span>`;
+    const modelsHtml = activeModels.length > 0
+      ? activeModels.map((m) => `<span class="pill pill-ok mono">${esc(m.id)} · ${m.ready} серв.${m.inflight ? ` · занято ${m.inflight}` : ""}</span>`).join("")
+      : `<span class="muted">Готовых моделей пока нет - выберите GPU во вкладке «Арендовать GPU»</span>`;
+
+    $("routerBar").innerHTML = `
+      <div class="router-info">
+        <div class="router-title-row">
+          <strong>Единый роутер ZCode</strong>
+          <span class="pill ${rt.running ? "pill-ok" : "pill-err"}">${rt.running ? "Работает" : "Остановлен"}</span>
+          <code class="mono">${esc(routerURL)}</code>
+          ${zBadge}
+        </div>
+        <div class="router-models">${modelsHtml}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="btnCopyRouterURL">Копировать URL</button>
+        <button class="btn btn-sm" id="btnSyncZCode">Синхронизировать ZCode</button>
+      </div>
+    `;
+    $("btnCopyRouterURL").addEventListener("click", () => copyText(routerURL, "URL роутера"));
+    $("btnSyncZCode").addEventListener("click", async () => {
+      try {
+        const res = await api("/api/v1/zcode/sync", { method: "POST", body: {} });
+        if (res.status) renderStatus(res.status);
+        if (res.pending) toast("Закройте ZCode - синхронизация выполнится автоматически", "ok");
+        else if (res.changed) toast("Конфиг ZCode обновлён на единый роутер LLMS");
+        else toast("ZCode уже синхронизирован");
+      } catch (e) { toast(e.message, "err"); }
+    });
+
     // Cloud summary bars
     const barsEl = $("cloudBars");
     barsEl.innerHTML = "";
@@ -176,9 +218,11 @@
 
       servers.forEach((srv) => {
         const mach = machines.find((m) => m.pod_uuid === srv.id) || {};
-        const apiURL = `http://127.0.0.1:${srv.api_port}/v1`;
+        const routerKey = srv.router_key || `${cloudId}/${srv.number}`;
+        const uStats = upstreamsByKey[routerKey] || {};
         const grafURL = `http://127.0.0.1:${srv.grafana_port}/d/llm-metrics`;
         const dphRub = st.usd_rub > 0 && srv.usd_per_hour > 0 ? `${(srv.usd_per_hour * st.usd_rub).toFixed(1)} ₽/ч ($${srv.usd_per_hour.toFixed(3)})` : "—";
+        const inflightText = `${uStats.inflight || 0} в работе · ${uStats.requests_total || 0} всего`;
         activeCards.push(`
           <div class="server-card">
             <div class="server-top">
@@ -193,11 +237,10 @@
             <div class="server-meta">
               <div><div class="kv-k">Модель</div><div class="kv-v mono">${esc(srv.model || rep.model)}</div></div>
               <div><div class="kv-k">Стоимость</div><div class="kv-v mono">${esc(dphRub)}</div></div>
-              <div><div class="kv-k">OpenAI API</div><div class="kv-v mono">${esc(apiURL)}</div></div>
-              <div><div class="kv-k">ID / ZCode</div><div class="kv-v mono">${esc(srv.id || "—")} · ${esc(srv.zcode_provider || "")}</div></div>
+              <div><div class="kv-k">Роутер (${esc(routerKey)})</div><div class="kv-v mono">${esc(inflightText)}</div></div>
+              <div><div class="kv-k">ID машины</div><div class="kv-v mono">${esc(srv.id || "—")}</div></div>
             </div>
             <div class="btn-row">
-              <button class="btn btn-sm" data-copy="${esc(apiURL)}" data-copy-label="URL API">Копировать API</button>
               <button class="btn btn-sm" data-copy="${esc(srv.model || rep.model)}" data-copy-label="Имя модели">Копировать модель</button>
               <a class="btn btn-sm" href="${esc(grafURL)}" target="_blank" rel="noopener">Grafana :${srv.grafana_port}</a>
               <button class="btn btn-sm" data-remote-cloud="${cloudId}" data-remote-inst="${esc(srv.id || `slot-${srv.number}`)}">Логи / SSH</button>
@@ -254,7 +297,7 @@
     $("offersSummary").textContent = "Запрашиваю предложения в облаках…";
     $("btnLoadOffers").disabled = true;
     try {
-      const qs = new URLSearchParams({ cloud, model, limit: "60", rejected: "0" });
+      const qs = new URLSearchParams({ cloud, model, limit: "300", rejected: "0" });
       const data = await api(`/api/v1/offers?${qs}`);
       state.offers = data;
       populateGPUFilter(data.offers || []);
@@ -283,9 +326,14 @@
     let rows = [...(data.offers || [])];
     if (gpuFilter) rows = rows.filter((o) => o.gpu === gpuFilter);
     rows.sort((a, b) => {
-      if (sortBy === "bw") return (b.memory_bw_gbs || 0) - (a.memory_bw_gbs || 0);
-      if (sortBy === "vram") return (b.vram_gib || 0) - (a.vram_gib || 0);
-      if (sortBy === "inet") return (b.inet_mbps || 0) - (a.inet_mbps || 0);
+      if (sortBy === "gpu") {
+        const cmp = String(a.gpu || "").localeCompare(String(b.gpu || ""), undefined, { numeric: true, sensitivity: "base" });
+        if (cmp !== 0) return cmp;
+        return (a.dph_rub || 0) - (b.dph_rub || 0);
+      }
+      if (sortBy === "bw") return (b.memory_bw_gbs || 0) - (a.memory_bw_gbs || 0) || (a.dph_rub || 0) - (b.dph_rub || 0);
+      if (sortBy === "vram") return (b.vram_gib || 0) - (a.vram_gib || 0) || (a.dph_rub || 0) - (b.dph_rub || 0);
+      if (sortBy === "inet") return (b.inet_mbps || 0) - (a.inet_mbps || 0) || (a.dph_rub || 0) - (b.dph_rub || 0);
       return (a.dph_rub || 0) - (b.dph_rub || 0);
     });
 
@@ -344,20 +392,30 @@
   $("offerGPU").addEventListener("change", renderOffers);
   $("offerSort").addEventListener("change", renderOffers);
 
-  // Rent Modal
+  // Rent Modal (allows picking any model and staying on the market tab to launch multiple GPUs in parallel)
   function openRentModal(offer) {
-    state.pendingRent = { offer, model: $("offerModel").value };
+    const models = state.status?.models || [];
+    const currentModel = $("offerModel").value;
+    state.pendingRent = { offer, model: currentModel };
+    const modelOptions = models.map((m) =>
+      `<option value="${esc(m.id)}" ${m.id === currentModel ? "selected" : ""}>${esc(m.label)} · ${esc(m.id)} (${m.download_gb} ГБ${m.vision ? ", Vision" : ""})</option>`
+    ).join("");
     $("rentModalBody").innerHTML = `
       <div>Облако: <span class="pill pill-${esc(offer.cloud)}">${esc(offer.cloud_name)}</span></div>
-      <div>Модель: <strong class="mono">${esc(state.pendingRent.model)}</strong></div>
+      <label class="field">
+        <span>Модель для запуска на этом сервере</span>
+        <select id="rentModalModel">${modelOptions || `<option value="${esc(currentModel)}">${esc(currentModel)}</option>`}</select>
+      </label>
       <div>Сервер: <strong>${esc(offer.gpu)}</strong> (${esc(offer.geo)}, #${esc(offer.id)})</div>
       <div>CPU / RAM: ${esc(offer.cpu)} · ${offer.threads} потоков · ${Math.round(offer.ram_gb)} ${esc(offer.ram_unit)}</div>
       <div class="status-msg">
         Аренда: <strong class="mono">${fmtRUB1(offer.dph_rub)}/ч</strong> ·
-        Скачивание модели: <strong class="mono">≈ ${fmtRUB(offer.download_rub)}</strong>
+        Скачивание: <strong class="mono">≈ ${fmtRUB(offer.download_rub)}</strong>
         ${offer.hours_left != null ? ` · Баланса хватит на <strong class="mono">~${offer.hours_left.toFixed(1)} ч</strong>` : ""}
       </div>
     `;
+    const sel = $("rentModalModel");
+    if (sel) sel.addEventListener("change", () => { if (state.pendingRent) state.pendingRent.model = sel.value; });
     $("rentModal").classList.remove("hidden");
   }
   $("rentCancel").addEventListener("click", () => $("rentModal").classList.add("hidden"));
@@ -372,8 +430,7 @@
       });
       if (res.status) renderStatus(res.status);
       $("rentModal").classList.add("hidden");
-      document.querySelector('.tab[data-tab="servers"]').click();
-      toast(`Аренда запущена: ${p.offer.gpu} (${p.offer.cloud_name})`);
+      toast(`Аренда запущена: ${p.offer.gpu} · ${p.model} (${p.offer.cloud_name}). Можно заказать ещё сервер или перейти на «Серверы».`);
     } catch (e) {
       toast(e.message, "err");
     } finally {
@@ -459,20 +516,41 @@
     $("doctorGrid").innerHTML = `<div class="card muted">Выполняю проверки…</div>`;
     try {
       const res = await api("/api/v1/doctor?cloud=all");
-      $("doctorGrid").innerHTML = Object.entries(res.clouds || {}).map(([cl, rep]) => `
-        <div class="card">
-          <div class="section-head">
-            <span class="pill pill-${esc(cl)}">${esc(rep.cloud || cl)}</span>
-            <span class="pill ${rep.ok ? "pill-ok" : "pill-err"}">${rep.ok ? "ВСЕ OK" : "ЕСТЬ ПРОБЛЕМЫ"}</span>
-          </div>
-          ${(rep.checks || []).map((c) => `
-            <div class="check-row">
-              <span class="pill ${c.ok ? "pill-ok" : "pill-err"}">${c.ok ? "OK" : "FAIL"}</span>
-              <div><strong class="mono">${esc(c.name)}</strong><div class="muted">${esc(c.detail)}</div></div>
+      const cards = [];
+      if (Array.isArray(res.global) && res.global.length > 0) {
+        const gOK = res.global.every((c) => c.ok);
+        cards.push(`
+          <div class="card">
+            <div class="section-head">
+              <span class="pill pill-muted">Роутер и ZCode</span>
+              <span class="pill ${gOK ? "pill-ok" : "pill-err"}">${gOK ? "ВСЕ OK" : "ЕСТЬ ПРОБЛЕМЫ"}</span>
             </div>
-          `).join("")}
-        </div>
-      `).join("");
+            ${res.global.map((c) => `
+              <div class="check-row">
+                <span class="pill ${c.ok ? "pill-ok" : "pill-err"}">${c.ok ? "OK" : "FAIL"}</span>
+                <div><strong class="mono">${esc(c.name)}</strong><div class="muted">${esc(c.detail)}</div></div>
+              </div>
+            `).join("")}
+          </div>
+        `);
+      }
+      Object.entries(res.clouds || {}).forEach(([cl, rep]) => {
+        cards.push(`
+          <div class="card">
+            <div class="section-head">
+              <span class="pill pill-${esc(cl)}">${esc(rep.cloud || cl)}</span>
+              <span class="pill ${rep.ok ? "pill-ok" : "pill-err"}">${rep.ok ? "ВСЕ OK" : "ЕСТЬ ПРОБЛЕМЫ"}</span>
+            </div>
+            ${(rep.checks || []).map((c) => `
+              <div class="check-row">
+                <span class="pill ${c.ok ? "pill-ok" : "pill-err"}">${c.ok ? "OK" : "FAIL"}</span>
+                <div><strong class="mono">${esc(c.name)}</strong><div class="muted">${esc(c.detail)}</div></div>
+              </div>
+            `).join("")}
+          </div>
+        `);
+      });
+      $("doctorGrid").innerHTML = cards.join("");
     } catch (e) {
       $("doctorGrid").innerHTML = `<div class="alert-err">${esc(e.message)}</div>`;
     } finally {

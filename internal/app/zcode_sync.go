@@ -6,14 +6,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-
+	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
 	"github.com/TsuranKirill/llms/internal/profiles"
 )
+
+var legacyZCodeProviderRe = regexp.MustCompile(`^llms-(vast|quickpod)(-\d+)?$`)
 
 type zEndpoint struct {
 	cloud            Cloud
@@ -100,6 +101,7 @@ func zMap(m map[string]any, k string) (map[string]any, error) {
 	m[k] = r
 	return r, nil
 }
+
 func zList(m map[string]any, k string) ([]any, error) {
 	if m[k] == nil {
 		return nil, nil
@@ -110,6 +112,7 @@ func zList(m map[string]any, k string) ([]any, error) {
 	}
 	return r, nil
 }
+
 func zRule(rows *[]any, provider, model string) map[string]any {
 	for _, v := range *rows {
 		r, _ := v.(map[string]any)
@@ -124,7 +127,15 @@ func zRule(rows *[]any, provider, model string) map[string]any {
 	*rows = append(*rows, r)
 	return r
 }
-func updateZCode(raw []byte, endpoints []zEndpoint) ([]byte, error) {
+
+func isLegacyZCodeProvider(id string) bool {
+	return legacyZCodeProviderRe.MatchString(strings.TrimSpace(id))
+}
+
+// updateZCodeRouter migrates ZCode's provider_config.json to a single unified "llms"
+// provider pointing to the local Go router and removes obsolete per-slot llms-vast*/llms-quickpod*
+// entries while leaving all third-party providers untouched.
+func updateZCodeRouter(raw []byte, routerBaseURL, apiKey string) ([]byte, error) {
 	var doc map[string]any
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.UseNumber()
@@ -135,6 +146,7 @@ func updateZCode(raw []byte, endpoints []zEndpoint) ([]byte, error) {
 		return nil, fmt.Errorf("неверный документ ZCode")
 	}
 	before, _ := json.Marshal(doc)
+
 	cfg, e := zMap(doc, "config")
 	if e != nil {
 		return nil, e
@@ -159,117 +171,180 @@ func updateZCode(raw []byte, endpoints []zEndpoint) ([]byte, error) {
 	if e != nil {
 		return nil, e
 	}
-	for _, ep := range endpoints {
-		id := slotID(ep.cloud, ep.n)
-		r := zRule(&pr, id, "")
-		r["providerName"] = fmt.Sprintf("%s · Сервер %d", ep.cloud.Name(), ep.n)
-		r["enabled"] = true
-		pc, e := zMap(r, "config")
+
+	// Remove legacy per-cloud / per-slot providers (llms-vast, llms-vast-2, llms-quickpod, ...).
+	filteredPR := make([]any, 0, len(pr)+1)
+	for _, row := range pr {
+		m, _ := row.(map[string]any)
+		id, _ := m["providerId"].(string)
+		if isLegacyZCodeProvider(id) {
+			continue
+		}
+		filteredPR = append(filteredPR, row)
+	}
+	pr = filteredPR
+
+	filteredMR := make([]any, 0, len(mr)+len(profiles.IDs()))
+	for _, row := range mr {
+		m, _ := row.(map[string]any)
+		id, _ := m["providerId"].(string)
+		if isLegacyZCodeProvider(id) {
+			continue
+		}
+		filteredMR = append(filteredMR, row)
+	}
+	mr = filteredMR
+
+	filteredOrder := make([]any, 0, len(order)+1)
+	for _, item := range order {
+		id, _ := item.(string)
+		if isLegacyZCodeProvider(id) {
+			continue
+		}
+		filteredOrder = append(filteredOrder, item)
+	}
+	order = filteredOrder
+
+	if strings.TrimSpace(apiKey) == "" {
+		apiKey = "llms-local"
+	}
+
+	// Upsert single unified "llms" provider.
+	r := zRule(&pr, RouterProviderID, "")
+	r["providerName"] = "LLMS"
+	r["enabled"] = true
+	pc, e := zMap(r, "config")
+	if e != nil {
+		return nil, e
+	}
+	pc["group"] = "standard-personal"
+	pc["visibility"] = "visible"
+	pc["personalModelIds"] = profiles.IDs()
+	access, e := zMap(pc, "access")
+	if e != nil {
+		return nil, e
+	}
+	access["type"] = "api-key"
+	access["apiKey"] = apiKey
+	api, e := zMap(pc, "api")
+	if e != nil {
+		return nil, e
+	}
+	api["type"] = "openai-chat-completions"
+	api["baseUrl"] = routerBaseURL
+
+	if !slices.Contains(order, any(RouterProviderID)) {
+		order = append([]any{RouterProviderID}, order...)
+	}
+
+	for _, mid := range profiles.IDs() {
+		p, _ := profiles.Lookup(mid)
+		m := zRule(&mr, RouterProviderID, mid)
+		mc, e := zMap(m, "config")
 		if e != nil {
 			return nil, e
 		}
-		pc["group"] = "standard-personal"
-		pc["visibility"] = "visible"
-		pc["personalModelIds"] = profiles.IDs()
-		access, e := zMap(pc, "access")
+		mc["enabled"] = true
+		props, e := zMap(mc, "properties")
 		if e != nil {
 			return nil, e
 		}
-		access["type"] = "api-key"
-		access["apiKey"] = "local"
-		api, e := zMap(pc, "api")
+		props["contextWindow"] = 262144
+		props["supportsToolCall"] = true
+		props["supportsJsonSchemaOutput"] = false
+		props["supportsNativeWebSearch"] = false
+		props["inputFormat"] = map[string]any{
+			"supportsText":  true,
+			"supportsImage": p.Images,
+			"supportsVideo": false,
+			"supportsAudio": false,
+			"supportsPdf":   false,
+		}
+		opts, e := zMap(mc, "optionSpecs")
 		if e != nil {
 			return nil, e
 		}
-		api["type"] = "openai-chat-completions"
-		api["baseUrl"] = "http://127.0.0.1:" + strconv.Itoa(ep.port) + "/v1"
-		if !slices.Contains(order, any(id)) {
-			order = append(order, id)
+		if _, exists := opts["maxOutputTokens"]; !exists {
+			opts["maxOutputTokens"] = map[string]any{"max": 131072}
 		}
-		for _, mid := range profiles.IDs() {
-			p, _ := profiles.Lookup(mid)
-			m := zRule(&mr, id, mid)
-			mc, e := zMap(m, "config")
-			if e != nil {
-				return nil, e
-			}
-			mc["enabled"] = true
-			props, e := zMap(mc, "properties")
-			if e != nil {
-				return nil, e
-			}
-			props["contextWindow"] = 262144
-			props["supportsToolCall"] = true
-			props["supportsJsonSchemaOutput"] = false
-			props["supportsNativeWebSearch"] = false
-			props["inputFormat"] = map[string]any{"supportsText": true, "supportsImage": p.Images, "supportsVideo": false, "supportsAudio": false, "supportsPdf": false}
-			opts, e := zMap(mc, "optionSpecs")
-			if e != nil {
-				return nil, e
-			}
-			if _, exists := opts["maxOutputTokens"]; !exists {
-				opts["maxOutputTokens"] = map[string]any{"max": 131072}
-			}
-			opts["reasoningLevel"] = map[string]any{"values": p.Reasoning, "map": "{ \"reasoning_effort\": reasoningLevel }"}
+		opts["reasoningLevel"] = map[string]any{
+			"values": p.Reasoning,
+			"map":    "{ \"reasoning_effort\": reasoningLevel }",
 		}
 	}
+
 	providers["providerRules"] = pr
 	models["providerModelRules"] = mr
 	cfg["providerOrder"] = order
+	if sel, ok := cfg["defaultModelSelection"].(map[string]any); ok {
+		if pid, _ := sel["providerId"].(string); isLegacyZCodeProvider(pid) {
+			sel["providerId"] = RouterProviderID
+		}
+	}
 	after, _ := json.Marshal(doc)
 	if bytes.Equal(before, after) {
 		return raw, nil
 	}
 	return json.MarshalIndent(doc, "", "  ")
 }
+
 func zPath() (string, error) {
 	home, e := os.UserHomeDir()
 	return filepath.Join(home, ".zcode", "v2", "provider_config.json"), e
 }
-func (c *Core) SyncZCode() error {
+
+// CheckZCodeRouter verifies whether ZCode's provider_config.json matches the unified router config.
+func CheckZCodeRouter(routerBaseURL, apiKey string) (ok bool, msg string) {
 	path, err := zPath()
 	if err != nil {
-		return err
+		return false, "путь настроек ZCode недоступен: " + err.Error()
 	}
-	unlock, busy, err := zcodeGuard()
-	if err != nil || busy {
-		return err
-	}
-	defer unlock()
-	return c.syncZCodeFile(path, zcodeRunning)
-}
-
-func (c *Core) syncZCodeFile(path string, isRunning func() bool) error {
 	raw, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
-		return nil
+		return true, "ZCode не установлен (provider_config.json отсутствует)"
 	}
 	if err != nil {
-		return err
+		return false, "ошибка чтения настроек ZCode: " + err.Error()
 	}
-	ep, err := c.zEndpoints()
+	updated, err := updateZCodeRouter(raw, routerBaseURL, apiKey)
 	if err != nil {
-		return err
-	}
-	updated, err := updateZCode(raw, ep)
-	if err != nil {
-		return err
+		return false, err.Error()
 	}
 	if bytes.Equal(raw, updated) {
-		c.setZCodePending(false)
-		return nil
+		return true, fmt.Sprintf("провайдер LLMS -> %s синхронизирован (все модели)", routerBaseURL)
+	}
+	if zcodeRunning() {
+		return false, fmt.Sprintf("ожидается синхронизация провайдера LLMS -> %s (закройте ZCode)", routerBaseURL)
+	}
+	return false, fmt.Sprintf("требуется синхронизация провайдера LLMS -> %s (llms-cli zcode sync)", routerBaseURL)
+}
+
+// SyncZCodeRouterFile safely backs up and updates provider_config.json when ZCode is closed.
+func SyncZCodeRouterFile(path, routerBaseURL, apiKey string, isRunning func() bool) (pending bool, changed bool, err error) {
+	raw, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return false, false, nil
+	}
+	if err != nil {
+		return false, false, err
+	}
+	updated, err := updateZCodeRouter(raw, routerBaseURL, apiKey)
+	if err != nil {
+		return false, false, err
+	}
+	if bytes.Equal(raw, updated) {
+		return false, false, nil
 	}
 	if isRunning() {
-		c.setZCodePending(true)
-		return nil
+		return true, false, nil
 	}
-	backup := filepath.Join(filepath.Dir(path), "provider_config.before-multi-server-"+time.Now().Format("20060102-150405.000000000")+".json")
-	if err = os.WriteFile(backup, raw, 0600); err != nil {
-		return err
+	backup := filepath.Join(filepath.Dir(path), "provider_config.before-router-"+time.Now().Format("20060102-150405.000000000")+".json")
+	if err = os.WriteFile(backup, raw, 0o600); err != nil {
+		return false, false, err
 	}
 	f, err := os.CreateTemp(filepath.Dir(path), ".provider-config-*")
 	if err != nil {
-		return err
+		return false, false, err
 	}
 	defer os.Remove(f.Name())
 	if _, err = f.Write(updated); err == nil {
@@ -277,23 +352,53 @@ func (c *Core) syncZCodeFile(path string, isRunning func() bool) error {
 	}
 	ce := f.Close()
 	if err != nil {
-		return err
+		return false, false, err
 	}
 	if ce != nil {
-		return ce
+		return false, false, ce
 	}
 	current, err := os.ReadFile(path)
 	if err != nil {
-		return err
+		return false, false, err
 	}
 	if !bytes.Equal(current, raw) || isRunning() {
-		return nil
+		return isRunning(), false, nil
 	}
-	if err = os.Rename(f.Name(), path); err == nil {
-		c.setZCodePending(false)
-		c.Log("Подключения ZCode синхронизированы")
+	if err = os.Rename(f.Name(), path); err != nil {
+		return false, false, err
 	}
-	return err
+	return false, true, nil
+}
+
+// SyncZCodeRouter acquires the cross-process mutex and updates the user's ZCode config.
+func SyncZCodeRouter(routerBaseURL, apiKey string) (pending bool, changed bool, err error) {
+	path, err := zPath()
+	if err != nil {
+		return false, false, err
+	}
+	unlock, busy, err := zcodeGuard()
+	if err != nil || busy {
+		return busy, false, err
+	}
+	defer unlock()
+	return SyncZCodeRouterFile(path, routerBaseURL, apiKey, zcodeRunning)
+}
+
+func (c *Core) SyncZCode() error {
+	rootDir := filepath.Dir(c.Dir)
+	key, err := EnsureRouterKey(rootDir)
+	if err != nil {
+		return err
+	}
+	pending, changed, err := SyncZCodeRouter("http://"+DefaultRouterAddr+"/v1", key)
+	if err != nil {
+		return err
+	}
+	c.setZCodePending(pending)
+	if changed {
+		c.Log("Подключение ZCode синхронизировано на единый роутер LLMS")
+	}
+	return nil
 }
 
 func (c *Core) setZCodePending(v bool) {
@@ -302,10 +407,11 @@ func (c *Core) setZCodePending(v bool) {
 	c.zcodePending = v
 	c.mu.Unlock()
 	if changed && v {
-		c.Log("Подключения будут подготовлены после закрытия ZCode")
+		c.Log("Подключение ZCode (провайдер LLMS) обновится автоматически после закрытия ZCode")
 	}
 	if changed {
 		c.changed()
 	}
 }
+
 func (c *Core) ZCodePending() bool { c.mu.Lock(); defer c.mu.Unlock(); return c.zcodePending }

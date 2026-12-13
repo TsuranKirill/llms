@@ -5,8 +5,9 @@
 ## Быстрый старт
 
 - **Веб-интерфейс (только localhost):** `http://127.0.0.1:17840`
+- **Единый OpenAI-роутер для ZCode:** `http://127.0.0.1:17841/v1` (автомаршрутизация по полю `model`, балансировка и KV-кэш липкость)
 - **Запуск в фоне:** `scripts\start-llms.bat`
-- **Статус:** `scripts\status-llms.bat` или `.\llms-cli.exe status`
+- **Статус / роутер:** `.\llms-cli.exe status`, `.\llms-cli.exe router`, `.\llms-cli.exe zcode sync`
 - **Остановка:** `scripts\stop-llms.bat`
 - **Автозапуск при входе в Windows:** `powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1`
 
@@ -18,8 +19,8 @@
 ## Локальные порты
 
 - Веб-панель и API управления: `127.0.0.1:17840`
-- Vast.ai (сервер #1 / #2): OpenAI API `8080` / `8082`, Grafana `3001` / `3003`
-- QuickPod (сервер #1 / #2): OpenAI API `8081` / `8083`, Grafana `3002` / `3004`
+- Единый OpenAI-роутер для ZCode (провайдер `LLMS`): `127.0.0.1:17841/v1`
+- Внутренние SSH-туннели слотов (используются роутером): Vast `8080/8082+`, QuickPod `8081/8083+`; Grafana `3001/3003+` и `3002/3004+`
 
 ## Сборка и проверка
 

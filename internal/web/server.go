@@ -125,10 +125,11 @@ func (s *Server) Start() error {
 	actual := ln.Addr().String()
 	s.hub.SetAddr(actual)
 	if err := app.WriteDaemonControl(s.hub.RootDir, app.DaemonControlInfo{
-		Addr:    actual,
-		Token:   s.token,
-		PID:     os.Getpid(),
-		Version: s.hub.Version,
+		Addr:       actual,
+		RouterAddr: s.hub.RouterAddr(),
+		Token:      s.token,
+		PID:        os.Getpid(),
+		Version:    s.hub.Version,
 	}); err != nil {
 		ln.Close()
 		return err
@@ -183,6 +184,8 @@ func (s *Server) routes() {
 
 	s.mux.HandleFunc("/api/v1/health", s.handleHealth)
 	s.mux.HandleFunc("/api/v1/status", s.handleStatus)
+	s.mux.HandleFunc("/api/v1/router", s.handleRouter)
+	s.mux.HandleFunc("/api/v1/zcode/sync", s.handleZCodeSync)
 	s.mux.HandleFunc("/api/v1/offers", s.handleOffers)
 	s.mux.HandleFunc("/api/v1/up", s.handleUp)
 	s.mux.HandleFunc("/api/v1/down", s.handleDown)
@@ -297,6 +300,7 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"version":         s.hub.Version,
 		"pid":             os.Getpid(),
 		"addr":            s.Addr(),
+		"router_addr":     s.hub.RouterAddr(),
 		"uptime_sec":      int64(time.Since(s.hub.StartedAt).Seconds()),
 		"active_machines": s.hub.ActiveMachineCount(),
 	})
@@ -310,6 +314,38 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s.hub.Status(r.Context()))
 }
 
+func (s *Server) handleRouter(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	st := s.hub.Status(r.Context())
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":            true,
+		"router":        s.hub.RouterSnapshot(),
+		"zcode_pending": st.ZCodePending,
+		"zcode_error":   st.ZCodeError,
+	})
+}
+
+func (s *Server) handleZCodeSync(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeErr(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	pending, changed, err := s.hub.SyncZCode()
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":      true,
+		"pending": pending,
+		"changed": changed,
+		"status":  s.hub.Status(r.Context()),
+	})
+}
+
 func (s *Server) handleOffers(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		writeErr(w, http.StatusMethodNotAllowed, "method not allowed")
@@ -321,7 +357,7 @@ func (s *Server) handleOffers(w http.ResponseWriter, r *http.Request) {
 	model := q.Get("model")
 	limit, _ := strconv.Atoi(q.Get("limit"))
 	if limit <= 0 {
-		limit = 50
+		limit = 300
 	}
 	rejected := q.Get("rejected") == "1" || q.Get("rejected") == "true"
 	writeJSON(w, http.StatusOK, s.hub.Offers(r.Context(), cloud, gpu, model, limit, rejected))
