@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-05T19:33:36.515384+00:00",
+  "instances_deleted": [
+    64282990,
+    64284303
+  ],
+  "remaining_test_instances": 0,
+  "all_instances": 0,
+  "credit_before_usd": 3.158999464100205,
+  "credit_after_usd": 2.8546568368002028,
+  "rub_per_usd": 83.3782,
+  "change_rub": 25.38,
+  "credit_after_rub": 238.02,
+  "rechecked_utc": "2026-12-05T19:35:10.835268+00:00",
+  "credit_rechecked_usd": 2.841399081800205,
+  "credit_rechecked_rub": 236.91,
+  "change_rechecked_rub": 26.48
+}

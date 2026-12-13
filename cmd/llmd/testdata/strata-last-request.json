@@ -1,0 +1,16 @@
+{
+  "requests": [
+    {
+      "time": 1796810935.9650197,
+      "finish": "stop",
+      "duration_s": 15.3,
+      "decode_tok_s": 245.6,
+      "prompt_tokens": 185207,
+      "reused": 184803,
+      "output_tokens": 3669,
+      "first_engine_token_s": 0.358,
+      "drafts_offered": 4068,
+      "drafts_accepted": 2407
+    }
+  ]
+}

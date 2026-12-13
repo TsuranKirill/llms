@@ -1,0 +1,71 @@
+{
+  "profile": {
+    "repo": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+    "base": [
+      "unsloth/Qwen4-35B-A3B-GGUF"
+    ],
+    "sha": "e37cb4dda0a125f1c3e62d882235c7513ee670f6",
+    "downloads": 173664,
+    "files": [
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "aeb7f031efa5863aca942640c14a20c7d4f3402970ab72c33ddb4b94426cf511"
+      },
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL.gguf"
+  },
+  "strata": {
+    "exe": "/opt/llms-evaluation/engine/strata",
+    "args": [
+      "--pack",
+      "/opt/llms-evaluation/prepared/SC117/pack",
+      "--native",
+      "/opt/llms-evaluation/prepared/SC117/trunk.gguf",
+      "--native-dense-gguf",
+      "/opt/llms-evaluation/prepared/SC117/trunk.gguf",
+      "--ple-gguf",
+      "/opt/llms-evaluation/weights/SC117/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00002-of-00002.gguf",
+      "--expert-profile",
+      "/opt/llms-evaluation/profile.bin",
+      "--expert-cache",
+      "auto",
+      "--prefill",
+      "4096",
+      "--max-context",
+      "262144",
+      "--kv",
+      "int8",
+      "--kv-resident",
+      "32768",
+      "--spec",
+      "2",
+      "--pool-workers",
+      "29",
+      "--vram-reserve-mib",
+      "512"
+    ],
+    "arch": "qwen4exp_q4_lite",
+    "cwd": "/opt/llms-evaluation/src/terminal",
+    "tokenizer": "/opt/llms-evaluation/prepared/SC117/pack/tokenizer",
+    "model_name": "qwen4-35b-a3b-ud-q4_k_xl",
+    "qwen4_mtp": "/opt/llms-evaluation/mtp-rt",
+    "qwen4_mtp_spec": 3,
+    "qwen4_mtp_mode": "on",
+    "fit_max_tokens": true,
+    "lib_dirs": [
+      "/opt/llms-evaluation/engine",
+      "/usr/local/cuda-13.0/lib64"
+    ],
+    "host": "127.0.0.1",
+    "port": 18080,
+    "open_browser": false,
+    "log": "/opt/llms-evaluation/SC117-engine.log"
+  },
+  "runtime": "v0.2.28 / q4-lite GGUF 0.1.74"
+}

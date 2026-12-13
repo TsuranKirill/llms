@@ -1,0 +1,37 @@
+{
+  "name": "qwen4-gsq-rco-iq3xxs-uncensored",
+  "repo": "alesha-pro/Qwen4-35B-A3B-GSQ-RCO-Uncensored-GGUF",
+  "revision": "f84c8d506fbfb2dc95ce16202238af8eb8017c5e",
+  "context": 262144,
+  "parallel": 1,
+  "weights": {
+    "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+    "size": 15537914144,
+    "sha256": "187f5736fdbb6e5a9446ac3b84f3f161a5c031fb29ebd0d413d62b7ed3d5457d"
+  },
+  "ple": {
+    "name": "ngram/Qwen4-35B-A3B-ngram-IQ4_NL.gguf",
+    "size": 11520258240,
+    "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+  },
+  "draft_model": {
+    "name": "dflash2-q4_0-sel4.pack",
+    "size": 222655488,
+    "sha256": "5998c27230a728413d0011a3f9522ea9f856b1ccd8d7f078c4a3335b62ff008b"
+  },
+  "control_vector": {
+    "name": "qwen4-35b-a3b-cvec-nht.gguf",
+    "size": 321376,
+    "sha256": "71a74c303acf736f3b8c04938e124d55dc50465afdefa0a04d90c9c752121c55"
+  },
+  "mmproj": {
+    "name": "mmproj-F16.gguf",
+    "size": 899283200,
+    "sha256": "3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6"
+  },
+  "expert_profile": {
+    "name": "expert-profile-40x256.bin",
+    "size": 81944,
+    "sha256": "b4b6390adf9b89a3f81683632b1d36ad6cce1390d49ba7457a95f330b024ee36"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model": "Heretic",
+  "start_utc": "2026-12-05T14:31:18.464823+00:00",
+  "end_utc": "2026-12-05T14:32:11.076838+00:00",
+  "ram_samples": 27,
+  "gpu_samples": 6,
+  "peak_working_bytes": 28117270528,
+  "peak_rss_bytes": 24540303360,
+  "peak_usage_bytes": 92722028544,
+  "peak_process_resident_bytes": 42229440512,
+  "peak_gpu_mib": 23326
+}

@@ -1,0 +1,33 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  go:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - shell: bash
+        run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test ./...
+      - shell: bash
+        run: GOOS=linux go vet ./cmd/llmd
+      - name: Build Windows daemon and CLI
+        shell: bash
+        env:
+          CGO_ENABLED: '0'
+        run: |
+          mkdir -p dist
+          go build -trimpath -ldflags "-H windowsgui -s -w" -o "dist/llmsd.exe" "./cmd/llmsd"
+          go build -trimpath -ldflags "-s -w" -o "dist/llms-cli.exe" "./cmd/llms-cli"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-amd64
+          path: dist/*.exe

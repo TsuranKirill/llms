@@ -1,0 +1,12 @@
+{
+  "model": "OpenUncensored",
+  "start_utc": "2026-12-05T14:14:40.314622+00:00",
+  "end_utc": "2026-12-05T14:15:30.389030+00:00",
+  "ram_samples": 26,
+  "gpu_samples": 5,
+  "peak_working_bytes": 27796901888,
+  "peak_rss_bytes": 24220401664,
+  "peak_usage_bytes": 92080029696,
+  "peak_process_resident_bytes": 41927938048,
+  "peak_gpu_mib": 23328
+}

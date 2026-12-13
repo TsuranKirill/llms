@@ -1,0 +1,66 @@
+{
+  "profile": {
+    "repo": "dmognie/Qwen4-35B-A3B-OBLITERATED-GGUF",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "6a04ed5bc9d472aec0bd130ad5d40d6bc7143d66",
+    "downloads": 57016,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-OBLITERATED-Q4_K_M.gguf",
+        "size": 35521101856,
+        "sha256": "b14e4a66884b55ad21b83acbfd48855bbca8ad4d7d76d5b1aae7473798a8ad7a"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-OBLITERATED-Q4_K_M.gguf"
+  },
+  "strata": {
+    "exe": "/opt/llms-evaluation/engine/strata",
+    "args": [
+      "--pack",
+      "/opt/llms-evaluation/prepared/Obliterated/pack",
+      "--native",
+      "/opt/llms-evaluation/prepared/Obliterated/trunk.gguf",
+      "--native-dense-gguf",
+      "/opt/llms-evaluation/prepared/Obliterated/trunk.gguf",
+      "--ple-gguf",
+      "/opt/llms-evaluation/weights/Obliterated/Qwen4-35B-A3B-OBLITERATED-Q4_K_M.gguf",
+      "--expert-profile",
+      "/opt/llms-evaluation/profile.bin",
+      "--expert-cache",
+      "auto",
+      "--prefill",
+      "4096",
+      "--max-context",
+      "262144",
+      "--kv",
+      "int8",
+      "--kv-resident",
+      "32768",
+      "--spec",
+      "2",
+      "--pool-workers",
+      "29",
+      "--vram-reserve-mib",
+      "512"
+    ],
+    "arch": "qwen4exp_q4_lite",
+    "cwd": "/opt/llms-evaluation/src/terminal",
+    "tokenizer": "/opt/llms-evaluation/prepared/Obliterated/pack/tokenizer",
+    "model_name": "qwen4-35b-a3b-ud-q4_k_xl",
+    "qwen4_mtp": "/opt/llms-evaluation/mtp-rt",
+    "qwen4_mtp_spec": 3,
+    "qwen4_mtp_mode": "on",
+    "fit_max_tokens": true,
+    "lib_dirs": [
+      "/opt/llms-evaluation/engine",
+      "/usr/local/cuda-13.0/lib64"
+    ],
+    "host": "127.0.0.1",
+    "port": 18080,
+    "open_browser": false,
+    "log": "/opt/llms-evaluation/Obliterated-engine.log"
+  },
+  "runtime": "v0.2.28 / q4-lite GGUF 0.1.74"
+}

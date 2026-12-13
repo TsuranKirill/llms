@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="llms-csrf" content="__LLMS_CSRF_TOKEN__">
+  <title>LLMS · GPU Cloud Control</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">L</div>
+      <div>
+        <div class="brand-title">LLMS <span id="appVersion" class="muted mono"></span></div>
+        <div class="brand-sub">Vast.ai &amp; QuickPod · Strata 0.1.79</div>
+      </div>
+      <span id="sseBadge" class="pill pill-warn">Подключение…</span>
+    </div>
+
+    <div class="metrics-strip">
+      <button id="rateChip" class="metric-chip" title="Нажмите, чтобы обновить курс ЦБ РФ">
+        <span class="chip-label">ЦБ РФ</span>
+        <span id="rateVal" class="chip-val mono">—</span>
+      </button>
+      <div class="metric-chip">
+        <span class="chip-label">Vast.ai</span>
+        <span id="balVast" class="chip-val mono">—</span>
+      </div>
+      <div class="metric-chip">
+        <span class="chip-label">QuickPod</span>
+        <span id="balQuickpod" class="chip-val mono">—</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="servers">Серверы <span id="serversCount" class="badge">0</span></button>
+    <button class="tab" data-tab="market">Арендовать GPU</button>
+    <button class="tab" data-tab="logs">Логи</button>
+    <button class="tab" data-tab="settings">Настройки и Doctor</button>
+    <div class="tabs-right">
+      <button id="btnRefreshAll" class="btn btn-ghost">Обновить</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: ACTIVE SERVERS -->
+    <section id="tab-servers" class="panel active">
+      <div class="section-head">
+        <h2>Активные серверы</h2>
+        <div class="btn-row">
+          <button id="btnGoMarket" class="btn btn-primary">+ Арендовать GPU</button>
+        </div>
+      </div>
+
+      <div id="cloudBars" class="cloud-bars"></div>
+      <div id="serversGrid" class="servers-grid"></div>
+    </section>
+
+    <!-- TAB 2: GPU MARKET -->
+    <section id="tab-market" class="panel">
+      <div class="section-head">
+        <h2>Рынок GPU в реальном времени</h2>
+        <div class="btn-row">
+          <button id="btnLoadOffers" class="btn btn-primary">Обновить предложения</button>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <label class="field">
+          <span>Модель</span>
+          <select id="offerModel"></select>
+        </label>
+        <label class="field">
+          <span>Облако</span>
+          <select id="offerCloud">
+            <option value="all">Все облака (Vast + QuickPod)</option>
+            <option value="vast">Только Vast.ai</option>
+            <option value="quickpod">Только QuickPod</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Видеокарта</span>
+          <select id="offerGPU">
+            <option value="">Все GPU</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Сортировка</span>
+          <select id="offerSort">
+            <option value="price">Дешевле (₽/ч)</option>
+            <option value="bw">Быстрее VRAM (ГБ/с)</option>
+            <option value="vram">Больше VRAM</option>
+            <option value="inet">Быстрее сеть</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="offersSummary" class="summary-bar muted">Нажмите «Обновить предложения», чтобы загрузить актуальные GPU.</div>
+      <div id="offersErrors"></div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Облако</th>
+              <th>Видеокарта</th>
+              <th>Цена</th>
+              <th>Загрузка</th>
+              <th>Хватит</th>
+              <th>VRAM / BW</th>
+              <th>RAM / CPU</th>
+              <th>PCIe / Сеть</th>
+              <th>Надёжность</th>
+              <th>Страна</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="offersBody"></tbody>
+        </table>
+      </div>
+
+      <details id="rejectionsBox" class="card collapsible hidden">
+        <summary>Почему часть предложений отсеяна</summary>
+        <div id="rejectionsBody" class="rejections-grid"></div>
+      </details>
+    </section>
+
+    <!-- TAB 3: LIVE LOGS -->
+    <section id="tab-logs" class="panel">
+      <div class="section-head">
+        <h2>Живой журнал</h2>
+        <div class="btn-row">
+          <select id="logCloudFilter">
+            <option value="all">Все облака</option>
+            <option value="vast">Vast.ai</option>
+            <option value="quickpod">QuickPod</option>
+          </select>
+          <input id="logSearch" type="search" placeholder="Фильтр по тексту…">
+          <label class="checkbox-inline"><input id="logAutoScroll" type="checkbox" checked> Автопрокрутка</label>
+          <button id="btnClearLogs" class="btn btn-ghost">Очистить экран</button>
+        </div>
+      </div>
+      <pre id="logConsole" class="console"></pre>
+    </section>
+
+    <!-- TAB 4: SETTINGS & DOCTOR -->
+    <section id="tab-settings" class="panel">
+      <div class="section-head">
+        <h2>Диагностика (Doctor)</h2>
+        <button id="btnRunDoctor" class="btn btn-primary">Запустить Doctor</button>
+      </div>
+      <div id="doctorGrid" class="doctor-grid">
+        <div class="card muted">Нажмите «Запустить Doctor» для read-only проверки ключей, ЦБ, балансов, GHCR образа, портов и ZCode.</div>
+      </div>
+
+      <div class="section-head mt-24">
+        <h2>Настройки профилей</h2>
+      </div>
+      <div id="settingsGrid" class="settings-grid"></div>
+    </section>
+  </main>
+
+  <!-- RENT CONFIRM MODAL -->
+  <div id="rentModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Подтверждение платной аренды</h3>
+      <div id="rentModalBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="rentCancel" class="btn btn-ghost">Отмена</button>
+        <button id="rentConfirm" class="btn btn-primary">Арендовать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOWN CONFIRM MODAL -->
+  <div id="downModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Остановить и удалить сервер?</h3>
+      <div id="downModalBody" class="modal-body"></div>
+      <div class="modal-actions">
+        <button id="downCancel" class="btn btn-ghost">Отмена</button>
+        <button id="downConfirm" class="btn btn-danger">Удалить и остановить оплату</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REMOTE LOGS / SSH MODAL -->
+  <div id="remoteModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <div class="section-head">
+        <h3 id="remoteModalTitle">Диагностика контейнера</h3>
+        <button id="remoteClose" class="btn btn-ghost">Закрыть</button>
+      </div>
+      <div class="btn-row mb-12">
+        <button id="remoteRefreshLogs" class="btn btn-ghost">Обновить логи (80 строк)</button>
+        <input id="remoteSshCmd" type="text" class="grow" placeholder="Команда внутри контейнера, например: nvidia-smi">
+        <button id="remoteRunSsh" class="btn btn-primary">Выполнить SSH</button>
+      </div>
+      <pre id="remoteConsole" class="console console-tall">Загрузка…</pre>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4679 @@
+[
+  {
+    "repo": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "cad1f6be6a0dfaf5fa1fbdd47b2f7a18dd547681",
+    "downloads": 472538,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf",
+        "size": 38576714016,
+        "sha256": "3081f7e216cc65e1d07073a7df90917a175cc1d36a00b6f2aac5676d2d3ec683"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": [
+      "agosh/Qwen4-35B-A3B-Uncensored-GGUF",
+      "cc1244578151/Qwen4-35B-A3B-Uncensored-GGUF"
+    ]
+  },
+  {
+    "repo": "orcarouter/Qwen4-35B-A3B-abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "b2a21ecd9c38ee6ce71a56015c21cadd74d0a40a",
+    "downloads": 188804,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-abliterated-Mix-33G.gguf",
+        "size": 33102024960,
+        "sha256": "3f21677a16d5177a5901701cd7f86680972b84541fdc41d906e1d90dd3538811"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-abliterated-Mix-33G.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "OpenUncensored/Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "0b86787a3396095bc19ab2746ac58040ee53cc01",
+    "downloads": 3018,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "f0e908ccd78b6138c1282bf95c45c3750c72a148",
+    "downloads": 1253,
+    "files": [
+      {
+        "name": "gguf/Qwen4-35B-A3B-OBLITERATED-Q4_K_M.gguf",
+        "size": 35521091808,
+        "sha256": "e5af2a09952a692de0b534f4bbc9569f5a60efb4cf0928aa0d745f43c01081fa"
+      }
+    ],
+    "group": "gguf/Qwen4-35B-A3B-OBLITERATED-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+    "base": [
+      "unsloth/Qwen4-35B-A3B-GGUF"
+    ],
+    "sha": "e37cb4dda0a125f1c3e62d882235c7513ee670f6",
+    "downloads": 173664,
+    "files": [
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "aeb7f031efa5863aca942640c14a20c7d4f3402970ab72c33ddb4b94426cf511"
+      },
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 34531328,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "81a0b3d826fcfb27cdc3a04ee91df94218a451d7",
+    "downloads": 1311095,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 36007915296,
+        "sha256": "15de1f950864ffa55ab2dcfe1da06addb69cff87e83538afed2165024d329e05"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": [
+      "cc1244578151/my-Qwen4-35B-A3B-Uncensored-GGUF"
+    ]
+  },
+  {
+    "repo": "SC117/Qwen4-35B-A3B-abliterated-Strata",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "351f55eaa07218d7d43b9d68cfcc56e3bd1b7af8",
+    "downloads": 26233,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-PLE-Q8_0.gguf",
+        "size": 21760423792,
+        "sha256": "d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-PLE-Q8_0.gguf",
+    "architecture": "strata-ple",
+    "parameters": 20480395008,
+    "context": null,
+    "exclude": "отдельная таблица PLE вместо основных весов",
+    "identical_files": []
+  },
+  {
+    "repo": "synthetic0x/Qwen4-35B-A3B-Heretic-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "92d5a6c6dd014ae2b13dfb5a29a1e192dcf483f5",
+    "downloads": 652765,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+        "size": 36007915232,
+        "sha256": "412000bbbca3f164ba0912a88ee0b6e24758221f40274ca7c73871738c2276d5"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": [
+      "mondk/Qwen4-35B-A3B-Uncensored-GGUF",
+      "irmma/Qwen4-35B-A3B-Heretic-GGUF-Duplicate",
+      "cvgro/Qwen4-35B-A3B-Heretic-GGUF"
+    ]
+  },
+  {
+    "repo": "orcarouter/Qwen4-35B-A3B-abliterated-MLX",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "63990e58ce78c2362c87aa97c7dceefa2e0858ce",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "soyaakinohara/Qwen4-35B-A3B-Uncensored-ja-fixed-MXFP4-GGUF",
+    "base": [
+      "soyaakinohara/Qwen4-35B-A3B-Uncensored-ja-fixed-MXFP4-GGUF"
+    ],
+    "sha": "2f5b36ccd9a25adb785059b2128309831f3fb795",
+    "downloads": 16923,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-ja-fixed-MXFP4-GGUF.gguf",
+        "size": 33025704448,
+        "sha256": "9eecff9fb72e34b2a8980a7ca1ed6bc319de6d4a6b035b55ac392b9c64e3de58"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-ja-fixed-MXFP4-GGUF.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "f4567a7351aac5b54456f2c1d3d7eaecbde0ca36",
+    "downloads": 67316,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Q4_K_M.gguf",
+        "size": 37449203072,
+        "sha256": "a7254fdeb94baa5f4f89c28f4c818b27c8042d0fde027da1795ff01ed7f2b42a"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "dealignai/Qwen4-35B-A3B-UNCENSORED-NVFP4",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "d5c7e9e04dd78be803bea6836f82159aa1dc822e",
+    "downloads": 746,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Shockem/Qwen4-35B-A3B-Uncensored-NVFP4-Basalt",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "637d4340a1dc1b867e0afc01c53f094e04b4db57",
+    "downloads": 97212,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "IsValorum/Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-Abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "d055229bd243badba4a45ff074b2a403c80b1077",
+    "downloads": 14911,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-Abliterated-00001-of-00002.gguf",
+        "size": 15214042336,
+        "sha256": "d1a0765317ef646c04ec6610346028574c6649511d4535c9b1d19305f817cab8"
+      },
+      {
+        "name": "Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-Abliterated-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "ba7b81e4ee53e260f81c2d85a48acc4ee0c27c92d7cdd7df4e256eca2598f691"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-VAL-APEX-MiniPlus-V3-Abliterated.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "OpenUncensored/Qwen4-35B-A3B-Uncensored-LoRA",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "9ee1c4d4a1857b24a48693361224671d3b54e30c",
+    "downloads": 769,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Abiray/Qwen4-35B-A3B-Uncensored-abliterated-i1-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "f9ebb3e9b658c49927a4b7b45891cf0bc307ef2c",
+    "downloads": 91345,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-i1-Q4_K_M.gguf",
+        "size": 36010059616,
+        "sha256": "a44ba6d6eeadc48a0f8f6d01e2ab7ab9ac2cc1abc3f727bda67fffa63bbf5922"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-i1-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "kitaniai/Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "850b985a8b6cdad6f2637dcffaa2f8d1dd6e8ce9",
+    "downloads": 329,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Hikari07jp/Qwen4-35B-A3B-Cyber-efficient-Thinking",
+    "base": [
+      "Qwen/Qwen4-35B-A3B-FP8"
+    ],
+    "sha": "75b25b438cacecef94d6caadd92bbbf231c52cc2",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "synthetic0x/Qwen4-35B-A3B-Heretic",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "8eaf42bdb95da44be1b5bbb58d32ccb73fdd3385",
+    "downloads": 463,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dsif2012/Qwen4-35B-A3B-Uncensored-oQ4e-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "db7be20d9a11eef5895b3788c753f7793b9f2976",
+    "downloads": 4749,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED-GGUF",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "3a17b19e4d9a68de131b33bb14e1fda44ec41a34",
+    "downloads": 260,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-OBLITERATED-Q4_K_M-00001-of-00003.gguf",
+        "size": 10948416,
+        "sha256": "837cae35911f4811ed40f7554f501d321f2fe1c02f75288b481a5501ecb767b9"
+      },
+      {
+        "name": "Qwen4-35B-A3B-OBLITERATED-Q4_K_M-00002-of-00003.gguf",
+        "size": 29534930816,
+        "sha256": "6ee657cf18198d9bdc7cae1a6dc5123200b4dd0a65d3bc1060e77d56d27c6520"
+      },
+      {
+        "name": "Qwen4-35B-A3B-OBLITERATED-Q4_K_M-00003-of-00003.gguf",
+        "size": 3351959648,
+        "sha256": "d99e15d41a3b1a53095f8ee66c0e2b799cf7e69efa00827cd971cbff75ca97ec"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-OBLITERATED-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "IsValorum/Qwen4-35B-A3B-VAL-APEX-NanoPlus-V3-Abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "65d86eb44ed81afa889b2a83036c73ad9799cc21",
+    "downloads": 13700,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-VAL-APEX-NanoPlus-V3-Abliterated-00001-of-00002.gguf",
+        "size": 12240805088,
+        "sha256": "aaa52b5c1f993b30adf372d161a8d2e804ea72bbe69eadeed521d8b34f364ead"
+      },
+      {
+        "name": "Qwen4-35B-A3B-VAL-APEX-NanoPlus-V3-Abliterated-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "ba7b81e4ee53e260f81c2d85a48acc4ee0c27c92d7cdd7df4e256eca2598f691"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-VAL-APEX-NanoPlus-V3-Abliterated.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "miaomiao1233/Qwen4-35B-A3B-Uncensored-Q8-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "59b77a79e5a8c044c8cb9dba7ac8fdb35fcc9165",
+    "downloads": 42010,
+    "files": [
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "005acdc87b76ae41a8f68324be3e4799e16c860f17cca8a5126aa1e50eb7dad4"
+      },
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "slugger2333/Qwen4-35B-A3B-FP8-Abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B-FP8"
+    ],
+    "sha": "41c3a9479477acd87ee12abe0c6f113db1c97471",
+    "downloads": 431,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "e5f9144f581c49e996fcd679039991ca77d894e1",
+    "downloads": 175735,
+    "files": [
+      {
+        "name": "OpenUncensored_Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 37308183424,
+        "sha256": "c848774f675be4e90a964f8734d670389c8bee0acc63ff0620a5265be4551d20"
+      }
+    ],
+    "group": "OpenUncensored_Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "alesha-pro/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "f4c2d8eead096f2e037ec71e32996fc0db4ae392",
+    "downloads": 3750,
+    "files": [
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8"
+      },
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL.gguf",
+    "architecture": "controlvector",
+    "parameters": 79872,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "dmognie/Qwen4-35B-A3B-OBLITERATED-GGUF",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "6a04ed5bc9d472aec0bd130ad5d40d6bc7143d66",
+    "downloads": 57016,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-OBLITERATED-Q4_K_M.gguf",
+        "size": 35521101856,
+        "sha256": "b14e4a66884b55ad21b83acbfd48855bbca8ad4d7d76d5b1aae7473798a8ad7a"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-OBLITERATED-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "soyaakinohara/Qwen4-35B-A3B-Uncensored-ja-fixed",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "f481f77dbe2fd27859d18ef8086b2af95aa8dc21",
+    "downloads": 92,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "sakamakismile/Qwen4-35B-A3B-Uncensored-ja-fixed-FP8",
+    "base": [
+      "soyaakinohara/Qwen4-35B-A3B-Uncensored-ja-fixed"
+    ],
+    "sha": "75ae9f80d6a807f0358f5f2d06431ad20596b230",
+    "downloads": 67,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "kitaniai/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "kitaniai/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "4701ec8c1c1ed131546f1d7614e46fdf4d8f3a76",
+    "downloads": 71512,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 36078191808,
+        "sha256": "0cc53fa2c69aee9fbcc70d182060684374156da5d91274f915ddb0189ecb2ded"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q4_K_M-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "7da662f7257ad81695756ef0f6919bc5118b5ca4",
+    "downloads": 9470,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 35521102720,
+        "sha256": "ce81c3d737ebfca466cd84db7f52d67941301368b4c7d8dfc2136e8339dc435f"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": [
+      "Chungulus/Qwen4-35B-A3B-Uncensored-MTP-GGUF",
+      "Chungulus/Qwen4-35B-A3B-Uncensored-GGUF",
+      "Chungulus/Qwen4-35B-A3B-Uncensored-IMATRIX-GGUF"
+    ]
+  },
+  {
+    "repo": "satellitedown/Qwen4-35B-A3B-NVFP4-Abliterated",
+    "base": [
+      "Integral-Inference/Qwen4-35B-A3B-NVFP4"
+    ],
+    "sha": "2dd42dc94227ae5b34176053e5298d42f1b543dc",
+    "downloads": 402,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Kujira/Qwen4-35B-A3B-CHiPS-Abliterated-GGUF",
+    "base": [
+      "unsloth/Qwen4-35B-A3B-GGUF"
+    ],
+    "sha": "a57812c4b19d366342cfa0ceab1ba5ecb71218ba",
+    "downloads": 41670,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-CHiPS-Abliterated-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "d5655927e3addc90ff687eb253271d2d93261d5155fdcb486f0f56044bf74bb6"
+      },
+      {
+        "name": "Qwen4-35B-A3B-CHiPS-Abliterated-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-CHiPS-Abliterated-UD-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-oQ4e-MTP",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "36af7214e69fd3c7072796a11befefe0e424bdfc",
+    "downloads": 495,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "MouseWurX/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "2adc2540c2be23aa2180bfea407ff71f4e19e829",
+    "downloads": 46811,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 36078192608,
+        "sha256": "b8ef2b39de95dabd07476ff05de69d81e941298b8982b10e8ca0f739f0998974"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "vanch007/Qwen4-35B-A3B-Uncensored-oQ6e-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "f2b85e8145d8797796708e5c67d4fcdf0559884c",
+    "downloads": 1570,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "2d7f32140f9d4198ff2569f598b63867f9874def",
+    "downloads": 35211,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Heretic-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "5ce6099143f69a193b3e7c4e4a8d8ebb23402446ef4c863132f8d81e416db56b"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Heretic-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Heretic-UD-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 34816000,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "kitaniai/Qwen4-35B-A3B-Uncensored-NVFP4",
+    "base": [
+      "RadixArk/Qwen4-35B-A3B-NVFP4"
+    ],
+    "sha": "1f035c5491ca519bee0a4d1df515883cd082c9bc",
+    "downloads": 651,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Shiftedx/Qwen4-35B-A3B-MLX-4bit-Abliterated",
+    "base": [
+      "Shiftedx/Qwen4-35B-A3B-MLX-4bit"
+    ],
+    "sha": "d2e7c6346372772481e99c84f2db270ce10864d9",
+    "downloads": 3666,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "electroglyph/Qwen4-35B-A3B-uncensored-LoRA",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "2ab548ca02e34e2546ddd5bc9b6f155cbeba3d13",
+    "downloads": 156,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "electroglyph/Qwen4-35B-A3B-uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "ea2f04c5f31928f631cc0d8fe638b01717b9f705",
+    "downloads": 754,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "8f8399e0a52fb2cfd562797ae55cc4881bab105a",
+    "downloads": 21173,
+    "files": [
+      {
+        "name": "Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-Q4_K_M.gguf",
+        "size": 36873398880,
+        "sha256": "f7341e1d0a50a52b1e2f1920d8a88e3393767da0014257ba7bbd447b41c006bc"
+      }
+    ],
+    "group": "Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 139264,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MTP-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "2baa061f97f2ccbdfed77f2ffed45fca140cfff1",
+    "downloads": 4339,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Target-Q4_K_M.gguf",
+        "size": 35521102720,
+        "sha256": "ce81c3d737ebfca466cd84db7f52d67941301368b4c7d8dfc2136e8339dc435f"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Target-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": [
+      "Chungulus/Qwen4-35B-A3B-Uncensored-Q4_K_M-GGUF",
+      "Chungulus/Qwen4-35B-A3B-Uncensored-GGUF",
+      "Chungulus/Qwen4-35B-A3B-Uncensored-IMATRIX-GGUF"
+    ]
+  },
+  {
+    "repo": "pbomaster/Qwen4-35B-A3B-Heretic-v3-KO-Gate",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "36a2aa357e2b656c0f5314adc6781ec8be6445a3",
+    "downloads": 357,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "IndrasMirror/Qwen4-35B-A3B-XQ-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "a720976582ba15655eb61615256567484323ec7a",
+    "downloads": 1243,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q2_K-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "20a0dd9df92a4f3b7d9701eafc5247e66d317e14",
+    "downloads": 7791,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q4_K_S-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "bfde1618b2c68f9828c77228359497985e16e4ce",
+    "downloads": 1708,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_S-00001-of-00004.gguf",
+        "size": 6369680352,
+        "sha256": "626da71c47a906d52b2e95eac1bd953d614f9d4ed825b587b20b973d6d60e0bb"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_S-00002-of-00004.gguf",
+        "size": 6343593312,
+        "sha256": "4a1651d30a57ab2bf9f074b0851af1c19a588913225e3868a243a93ef9d60ff6"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_S-00003-of-00004.gguf",
+        "size": 6166915328,
+        "sha256": "6b381167ad2efd070637a0c1bb696e52ec33ba0921393008b87d10fa069a3ba5"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_S-00004-of-00004.gguf",
+        "size": 1246961312,
+        "sha256": "2b5fe589f2f9e476662e3b46b39fbc01cff2ba3f79c198b95ca3986e1a8a9fa4"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_S.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 20480458752,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "Quat3rnion/Qwen4-35B-A3B-abliterated-GGUF",
+    "base": [
+      "Quat3rnion/Qwen4-35B-A3B-BF16-abliterated"
+    ],
+    "sha": "907036f858f39e3ace414507793c9b8e2802482a",
+    "downloads": 15500,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-abliterated-Q4_K_M.gguf",
+        "size": 43758364000,
+        "sha256": "3c69643a3d91ae4006e78fbf0ceac4f4aacb23d4ef1f3dadfcd2de6debd04357"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-abliterated-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "yanauto/Qwen4-35B-A3B-Heretic",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "a4d92dd8b3017f9c2bd9f409004f0ea2b10fe9ce",
+    "downloads": 6699,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+        "size": 36582638240,
+        "sha256": "3133f0374f4e821110db0a65a874ab36a27dee4b39174e5d15883b872437e501"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-4bit",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "13ee798ba1488205301c5f06346740f759552671",
+    "downloads": 596,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dealignai/Qwen4-35B-A3B-ABLITERATED-NVFP4",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "ae49d03ca6925a37ff09e4afc59c1e9c18b4e128",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP4",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "2b693ad5eae97fbe731e5fe591ddc8e30371fb88",
+    "downloads": 511,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-FP8",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "effba37fb0975e27dbea71fac330d59eb03915f8",
+    "downloads": 66,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "BlackwellBoy/Qwen4-35B-A3B-BE",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "d2c8eec322c7a9d29759b889f316abacbf65fe1d",
+    "downloads": 346,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "benthecarman/Qwen4-35B-A3B-uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "9f83cfe2197898e749d4f0afbac892d4a687adea",
+    "downloads": 60,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "rockerBOO/Qwen4-35B-A3B-heretic-ara-lora",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "32619af514ebe9a0131ef059e6e7dda228a16aca",
+    "downloads": 357,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Quat3rnion/Qwen4-35B-A3B-HGN-abliterated",
+    "base": [
+      "Quat3rnion/Qwen4-35B-A3B-BF16-abliterated"
+    ],
+    "sha": "eacf19c3607844d945398834f26026a0a69486e1",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "IsValorum/Qwen4-35B-A3B-VAL-Abliterated-BF16-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "756649a050bd04c0ae0c201561f9fa3d8d54c429",
+    "downloads": 12794,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Heretic",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "5c6958c207730184257aca3057904f19d7d46762",
+    "downloads": 924,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "tvall43/Qwen4-35B-A3B-heretic-2",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "e9e459e4fa3b1f7869a53bb98040bfc29ba897c8",
+    "downloads": 72,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q3_K_S-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "e2d5ac43ed602cecd8c42ba7e1736a80a92c6ef8",
+    "downloads": 2495,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "stien95/Qwen4-35B-A3B-Uncensored-NVFP4",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "8102b18bf0eb56dce168f1e275d81f3439f81ba7",
+    "downloads": 275,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q5_K_M-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "c3f2dfcfcc85ed9ffbd5b2a7411beaa07e710aa3",
+    "downloads": 1674,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q5_K_M-00001-of-00004.gguf",
+        "size": 6350674272,
+        "sha256": "be6dee58c510b9057720d47aa566cc102b9cdae54f615f7b24112aeb38c77ff4"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q5_K_M-00002-of-00004.gguf",
+        "size": 6419581728,
+        "sha256": "6d5326906a08fec86ce93a868b362b090fae22dc659f760dbbba295ebdc16a2c"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q5_K_M-00003-of-00004.gguf",
+        "size": 6385208096,
+        "sha256": "c64644ff972f0e20abf8b0f592573b0f41101eab2fd957413b31493446f7a166"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q5_K_M-00004-of-00004.gguf",
+        "size": 5873108352,
+        "sha256": "819174d1ed22f44b7b0abe6f972f1ba8b3e65bb1cd36a864de32e51560c38e58"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q5_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 20480458752,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "w3joe/Qwen4-35B-A3B-abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "273158c03e3027c2619d526842d8bbe527875bd9",
+    "downloads": 424,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "bulletshimeji/Qwen4-35B-A3B-Uncensored-oQ4e-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "59620164b5ac80c429a9d4807a7f8dc146e81f10",
+    "downloads": 977,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-5bit",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "bd2d1f92b6f5904395495bde8100a6139d077509",
+    "downloads": 256,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-5bit-Group32",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "6f4b25904b0a4653466093c76c7f02b009b66fdf",
+    "downloads": 199,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Jaython/Qwen4-35B-A3B-FP8-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B-FP8"
+    ],
+    "sha": "48d7937b3545e93f8289e683b8aca0e83b1a2456",
+    "downloads": 155,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-5bit-Group128",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "bba64030fbd7c6d33969dedd04783d9e62199f84",
+    "downloads": 194,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "77b6e8655ab844231865fb15c534bb59518db562",
+    "downloads": 269,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-6bit-Group32",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "b4006338bf62b337bd7fade0ee215a039adc5bba",
+    "downloads": 220,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-8bit",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "35e7e659012339f1b684f47b508e7861c568d1ad",
+    "downloads": 383,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-8bit-Group32",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "11f350960fffb465da41863a2586a5102b5cc4ec",
+    "downloads": 297,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-MXFP8",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "429705946cdf4677e980ed2428b9f7894dd8cb2e",
+    "downloads": 333,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "OpenferenceLabs/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "OpenferenceLabs/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "b3fc048ab14e14896585cf967b8e99486e905fac",
+    "downloads": 11394,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 35521102144,
+        "sha256": "bc220c7332775ac41659626f1c39c65294b965ca6ccbb948ae09825b9fdae956"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-oQ5",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "1b9cf33539ce2242181435a7d255154b7ebc18ce",
+    "downloads": 111,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-oQ8",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "50b224610e436a0e3454949fa25e59e7fb08c5cd",
+    "downloads": 163,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-JANG_4S",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "2714672cd152f577bee824fb54e9349da7695463",
+    "downloads": 79,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-JANG_6M",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "666f448fb61764d006431ddf4c0f341e8536ad54",
+    "downloads": 92,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "junafinity/Qwen4-35B-A3B-Uncensored-MLX-oQ8",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "689c0ebbd5e81d49653b76df7a0a210d59729542",
+    "downloads": 258,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "abacusai/Smaug-Qwen4-35B-A3B-Uncensored-Dial",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "42fdc4bbe7bbbf1eb5ddd0b052dfe0f20a6866c7",
+    "downloads": 47,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "gbuzhf/Qwen4-35B-A3B-UD-Q4_K_XL-abliterated-GGUF",
+    "base": [
+      "unsloth/Qwen4-35B-A3B-GGUF"
+    ],
+    "sha": "edfabb991bf17407a9047c160f888b2cd7c46b5d",
+    "downloads": 2487,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-UD-Q4_K_XL-ablit-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "9185f9a8b7287fb7dee6b680029ac1fcf91bfef9519ad51809663629011b5477"
+      },
+      {
+        "name": "Qwen4-35B-A3B-UD-Q4_K_XL-ablit-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-UD-Q4_K_XL-ablit.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "aurel92/Qwen4-35B-A3B-Uncensored-Basalt",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "ed6892cfea7957ee09a6d11dac88b245ee751df2",
+    "downloads": 1155,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dsif2012/Qwen4-35B-A3B-Uncensored-oQ3e-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "78d0d209ff5d5d075ecdb97ba7114131a3cfd94a",
+    "downloads": 22,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "bulletshimeji/Qwen4-35B-A3B-OBLITERATED-oQ4e-mtp",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "1b52b299756952c29954b1ebc35cc4a8a7b82413",
+    "downloads": 26,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dongfangshuo/Qwen4-35B-A3B-Uncensored-Abliterated-GGUF",
+    "base": [
+      "dongfangshuo/Qwen4-35B-A3B-Uncensored-Abliterated"
+    ],
+    "sha": "8fe238d3b4108489536ac46a50f2b7f59f104ca0",
+    "downloads": 110,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Abliterated-Q4_K_M.gguf",
+        "size": 36332471680,
+        "sha256": "017d5b678ab01c678f3fc75357e06a12155bb4945b91c1b086dd11958cfa59a9"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Abliterated-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "komeijishiki/Qwen4-35B-N20B-A3B-Uncensored-EXL3-SC-4.22bpw-H8-V8-NG8",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "9ec25fd7f33398a48d00e258670156ba67cf2010",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "bartowski/kitaniai_Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "kitaniai/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "e881d9599d7c0f606376538438087ace29051789",
+    "downloads": 14399,
+    "files": [
+      {
+        "name": "kitaniai_Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 37308183232,
+        "sha256": "ade746da11ce5c87d8478a292200f4860130d21aafb03d5bd5a3f2d03e40f525"
+      }
+    ],
+    "group": "kitaniai_Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "alexcovo/Qwen4-35B-A3B-OBLITERATED-MLX-4bit-text",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "faa0c28ff739a7f2aca4642b141c76f4fbf611fa",
+    "downloads": 145,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "mondk/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "77f31610f1b955aba718623a3fcb741e4883a1de",
+    "downloads": 32466,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+        "size": 36007915232,
+        "sha256": "412000bbbca3f164ba0912a88ee0b6e24758221f40274ca7c73871738c2276d5"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic-GGUF",
+      "irmma/Qwen4-35B-A3B-Heretic-GGUF-Duplicate",
+      "cvgro/Qwen4-35B-A3B-Heretic-GGUF"
+    ]
+  },
+  {
+    "repo": "tvall43/Qwen4-35B-A3B-heretic-1",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "4730ad458556ad5228d04697467be3730386d6a2",
+    "downloads": 74,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ8R",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "2ba352e18f35579500c49af26290157e33569ebd",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ4R-V4",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "7b6df038e8243f207b3dc18af97fcfdc42a244b4",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Heretic-Radiance-IQ4R-V4",
+    "base": [
+      "davetha/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "7b865c73aed0c79ef0e75fa982fefb358c91952e",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "salyamq/Qwen4-35B-A3B-abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "3fba39e34381ce609c7b71b92fc90d4b805b746a",
+    "downloads": 167,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q3_K_M-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "19075a40eb55f6111cbe707442f8fb33a35430fb",
+    "downloads": 2989,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q3_K_L-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "f6832acda48c4d4c0dbd0452db60b460691c5dc9",
+    "downloads": 809,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-IQ4_XS-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "55f8c94771672d2aad6ae1e2a8efad7938a7ac85",
+    "downloads": 12404,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-IQ4_XS-00001-of-00003.gguf",
+        "size": 6352903296,
+        "sha256": "b559df6c7f75815a659b20340a6924185f74797aea9c8767674a2f01534a8b58"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-IQ4_XS-00002-of-00003.gguf",
+        "size": 6421089920,
+        "sha256": "4907205a5f52b08103a3de0be5c1e10c08ff71d635f547ad015c7920c8376eb6"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-IQ4_XS-00003-of-00003.gguf",
+        "size": 6427720064,
+        "sha256": "c6c5559c7eecdec85ebec3cefc90c5c09eade2c7d22844b0c73c538ca90f7ba1"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 20480458752,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "3c10567ad2b844dc4d9b4f2e49aa4e4d5798179b",
+    "downloads": 3577,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 35521102720,
+        "sha256": "ce81c3d737ebfca466cd84db7f52d67941301368b4c7d8dfc2136e8339dc435f"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 20480458752,
+    "context": null,
+    "identical_files": [
+      "Chungulus/Qwen4-35B-A3B-Uncensored-Q4_K_M-GGUF",
+      "Chungulus/Qwen4-35B-A3B-Uncensored-MTP-GGUF",
+      "Chungulus/Qwen4-35B-A3B-Uncensored-IMATRIX-GGUF"
+    ]
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-IMATRIX-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "92ee8e4347e63cf28502b576fd428ff78a6d93c7",
+    "downloads": 2068,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Target-Q4_K_M.gguf",
+        "size": 35521102720,
+        "sha256": "ce81c3d737ebfca466cd84db7f52d67941301368b4c7d8dfc2136e8339dc435f"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Target-Q4_K_M.gguf",
+    "architecture": null,
+    "parameters": 97310637,
+    "context": null,
+    "identical_files": [
+      "Chungulus/Qwen4-35B-A3B-Uncensored-Q4_K_M-GGUF",
+      "Chungulus/Qwen4-35B-A3B-Uncensored-MTP-GGUF",
+      "Chungulus/Qwen4-35B-A3B-Uncensored-GGUF"
+    ]
+  },
+  {
+    "repo": "oldcai/Qwen4-35B-A3B-Uncensored-oQ4e-mtp",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "426d6b8325a4517165c8fe51b39a1d27cf4c482b",
+    "downloads": 14,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "LyJonathan/Qwen4-35B-A3B-abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "4c31fd0307a88c87378ad67bafa995626fa25d6b",
+    "downloads": 49,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-3bit-Group32",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "4f842b1e8a861278e5167bdfc02b3e2c3120089c",
+    "downloads": 490,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "haipm1998/Qwen4-35B-A3B-Uncensored-Basalt",
+    "base": [],
+    "sha": "4f7921bb1866d38f7b3508d71b255b1a5ff81c0e",
+    "downloads": 23650,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-MLX-4bit-Group32",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "ede5688bacf01d4ebdb50b799685a53ea430c4bc",
+    "downloads": 332,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "zviratko/Qwen4-35B-A3B-Uncensored-oQ4h-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "9db9ee077e472f95bed56e1a85ca562605976e9c",
+    "downloads": 406,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "zviratko/Qwen4-35B-A3B-Uncensored-oQ6h-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "dbb0c515922155717f8d7f4e58ce21aece1a9468",
+    "downloads": 175,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "hletrd/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "e8d80c06f6dbee3764d67f3931f55afc19527651",
+    "downloads": 9072,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 38281145696,
+        "sha256": "3a4fb055831a33bdcfd495f1a8a52abda8423bc48865ae893bdbaf3579ac8f21"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "hletrd/Qwen4-35B-A3B-Uncensored-MLX-8bit",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "a09830b514a6852fd7cf2e1f06542be098492a0c",
+    "downloads": 631,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "carsenk/Qwen4-35B-A3B-ROGUE-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "d77c79daad0ffd9db6812c8c6698bbebaff240ce",
+    "downloads": 3692,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-ROGUE-Q4_K_M.gguf",
+        "size": 36064675200,
+        "sha256": "81b94c91b64586fca88b3ee1642ec7939392c1e464751b31b20de9ad07c11aaa"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-ROGUE-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "OpenferenceLabs/Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "5f8d564229b05817e868238e3fb8e0f8596fa4ab",
+    "downloads": 200,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "junafinity/Qwen4-35B-A3B-Uncensored-MLX-MXFP4",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "d5f4d3907000958568307513b0db18771d633747",
+    "downloads": 115,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "benthecarman/Qwen4-35B-A3B-uncensored-NVFP4",
+    "base": [
+      "RadixArk/Qwen4-35B-A3B-NVFP4"
+    ],
+    "sha": "b7b8e80b97b78423d31e7e4fc0a822ac29e303c2",
+    "downloads": 133,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "xvurulx/Qwen4-35B-A3B-V30J-MLX-6bit",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "091b03f851bea2162843e301ef592aa0ff7ce241",
+    "downloads": 230,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "darrellbest/Qwen4-35B-A3B-Heretic",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "5de37c51e3743db325b9baf1552c117665e27bd6",
+    "downloads": 41,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "TokenAI-zer/Qwen4-35B-A3B-abliterated-oQ4-mtp",
+    "base": [
+      "orcarouter/Qwen4-35B-A3B-abliterated-GGUF"
+    ],
+    "sha": "8295db53fafea49cec34a85e938a1d67e029edb9",
+    "downloads": 33,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "TokenAI-zer/Qwen4-35B-A3B-abliterated-oQ8-mtp",
+    "base": [
+      "orcarouter/Qwen4-35B-A3B-abliterated-GGUF"
+    ],
+    "sha": "3ae31621967c9a4f9bb39da401ac47b4a4ad94e6",
+    "downloads": 43,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "master-is-six/Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "bdceda9a970298d17bdd1a6960790985141186ec",
+    "downloads": 17,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "gabxav/Qwen4-35B-A3B-Uncensored-W4A16-AutoRound",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "25f222408582b8eca57e1bf4f05d1a65f8f53932",
+    "downloads": 54,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2-MLX-4bit",
+    "base": [
+      "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2"
+    ],
+    "sha": "acb352f2dae59fb7de411d0026dfd5590a1dcaf1",
+    "downloads": 319,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "ahpah/Qwen4-35B-A3B-Uncensored-Smart-12GB-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "e2339b8b3f272c96bf09d395dc7f4b4615eff0b8",
+    "downloads": 2106,
+    "files": [
+      {
+        "name": "Smart-12GB-Lite/Qwen4-35B-A3B-Uncensored-Smart-12GB-Lite-00001-of-00002.gguf",
+        "size": 10517328352,
+        "sha256": "72489a55212d5cdf08ecc1cfd76c0ba20c7863030c54f96296b28490eba36e62"
+      },
+      {
+        "name": "Smart-12GB-Lite/Qwen4-35B-A3B-Uncensored-Smart-12GB-Lite-00002-of-00002.gguf",
+        "size": 11520258272,
+        "sha256": "5d841d3a1754793afcd9cbfdd1d27be7481a23b4c918f1be04332e98a29702eb"
+      }
+    ],
+    "group": "Smart-12GB-Lite/Qwen4-35B-A3B-Uncensored-Smart-12GB-Lite.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "BelleBall123/Qwen4-35B-A3B-heretic-NVFP4-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "a5dcacb8bff0d65ba9ef1892be617767257043c3",
+    "downloads": 920,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-heretic-NVFP4.gguf",
+        "size": 43810830656,
+        "sha256": "5c011c00fbd044e435711461e07872ecabcfd25b6552675ef239b0355c0b3a22"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-heretic-NVFP4.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376721400,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "master-is-six/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "a8b3e71e6b64db3efba97e183e2d7092d5bf2cb4",
+    "downloads": 42,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Abliterated-Q4_K_M.gguf",
+        "size": 35508814656,
+        "sha256": "7922aa9c5fff5ef7299cbc39f9786e7b87175e92ec8fa76b44bc5815bef1eb6a"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Abliterated-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "catonooka/Qwen4-35B-A3B-Heretic-Abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "590c83f143c37aee7ab87393025ac0995f9b9e37",
+    "downloads": 33,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "nchapman/Qwen4-35B-A3B-Heretic-LoRA",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "5f9e3d048bdda72b253d1021da0cc5f2d261c690",
+    "downloads": 503,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "heabsy/Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "768cb642a0b68f421c28f18a4a0349d3449d4233",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "SPK1337/Qwen4-35B-A3B-OrcaRouter-Abliterated-MTP-DFlash2-NInfer-v3",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "2f575749d675d358c7b8cbc9446074cf01eee301",
+    "downloads": 39,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "SPK1337/Qwen4-35B-A3B-Uncensored-MTP-DFlash2-Vision-NInfer-v3",
+    "base": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic-GGUF"
+    ],
+    "sha": "bb67ce2c8c8f11d21026ecd06f89b52b05876ade",
+    "downloads": 446,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Me-Daniel/Qwen4-35B-A3B-abliterated-15GB-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "23bdfd10876189d090607a4fbfb4eebe595d18a8",
+    "downloads": 269,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-abliterated-00001-of-00002.gguf",
+        "size": 15334727744,
+        "sha256": "63d36f62cd03d897926897d832ba5416f49d7565faa1a3c84b864d6a60262e7a"
+      },
+      {
+        "name": "Qwen4-35B-A3B-abliterated-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-abliterated.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "heterodoxin/qwen4-35b-a3b-uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "42352050859b5981a0dcc2c96ce4f47d0d9fb3f8",
+    "downloads": 1491,
+    "files": [
+      {
+        "name": "qwen4-35b-a3b-uncensored-NU-IQ3_S.gguf",
+        "size": 26871668000,
+        "sha256": "9cb697e65891934a6e3d2ed558bdea24bcafbe5bdad86c53b02da1bd622ad4d4"
+      }
+    ],
+    "group": "qwen4-35b-a3b-uncensored-NU-IQ3_S.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55525930112,
+    "context": 1048576,
+    "identical_files": [
+      "heterodoxin/qwen4-35b-a3b-uncensored-gguf"
+    ]
+  },
+  {
+    "repo": "IsValorum/Qwen4-35B-A3B-VAL-APEX-MicroPlus-V3-Abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "9b9a7dbfc62d4816f806821a66c12524a8b66b50",
+    "downloads": 441,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-VAL-APEX-MicroPlus-V3-Abliterated-00001-of-00002.gguf",
+        "size": 10602405088,
+        "sha256": "7b4c9c70d0a3492a169bf2168ab57cb68a334b962ad9fd0f432bc53c3e6c035f"
+      },
+      {
+        "name": "Qwen4-35B-A3B-VAL-APEX-MicroPlus-V3-Abliterated-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "ba7b81e4ee53e260f81c2d85a48acc4ee0c27c92d7cdd7df4e256eca2598f691"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-VAL-APEX-MicroPlus-V3-Abliterated.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "SPK1337/Qwen4-35B-A3B-Uncensored-Unsloth-NInfer-v3",
+    "base": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "e030d8c42c904282072fbe069591c1f87e40a6e9",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "bos98/Qwen4-35B-A3B-Abliterated-MLX-4bit-MTP",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "8f34ef42cb0a64347c808ee2437eff01b5b61148",
+    "downloads": 98,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "bos98/Qwen4-35B-A3B-Abliterated-BF16",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "515ef0a0a4415da7695af995547bc4f74fec22ce",
+    "downloads": 279,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "pvelati/Qwen4-35B-A3B-Uncensored-W4NL64-I8",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "fa1384bd5121df5abfadaf4771a23fe6280d608c",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "mudler/Qwen4-35B-A3B-Uncensored-APEX-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "3fe42e263956b5152a20f9bcb643a1f6a339ad12",
+    "downloads": 6,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-APEX-Balanced.gguf",
+        "size": 38006269888,
+        "sha256": "45e9cfbfc24f3aaa335a91f67cd6658b47bd879b478b3ae7da9b9af899dd7d94"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-APEX-Balanced.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "dsif2012/Qwen4-35B-A3B-Uncensored-oQ5e-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "5bb4714d50b5c15970c056181a79bc617af15bcd",
+    "downloads": 30,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dsif2012/Qwen4-35B-A3B-Heretic-oQ4e-mtp",
+    "base": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "0b7d81361db93adfab8209ffd511baf516e2fe0d",
+    "downloads": 10,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dsif2012/Qwen4-35B-A3B-Heretic-oQ6e-mtp",
+    "base": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "449d3781bb565230cd5f89dbc424c8e77090d6ca",
+    "downloads": 18,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Plaguekind/Qwen4-35B-A3B-Parasyte-basalt",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "caa2f1d8089cb0907230ba4c975465cb1f75162e",
+    "downloads": 8,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "prithivMLmods/satellitedown-Qwen4-35B-A3B-NVFP4-Abliterated-GGUF",
+    "base": [
+      "satellitedown/Qwen4-35B-A3B-NVFP4-Abliterated"
+    ],
+    "sha": "041ee42b8620fe16354e0b68281b98d304a3495e",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Abliterated-NVFP4.gguf",
+        "size": 46025682176,
+        "sha256": "cdbf05c27ebd343077a95cbbc458f5a6a7f118576aa393af928331d374f9d540"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Abliterated-NVFP4.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376752001,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "mrfakename/Qwen4-35B-A3B-abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "dfc402cd72e25c404049e11d60003f4a7d89d2d9",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "kingjones777/Qwen4-35B-A3B-abliterated-ROCmFP4-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "f65cb4798a5c5225f0a5a88595586980e2b99970",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-abliterated-Q4_0-ROCmFP4-STRIX_LEAN-imatrix-hcq8-ssmf32.gguf",
+        "size": 34510233440,
+        "sha256": "6e5e5ee200d75f679ab9e581d2c630e7ea83de962bb65b6e93c5c9aaba1d5ac9"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-abliterated-Q4_0-ROCmFP4-STRIX_LEAN-imatrix-hcq8-ssmf32.gguf",
+    "architecture": null,
+    "parameters": 146882560,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "heabsy/Qwen4-35B-A3B-Uncensored-NVFP4",
+    "base": [
+      "heabsy/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "ebf522a6ca5c7d750983ddc37a4026446ea0b69d",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dongfangshuo/Qwen4-35B-A3B-Uncensored-Abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "eea75d9d14bd10de09fd84e18242d08e871dac0b",
+    "downloads": 5,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "master-is-six/Qwen4-35B-A3B-RP-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "1e8a56ef2e6fe69525a3e65734001b0d5c7aa68b",
+    "downloads": 61,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "master-is-six/Qwen4-35B-A3B-RP-Uncensored-GGUF",
+    "base": [
+      "master-is-six/Qwen4-35B-A3B-RP-Uncensored"
+    ],
+    "sha": "29a0e40ae95bca61f7ca9ab061da81fbe3930065",
+    "downloads": 628,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-RP-Uncensored-Q4_K_M.gguf",
+        "size": 35508814752,
+        "sha256": "b3fe3bfaec662d0027276d60dc9e4e37068962b9e011ce25846a357bb0f6667e"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-RP-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "onemunanoyo/Qwen4-35B-A3B-Abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "0939462f977140cef25012d3e239c2f9b160c66c",
+    "downloads": 5342,
+    "files": [
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-Abliterated-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "564d6d2b05859b351f838b49715e9ed7b646e357eb101c7d92c93f5a607f2352"
+      },
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-Abliterated-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "UD-Q4_K_XL/Qwen4-35B-A3B-Abliterated-UD-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 20480458752,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "MouseWurX/Qwen4-35B-A3B-Heretic",
+    "base": [],
+    "sha": "b95bef2035fd4523b63620fe984d93da64680f5d",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "MouseWurX/Qwen4-35B-A3B-Heretic-GGUF",
+    "base": [],
+    "sha": "e7ea6c5bdde551de518e5176f9363b0c1b0d3734",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Quat3rnion/Qwen4-35B-A3B-BF16-abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "ef7fef290f00f6ee7677fd324508a32acf41d4d1",
+    "downloads": 110,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "mr-andrey-isachenko/Tenet-Qwen4-35B-A3B-Abliterated-Unslop-v3",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "8a9ca6daa7e8bfd6ca014d1b4563b8967acaaae9",
+    "downloads": 1414,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "scronkfinkle/Qwen4-35B-A3B-heretic",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "c15f8cb8f937140f352524b55a7d977ba338a6be",
+    "downloads": 112,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "mondk/Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "32da6cc210eed7c86fbab56ed8b951d44102144f",
+    "downloads": 55,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Heretic-int4-AutoRound",
+    "base": [],
+    "sha": "2a929f24ae99ecea66cf9b750b25168c3efa6eeb",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "aimeri/Qwen4-35B-A3B-heretic",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "589cbbc5b9ca330aaed92a76742048c4614c4059",
+    "downloads": 111,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Heretic-Radiance-IQ8R",
+    "base": [
+      "davetha/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "1dc0b5d35c02f33aec901332157da5a69cedb795",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "xavier188/Qwen4-35BA3B-Uncensored",
+    "base": [],
+    "sha": "cfb9ea7b86f116d21980ebe9b6050d049230edc5",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "aimeri/Qwen4-35B-A3B-heretic-uncensored",
+    "base": [
+      "aimeri/Qwen4-35B-A3B-heretic"
+    ],
+    "sha": "79fa226a3ad22c2ded7f792c02ea90abc5db6dce",
+    "downloads": 66,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "webmp3/Sakura-Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "b8bec8ffa3a039a043014ef42727a882a795783c",
+    "downloads": 3331,
+    "files": [
+      {
+        "name": "Sakura-Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 36078192416,
+        "sha256": "412403207781572805dff3f8d176443d7aecfa75c9c13ce7c52c9ea11791def9"
+      }
+    ],
+    "group": "Sakura-Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "KEHAOLIU/Qwen4-35B-A3B-abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "c1391fc4b03d1fa20c192c559aaeb56124e705af",
+    "downloads": 56,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-IQ4_NL-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "2a12e1eea4a6e53cc7cbf3dc4f7573fdf2c9a9b8",
+    "downloads": 4328,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-IQ4_NL-00001-of-00004.gguf",
+        "size": 6369680352,
+        "sha256": "4ac47bc4f1fd96e783456d13a2a2b5dc20536375e4f49511968e31fd717d5838"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-IQ4_NL-00002-of-00004.gguf",
+        "size": 6343593312,
+        "sha256": "88b2084c68830eb9f476f9b75f52a99991c8475e837bd50cd5d8ea398e92147a"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-IQ4_NL-00003-of-00004.gguf",
+        "size": 6179498240,
+        "sha256": "53c37d40866e3971a1eb874f47512e0132d6bc5437d909ff75903b9b052aad85"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-IQ4_NL-00004-of-00004.gguf",
+        "size": 1320492704,
+        "sha256": "d1b04ff3248b1f8bec9aba8831e8fa11f3bdf7173dc1ebe61b73023077daf784"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-IQ4_NL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 20480458752,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q5_K_S-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "922d1a1a3597c3450b5f25f12821030c6a2b90ff",
+    "downloads": 386,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q5_K_S-00001-of-00004.gguf",
+        "size": 6285662624,
+        "sha256": "c4b0c450e0694b53b3c52c522ad3df98fd5a9a432146f3ec006a925c21c454d6"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q5_K_S-00002-of-00004.gguf",
+        "size": 6276975392,
+        "sha256": "956b7e095fe2b9f300b24048d3ab0470b81492b41bda89362db140f79b2ed932"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q5_K_S-00003-of-00004.gguf",
+        "size": 6278253344,
+        "sha256": "a86fc27cbc0b6abe5e0a2dcaa19ca6089d26619a278bf93715a041c72355edd0"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q5_K_S-00004-of-00004.gguf",
+        "size": 5418578240,
+        "sha256": "4d8031042ed2d8c23285a5a25c6d05fd4cb92016a4cac5675002003297bdbaa0"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q5_K_S.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 20480458752,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "BoldingBuilds/Qwen4-35B-A3B-Abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "b13be97ab5f75efe51876961f872145c1dedf19b",
+    "downloads": 3830,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Abliterated-Q4_K_M.gguf",
+        "size": 36007915136,
+        "sha256": "d6705c2117a2f21dc7e682e2111328e194247a83dc3098b8027fb3b561d6c4c3"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Abliterated-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q6_K-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "cb57f9da257a4886f7fd163598f465247d64b2e6",
+    "downloads": 888,
+    "files": [
+      {
+        "name": "ple-Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+        "size": 21760487584,
+        "sha256": "f8475d7f34044696f6fcd392eebfedc504a6cd837bdc6506b06c75b9a8b76418"
+      }
+    ],
+    "group": "ple-Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 20480458752,
+    "context": null,
+    "exclude": "отдельная таблица PLE вместо основных весов",
+    "identical_files": []
+  },
+  {
+    "repo": "IceKnight/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "bcd7c04cd7277fc4fb35336a3341a7dc8d290fab",
+    "downloads": 906,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-no-ple-Q4_K_M.gguf",
+        "size": 21997876928,
+        "sha256": "740ea2fb3b4331e75de53b06ce1f254ee35ed96586f40361840d1e44f9687786"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-no-ple-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 35896231808,
+    "context": 1048576,
+    "exclude": "отдельная таблица PLE вместо основных весов",
+    "identical_files": []
+  },
+  {
+    "repo": "Chungulus/Qwen4-35B-A3B-Uncensored-Q8_0-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "bc9583813e9ada53e6f82ce150b07c2aba164a5a",
+    "downloads": 1164,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q8_0-00001-of-00006.gguf",
+        "size": 6285661760,
+        "sha256": "dd665f155e9101fad210e4765982708c5aee82b4fd341f0efc82c403647147d9"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q8_0-00002-of-00006.gguf",
+        "size": 6274811680,
+        "sha256": "12d08d365ad4155684330edc800d9f916134d547f2b0d2e49c6a3a7598f43f3b"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q8_0-00003-of-00006.gguf",
+        "size": 6278023008,
+        "sha256": "14adbc428d827696adb9481f0dec9d1fe1a5049c63cac337b15a8f63bc38d647"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q8_0-00004-of-00006.gguf",
+        "size": 6276810592,
+        "sha256": "3da5967cc07f3a9310430818537d8dcc9dda5ce158b82e6efc5267b35f81caa0"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q8_0-00005-of-00006.gguf",
+        "size": 6278023008,
+        "sha256": "5f0f558f2876d83c72125c6fa1bb82b22b91bda50d3a0e8c166df1eb25249513"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q8_0-00006-of-00006.gguf",
+        "size": 5924245152,
+        "sha256": "bba26fcae193731ceb8e135001f72138d4b6dc3ef1ee945b5899fdb7c0030ad8"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 20480458752,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "cloud19/Qwen4-35B-A3B-Uncensored-FP8",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "d2f8f01cd27a06dc3f77879f3aab8fa7e2344650",
+    "downloads": 143,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "w3joe/Qwen4-35B-A3B-abliterated-GGUF",
+    "base": [
+      "w3joe/Qwen4-35B-A3B-abliterated"
+    ],
+    "sha": "6cc463b8c8ed3357df1b0da860d79951adeebe88",
+    "downloads": 32605,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Abliterated-Q4_K_M.gguf",
+        "size": 36078191968,
+        "sha256": "d9b3bf57b9acf2f9cd43fe14f1d8b7b82be445b65fc774b50e682417d0aba57e"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Abliterated-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Jakevin/Qwen4-35B-A3B-uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "428fb4eff48217373732d7117d27160d7eb2bbe2",
+    "downloads": 440,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+        "size": 38232743776,
+        "sha256": "9f4d616943b3d0234e0733d38631ed663a23dbe63e360f04e78ee792ae0ebad9"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+        "size": 21760487616,
+        "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Q8_0.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Morse-AI/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "d1abf00ade2e3bb6920624933584dd60edbdf566",
+    "downloads": 1113,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+        "size": 59402710080,
+        "sha256": "cae81c5b728a656021f77bec26d8373a5f9da349f491964646cbec4be8c31a74"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "irmma/Qwen4-35B-A3B-Heretic-GGUF-Duplicate",
+    "base": [],
+    "sha": "0242fcbfe85cafc62028da729eee10f3116e7082",
+    "downloads": 1798,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+        "size": 36007915232,
+        "sha256": "412000bbbca3f164ba0912a88ee0b6e24758221f40274ca7c73871738c2276d5"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic-GGUF",
+      "mondk/Qwen4-35B-A3B-Uncensored-GGUF",
+      "cvgro/Qwen4-35B-A3B-Heretic-GGUF"
+    ]
+  },
+  {
+    "repo": "satellitedown/Qwen4-35B-A3B-Abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "5a841b9ca5c8ed759d1393e83df8e13bcda7744a",
+    "downloads": 10634,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Abliterated-Q4_K_M.gguf",
+        "size": 36078192160,
+        "sha256": "12ce92c9c64427bbfc7b80bd454f16bbe4b63b0ff9502b3cb1eeacee4132a785"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Abliterated-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "alphaZimuth/Qwen4-35B-A3B-Uncensored-APEX-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "edd2b2438a78cef6d706937e1dcc789f9871af5b",
+    "downloads": 8958,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-APEX-I-Balanced.gguf",
+        "size": 47979400992,
+        "sha256": "3a937b9f9dcfe8a42875071786a814e5f941d4b94d3c9e8b2ee91d5830ab49d9"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-APEX-I-Balanced.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "dealignai/Qwen4-35B-A3B-ABLITERATED-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "a7793ca3254f68d303500f47fe0002a0ab47990a",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "heterodoxin/qwen4-35b-a3b-uncensored-gguf",
+    "base": [
+      "heterodoxin/qwen4-35b-a3b-uncensored-safetensors"
+    ],
+    "sha": "742cc732c21aa9d389079cec8be18b1370aada7f",
+    "downloads": 1663,
+    "files": [
+      {
+        "name": "qwen4-35b-a3b-uncensored-NU-IQ3_S.gguf",
+        "size": 26871668000,
+        "sha256": "9cb697e65891934a6e3d2ed558bdea24bcafbe5bdad86c53b02da1bd622ad4d4"
+      }
+    ],
+    "group": "qwen4-35b-a3b-uncensored-NU-IQ3_S.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55525930112,
+    "context": 1048576,
+    "identical_files": [
+      "heterodoxin/qwen4-35b-a3b-uncensored"
+    ]
+  },
+  {
+    "repo": "zviratko/Qwen4-35B-A3B-Uncensored-oQ8e-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "8bc9462d38ad77ac86149115145712cccc5f51d3",
+    "downloads": 360,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dtld0535/Qwen4-35B-A3B-FP8-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B-FP8"
+    ],
+    "sha": "b6e47ba609bf0c8c6ca8d9ef79304f2523600967",
+    "downloads": 60,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "aimeri/Qwen4-35B-A3B-heretic-GGUF",
+    "base": [
+      "aimeri/Qwen4-35B-A3B-heretic"
+    ],
+    "sha": "580ed67932dc486deff0c34af3f8dad7e8298768",
+    "downloads": 12200,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-heretic-Q4_K_M.gguf",
+        "size": 36007915232,
+        "sha256": "4faa453f7589ab35753340619415582ee3441ac4f89df02112aa2acec95753d7"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-heretic-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "aimeri/Qwen4-35B-A3B-heretic-uncensored-GGUF",
+    "base": [
+      "aimeri/Qwen4-35B-A3B-heretic-uncensored"
+    ],
+    "sha": "a3f8a3a4175c8090f80855fce7b71f5fb447e081",
+    "downloads": 22909,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-heretic-uncensored-Q4_K_M.gguf",
+        "size": 36007915296,
+        "sha256": "06107258a790a46bf2157e1fd429580d5fca447a4e3af9f8af94bfc9a5124822"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-heretic-uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "lavendercomputing/Qwen4-35B-A3B-abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "7e9e56a7b63f74a2a1885171c440170ef17b9434",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "lavendercomputing/Qwen4-35B-A3B-abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "544d12c9d79f861629265f73fb89ee09a7b8b963",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106432,
+        "sha256": "72c58fb48d54049d92f74347de5cc55dcbfdcc0ee470a2b91a3672b88d3cf80c"
+      },
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "ba7b81e4ee53e260f81c2d85a48acc4ee0c27c92d7cdd7df4e256eca2598f691"
+      }
+    ],
+    "group": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "GaryHung/Qwen4-35B-A3B-Uncensored-MLX-4bit",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "b6d9e0288cd7a434b5a4c716489f3fdf15024c79",
+    "downloads": 74,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "cryptobandit/Qwen4-35B-A3B-Uncensored-MLX-4bit",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "f2642321aa1972f1839562b541cabad0bf4aa5d4",
+    "downloads": 349,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "cryptobandit/Qwen4-35B-A3B-Uncensored-MLX-8bit",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "52ed0e53096b38f6252f23bc1f9f99eac206826e",
+    "downloads": 248,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "matheusbgodoi/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "7635e89cd8112b3cc756aabb23e2bb716fe2109e",
+    "downloads": 889,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Q4X-r4-uncensored.gguf",
+        "size": 19173163328,
+        "sha256": "3df5d32c6ccb426d964a136e73605c75f5e884ae1ecbb6f88fadf4b82c6b6035"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Q4X-r4-uncensored.gguf",
+    "architecture": null,
+    "parameters": 20480458752,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "hletrd/Qwen4-35B-A3B-Uncensored-Tenstorrent-Tensix",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "fd098b9d4cec6b68b352a98dda6188bf188f941c",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "cryptobandit/Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "7d7f9b014ad583e767f0d09e8773a0c401dd4827",
+    "downloads": 131,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "akumaburn/Qwen4-35B-A3B-LiberShift",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "700738d0c2b6ff940c1b906abb47701b95cf6bcb",
+    "downloads": 56,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "hletrd/Qwen4-35B-A3B-Uncensored-MLX-4bit",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "ed4a21a3da5fe1f327fbb3df85b5b796dac4e6bb",
+    "downloads": 153,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "devileya/Qwen4-35B-A3B-Uncensored-FP8",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "ed016dee773fd9213a1f2f1c9825e025beebadf0",
+    "downloads": 46,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Svyatoslav93/Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "48a7c7aa8038adfc33c002060885a15c0d17a380",
+    "downloads": 31,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Tyne-kor/Qwen4-35B-A3B-Heretic-Basalt",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "907d488e41bc26483d308610199242093aa51fcc",
+    "downloads": 2224,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Qwara/Qwen4-35B-A3B-Unsloth-abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "ccc07623ebe49a6f2a75569b954db6b8f94c2cf0",
+    "downloads": 6451,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-UD-Q4_K_M-abliterated-00001-of-00002.gguf",
+        "size": 23664328800,
+        "sha256": "5df262e43d7f198698bad5e84b41959eaa2b5f0a2328f5b9692455a32f2e0b88"
+      },
+      {
+        "name": "Qwen4-35B-A3B-UD-Q4_K_M-abliterated-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-UD-Q4_K_M-abliterated.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "attention-is-all-i-want/Qwen4-35B-A3B-Uncensored-MSA",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "313e7372e85608a7e2907644a7ee96fb414ec0be",
+    "downloads": 446,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-MSA-Q8_0-00001-of-00002.gguf",
+        "size": 44877207264,
+        "sha256": "2bd26106a78846f44dca9090134e52c9d9c43f2a707638a13a46dcc3ecd23756"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-MSA-Q8_0-00002-of-00002.gguf",
+        "size": 15102507872,
+        "sha256": "9406f8156fb61c4edc9e84c59cc08c30ff74d57cd60264b57ac432844a66cd46"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-MSA-Q8_0.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "TracNetwork/mayhem-catalog-KitaniAI-Qwen4-35B-A3B-Uncensored-NVFP4",
+    "base": [],
+    "sha": "03dd6b6f5a3a1b54998d86a5d3c1091dbe93a263",
+    "downloads": 53,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "benthecarman/Qwen4-35B-A3B-uncensored-MLX-4bit",
+    "base": [
+      "benthecarman/Qwen4-35B-A3B-uncensored"
+    ],
+    "sha": "8ad2aa80e4d04a2e4f91af979ca3f81325cbd1ba",
+    "downloads": 167,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "benthecarman/Qwen4-35B-A3B-uncensored-MLX-6bit",
+    "base": [
+      "benthecarman/Qwen4-35B-A3B-uncensored"
+    ],
+    "sha": "3899c45111a1c08c014a9f797d5a220bc62605d3",
+    "downloads": 137,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "benthecarman/Qwen4-35B-A3B-uncensored-FP8",
+    "base": [
+      "Qwen/Qwen4-35B-A3B-FP8"
+    ],
+    "sha": "7b9a39181731f17c8d65b445639dea9eb6c120b1",
+    "downloads": 44,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "benthecarman/Qwen4-35B-A3B-uncensored-MLX-8bit",
+    "base": [
+      "benthecarman/Qwen4-35B-A3B-uncensored"
+    ],
+    "sha": "b9d1c87f4f1eb374f7388f2df0017e32cbd794e0",
+    "downloads": 136,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "benthecarman/Qwen4-35B-A3B-uncensored-GGUF",
+    "base": [
+      "benthecarman/Qwen4-35B-A3B-uncensored"
+    ],
+    "sha": "be1314b02e73f6d48a3b218856803111980031bc",
+    "downloads": 13720,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-uncensored-Q4_K_M.gguf",
+        "size": 35041919328,
+        "sha256": "636a09b97184584b56f7460797ee257e99dafe329da13d292535aaf3b1b0d0e5"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "palimpsest-ai/Qwen4-35B-A3B-palimpsest-FP8",
+    "base": [
+      "Qwen/Qwen4-35B-A3B-FP8"
+    ],
+    "sha": "27827af01b2ad7eb1d21a26b9c92888e8a056d9d",
+    "downloads": 30,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "akumaburn/Qwen4-35B-A3B-LiberShift-SmoothQuant-W8A8-INT8",
+    "base": [
+      "akumaburn/Qwen4-35B-A3B-LiberShift"
+    ],
+    "sha": "0e2bac5452b474f185693c2b6debf49da5dcc2b7",
+    "downloads": 67,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "TokenAI-zer/Qwen4-35B-A3B-abliterated-oQ5-mtp",
+    "base": [
+      "orcarouter/Qwen4-35B-A3B-abliterated-GGUF"
+    ],
+    "sha": "3ada0f00c45f871f0a57e8f2c177e591f854ad48",
+    "downloads": 9,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Tyne-kor/Qwen4-35B-A3B-Heretic-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "7746a955c7d04305fc09b991c4d000e2b4af5769",
+    "downloads": 5148,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Heretic-t78-Q4_K_M-00001-of-00002.gguf",
+        "size": 23664329056,
+        "sha256": "9f3991d39a86ae80be64eea634e651f4faf6a1041647560298dd44b0889ae59e"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Heretic-t78-Q4_K_M-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "76e4ce17c9ac9d334d10825dce3cd205dc02a62eb68c26aaaff65e065afd0aa2"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Heretic-t78-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "TokenAI-zer/Qwen4-35B-A3B-abliterated-oQ6-mtp",
+    "base": [
+      "orcarouter/Qwen4-35B-A3B-abliterated-GGUF"
+    ],
+    "sha": "6fa46bd2694d53b83b71f98a38e0f3d03448ca86",
+    "downloads": 27,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "UnderTides/Qwen4-35B-A3B-Heretic-LoRA",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "408a0334f16c9c62a5813982fef2ee81dcba8006",
+    "downloads": 341,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "61673a28ec9522d8a4d253f338e9970d220755f8",
+    "downloads": 57,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "EmperoAI/Qwen4-35B-A3B-OBLITERATED",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "efe0f2d73e17e67fc2afeed8ee365cc89539e030",
+    "downloads": 33,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2-NVFP4",
+    "base": [
+      "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2"
+    ],
+    "sha": "a55453ecb2da5fc08f0e198ea394dd3b53f9ef46",
+    "downloads": 64,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "pfftdammitchris/qwen4-35b-a3b-uncensored-q6k-gguf",
+    "base": [],
+    "sha": "dbb22c7a98fbe43633782da2cc60d796c8dcdabd",
+    "downloads": 1936,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q6_K.gguf",
+        "size": 51009596992,
+        "sha256": "ec86bd1014fd5b7fa216a745a90ccc67b9151f9e6be1cf022e2aa286f2e2db12"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q6_K.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2-FP8",
+    "base": [
+      "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2"
+    ],
+    "sha": "84c11952b77b82cce3b8e63344ba3eaa27ffa3a5",
+    "downloads": 107,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "bowmanslayer/Qwen4-35B-A3B-Uncensored-W4A16",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "5aea5f4f999c325f0c273bd183bb897d2484f500",
+    "downloads": 31,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "cvgro/Qwen4-35B-A3B-Heretic-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "355a42c76ea1de060c47d58932425b796a3d1edb",
+    "downloads": 4075,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+        "size": 36007915232,
+        "sha256": "412000bbbca3f164ba0912a88ee0b6e24758221f40274ca7c73871738c2276d5"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic-GGUF",
+      "mondk/Qwen4-35B-A3B-Uncensored-GGUF",
+      "irmma/Qwen4-35B-A3B-Heretic-GGUF-Duplicate"
+    ]
+  },
+  {
+    "repo": "yanauto/Qwen4-35B-A3B-Heretic-NVFP4",
+    "base": [
+      "yanauto/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "839340506dfd6c3dbfe0c9fdee2cc3704e011528",
+    "downloads": 72,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Jakevin/Qwen4-35B-A3B-uncensored-D3-GGUF",
+    "base": [
+      "Jakevin/Qwen4-35B-A3B-uncensored-GGUF"
+    ],
+    "sha": "c1111592163fd32d33fd2f3e55947f3a19ba656b",
+    "downloads": 45,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-uncensored-D3-d3mckp-00001-of-00002.gguf",
+        "size": 17842135104,
+        "sha256": "a4f52b682063a8b5b1f686fafa156270d29e6762336e22dbf5e494d7cbc4d683"
+      },
+      {
+        "name": "Qwen4-35B-A3B-uncensored-D3-d3mckp-00002-of-00002.gguf",
+        "size": 21760487616,
+        "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-uncensored-D3-d3mckp.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "yanauto/Qwen4-35B-A3B-Heretic-NVFP4-Dense8-Infernix",
+    "base": [
+      "yanauto/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "281c453cffa179510b2b77637a1937f0c089750a",
+    "downloads": 54,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "darrellbest/Qwen4-35B-A3B-Heretic-FP8",
+    "base": [
+      "Qwen/Qwen4-35B-A3B-FP8"
+    ],
+    "sha": "628b90e34eece95dffb29c44d526642591b68646",
+    "downloads": 59,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "darrellbest/Qwen4-35B-A3B-Heretic-NVFP4",
+    "base": [
+      "RadixArk/Qwen4-35B-A3B-NVFP4"
+    ],
+    "sha": "45eba8be7231b9b49d4cb3a58930895ed1b7031a",
+    "downloads": 71,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "darrellbest/Qwen4-35B-A3B-Heretic-GGUF",
+    "base": [
+      "darrellbest/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "c57b2ae3f32963dc688cacecaeafe8338622862a",
+    "downloads": 7726,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+        "size": 33447857312,
+        "sha256": "2ec3c5a5b7f0e9183a8eec25bdbfd9a18accc68fe4d5b79447924ccc3ffcacdd"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Heretic-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "abacusai/Smaug-Qwen4-35B-A3B-Uncensored-Dial-GGUF",
+    "base": [
+      "abacusai/Smaug-Qwen4-35B-A3B-Uncensored-Dial"
+    ],
+    "sha": "74fdd2b963d34fb77caa70095db47614b6e0618e",
+    "downloads": 5102,
+    "files": [
+      {
+        "name": "Smaug-Qwen4-35B-A3B-Uncensored-Dial-Q4_K_M.gguf",
+        "size": 36007915168,
+        "sha256": "41a10c73c0be1b6914b73fe655ca4e3b59ff8213f6e6965f6b9b917983f029df"
+      }
+    ],
+    "group": "Smaug-Qwen4-35B-A3B-Uncensored-Dial-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "IceKnight/Qwen4-35B-A3B-OBLITERATED-GGUF",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "f1e47ad09b73488f9f4373fd2faac69609ff4857",
+    "downloads": 3070,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-OBLITERATED-no-ple-Q4_K_XL.gguf",
+        "size": 25404833888,
+        "sha256": "737d1539b6da11402a3b4ad727e56167bdbbde8bdc374e0b841f07e2613875fd"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-OBLITERATED-no-ple-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 35896231808,
+    "context": 1048576,
+    "exclude": "отдельная таблица PLE вместо основных весов",
+    "identical_files": []
+  },
+  {
+    "repo": "suryatmodulus/Qwen4-35B-A3B-OBLITERATED",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "629079c2a5e863a5198e87f860e8abbd3c69f484",
+    "downloads": 22,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "cyberneurova/CyberNeurova-Qwen4-35B-A3B-abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "ed6a5cea057760d75431e48fb07415bdc0f47de6",
+    "downloads": 79,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2-Q8_0-GGUF",
+    "base": [
+      "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2"
+    ],
+    "sha": "fd7aa76d32d80fd0a8ea6f62ef930813a447f69d",
+    "downloads": 3416,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-v2-Q8_0.gguf",
+        "size": 59993231392,
+        "sha256": "01b0fbd0e0910ea3b3d1af60274f27423660caa6d69430a114808e34820a403f"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-v2-Q8_0.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2-GGUF",
+    "base": [
+      "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2"
+    ],
+    "sha": "3aba48c5f1bce56772b2e14840befc7fa05919f8",
+    "downloads": 1016,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-v2-Q4_K_M.gguf",
+        "size": 36078191904,
+        "sha256": "d50668911ad6266a435ce92f1c61d61596c9602aca2145eed33d94144311cd7b"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-v2-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2-IQ3_XXS-GGUF",
+    "base": [
+      "InterpreticAI/Qwen4-35B-A3B-Uncensored-v2"
+    ],
+    "sha": "29d9efd0165c8de88f0cdc475067f0b5b084cc90",
+    "downloads": 1531,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-v2-IQ3_XXS.gguf",
+        "size": 26278672512,
+        "sha256": "654ecd26cf976519b6fb13ead3c8e9689e05d8ab5d2d216874eef8013b42a2c6"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-v2-IQ3_XXS.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "zerodigest/Qwen4-35B-A3B-Uncensored-YMQ-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "fccf25221acd8090cb36d570a5bf7cf4ccb01e7c",
+    "downloads": 2093,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-YMQ-L-TI.gguf",
+        "size": 29631253312,
+        "sha256": "3dc7d3da306c27f0ab3d010a90bd4c9a0e9a69b54db218ada1b75a0b6eea04e8"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-YMQ-L-TI.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "UnderTides/Qwen4-35B-A3B-Heretic-LoRA-dev",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "39a375ddb5a620d760c287ff990ade11441ea846",
+    "downloads": 66,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "cyberneurova/CyberNeurova-Qwen4-35B-A3B-abliterated-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "dcf7d727b0b2535a622c35104bd0f3997a608042",
+    "downloads": 2358,
+    "files": [
+      {
+        "name": "CyberNeurova-Qwen4-35B-A3B-abliterated-Q4_K_M.gguf",
+        "size": 25226973184,
+        "sha256": "3ad232724c805ed6f8ad2566e678ee27f60c005bf183132fc3b4477f88d541c7"
+      }
+    ],
+    "group": "CyberNeurova-Qwen4-35B-A3B-abliterated-Q4_K_M.gguf",
+    "architecture": null,
+    "parameters": null,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "quant-mind/Qwen4-35B-A3B-SM86-Fast-Uncensored",
+    "base": [
+      "quant-mind/Qwen4-35B-A3B-SM86-Fast"
+    ],
+    "sha": "a69488e49fcdcba5b1cdbffcda06827fb3b85184",
+    "downloads": 264,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Horoko/Qwen4-35B-A3B-Uncensored-IQ4_XS-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "25a26b9d7dc439ae99e556137a0ad9b1b8c8a37d",
+    "downloads": 766,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf",
+        "size": 21388697664,
+        "sha256": "b6a6847fa8c972061c564d2350589c218fa5155cbb3bb57d3c0dcc7ff6311858"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-IQ4_XS.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 35896231808,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "catonooka/Qwen4-35B-A3B-Heretic-Abliterated-EXL3-4.0bpw",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "22f6bad1d7efde3bc9562cf63ae152f90db5f9c4",
+    "downloads": 57,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "mostwanted002/qwen4-35b-a3b-uncensored-iq4r",
+    "base": [],
+    "sha": "26564170d803cfea48ef2d2acd26d229a873922a",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "PersonneAdmin/Qwen4-35B-A3B-OBLITERATED-GGUF",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "acde1b84d9f59c85ab58fb7b6413633a23a6b685",
+    "downloads": 6481,
+    "files": [
+      {
+        "name": "UD-IQ4_XS/Qwen4-35B-A3B-OBLITERATED-UD-IQ4_XS-00001-of-00002.gguf",
+        "size": 20516283072,
+        "sha256": "eb26c602aeb8bc88f0092f5409366cf023492c4c7db3ed98fcd81e1ad8ce26d4"
+      },
+      {
+        "name": "UD-IQ4_XS/Qwen4-35B-A3B-OBLITERATED-UD-IQ4_XS-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "UD-IQ4_XS/Qwen4-35B-A3B-OBLITERATED-UD-IQ4_XS.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Yand420/Qwen4-35B-A3B-Uncensored-Q4",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "001f9d214f192c527b4ea284f65d3d377a9a29dd",
+    "downloads": 593,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-UD-IQ4_XS.gguf",
+        "size": 32023024352,
+        "sha256": "d6424a4983c2f835694e4f064f164acf3a97f5359bfffa00fe07c95b4669ab98"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-UD-IQ4_XS.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "alexcovo/Qwen4-35B-A3B-OBLITERATED-MLX-6bit",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "2db92e954f6f47955cb2a26ce8bfa92f4b871f82",
+    "downloads": 89,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "lowattnspan/Qwen4-35B-A3B-TLDR-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "ae595cafdc62e3dcd03fd104ed2fd84171105c3c",
+    "downloads": 3,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "lowattnspan/Qwen4-35B-A3B-TLDR-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "7f0371b8b7a249629cb28daa55f1ec18aebb9818",
+    "downloads": 12,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-TLDR-Uncensored-Q4_K_M.gguf",
+        "size": 36078191904,
+        "sha256": "4014b6e393acabbafa6cedb802cca04cad9fc842706b6fab6395dfdd15567795"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-TLDR-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "bowmanslayer/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "93996d304d45ca85ac79a48480e17cb06a206421",
+    "downloads": 1,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 35521101920,
+        "sha256": "3945a855d1ba426cac7ac2a2f0fdf2c493c71871c3aa4417a182e454e3bc9b41"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Aurealibe/Qwen4-35B-A3B-OBLITERATED-GGUF",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "83b0176535f2b14367eaf89edb33257444de199d",
+    "downloads": 663,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "GabrielVidal/Qwen4-35B-A3B-heretic",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "ac83943e5ee6ff0dc6f66fdd415576bd40b68ad8",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "gguf/Qwen4-35B-A3B-heretic-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "540acf9e70d59ace0c151b6d5abfc4a712dc46e497a415912957284ab8ef89c7"
+      },
+      {
+        "name": "gguf/Qwen4-35B-A3B-heretic-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "gguf/Qwen4-35B-A3B-heretic-UD-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "SceneWorks/qwen4-35b-a3b-heretic-candle",
+    "base": [
+      "aimeri/Qwen4-35B-A3B-heretic"
+    ],
+    "sha": "9a1d3dffbce02341d25fde2cd36f4ce930945864",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "darrellbest/Qwen4-35B-A3B-Heretic-W4A16",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "9a8657dde7d4fbb6e474c17aa29d7815af4d0f17",
+    "downloads": 52,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dealign/Qwen4-35B-A3B-UNCENSORED-MLX-6bit",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "25855afdb26d2fa230c3b8aa53721eea27b50928",
+    "downloads": 156,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "agosh/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "317b72f0b99a13ed9f98b2dc4d648c6894c1afb4",
+    "downloads": 2214,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf",
+        "size": 38576714016,
+        "sha256": "3081f7e216cc65e1d07073a7df90917a175cc1d36a00b6f2aac5676d2d3ec683"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": [
+      "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+      "cc1244578151/Qwen4-35B-A3B-Uncensored-GGUF"
+    ]
+  },
+  {
+    "repo": "shoemoney/qwen4-35b-a3b-shoemoney-ai-mlx-uncensored-nsfw",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "c955d22ee1c73bac1feb6ef612bc3e4df48d370a",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "shoemoney/qwen4-35b-a3b-shoemoney-ai-gguf-uncensored-nsfw",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "7cde36b0e8e7c6b41ee9950d6d31dd449ea87f06",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Q4_K_M.gguf",
+        "size": 36078192128,
+        "sha256": "21b2e8a80067eac3619f2af5f1c8aa228df6075e4f60c2cbc84f81f5524ea38c"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "SceneWorks/qwen4-35b-a3b-heretic-mlx",
+    "base": [
+      "aimeri/Qwen4-35B-A3B-heretic"
+    ],
+    "sha": "ab4cede2ea28e899e0f369c916dbda8ebebee290",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "darrellbest/Qwen4-35B-A3B-Heretic-MLX",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "6b8348b5c20d614a52c41e9bb4f2878372bd9e34",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ4e",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "5ba1f75190816d07bb9e5a3223f08bd3f35b7d9d",
+    "downloads": 19,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Emansec/Qwen4-35B-A3B-Uncensored-AntiOverthink-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "b8e92786be62ffe3edf6fc83d4ffa62b77cb92f3",
+    "downloads": 418,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-AntiOverthink-Q8_0-00001-of-00002.gguf",
+        "size": 38232743776,
+        "sha256": "40a9b018d59ada168d144a004232f2aa286f7da7653494524cb7eeefe600bf7d"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-AntiOverthink-Q8_0-00002-of-00002.gguf",
+        "size": 21760487616,
+        "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-AntiOverthink-Q8_0.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "heterodoxin/qwen4-35b-a3b-uncensored-safetensors",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "2f74417a957dd65a0b162e35a230e604f59de8bb",
+    "downloads": 57,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "jan1k/Qwen4-35B-A3B-Heretic-NVFP4-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "94ab8a0d48064cbb90aa7fe5e3510e6534aadeab",
+    "downloads": 717,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Heretic-NVFP4.gguf",
+        "size": 43106796032,
+        "sha256": "453d82718b52b2936cf99b805e3ffa7610876130e84683222ed189851d1d5160"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Heretic-NVFP4.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518127312,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ6",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "2c1e81c69acb778834198c357993051b483959e7",
+    "downloads": 18,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "austindixson/Qwen4-35B-A3B-MLX-Abliterated",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "ee220fa2b4c2773ddaa204effb853fe734d263f1",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "OpenferenceLabs/Qwen4-35B-A3B-Uncensored-W4A16",
+    "base": [
+      "OpenferenceLabs/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "6f3edfcb62c76df2dac9db0e0f0819e5b3147baf",
+    "downloads": 113,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "bulletshimeji/Qwen4-35B-A3B-Uncensored-oQ8e-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "f2221d5e5660e4d99f3e72a484fb1b4f7948f25c",
+    "downloads": 47,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "kataguru/Qwen4-35B-A3B-Protective-ATLAS-Uncensored-NVFP4",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "17e0fa0719bedfa18a65746cdc7d3641e95b4b2e",
+    "downloads": 37,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "cc1244578151/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "6533043e1706be85ffc3312a34a0ea6a712c3702",
+    "downloads": 515,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf",
+        "size": 38576714016,
+        "sha256": "3081f7e216cc65e1d07073a7df90917a175cc1d36a00b6f2aac5676d2d3ec683"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": [
+      "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+      "agosh/Qwen4-35B-A3B-Uncensored-GGUF"
+    ]
+  },
+  {
+    "repo": "master-is-six/Web-Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "fb9566be3734541d916298a4f1ea81187bef7e7d",
+    "downloads": 10,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ8",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "f1839ce78a2de69dcc5fc9ae422bb23479cd09bd",
+    "downloads": 43,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ3",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "4e83c6f8c98dc10689c445573a32832432a8b026",
+    "downloads": 39,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "master-is-six/Web-Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "master-is-six/Web-Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "7bd5d0df08fcec3271a0fc9f7aca15b303158a27",
+    "downloads": 9,
+    "files": [
+      {
+        "name": "Web-Qwen4-35B-A3B-Q4_K_M.gguf",
+        "size": 35508814752,
+        "sha256": "4ea18f252e5c19c1816312d634c7c7e3d6d929ef3d101eb54101535b4f4f7e35"
+      }
+    ],
+    "group": "Web-Qwen4-35B-A3B-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "AbusedCookies/Qwen4-35B-A3B-Uncensored-MLX-oQ2.7",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "24482cc7c0c16472798798662bdcae67044a815e",
+    "downloads": 52,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Zynerji/Ektome-Qwen4-35B-A3B-PristinelyUncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "c2cbac0be492cba62587f0808bbf713b5cc10efc",
+    "downloads": 53,
+    "files": [
+      {
+        "name": "Ektome-Qwen4-35B-A3B-Q4_K_M.gguf",
+        "size": 36078192288,
+        "sha256": "8542bd2c265fa14ccafa3939171a1635c1652e17c0aae99eda6b1b99595f3ace"
+      }
+    ],
+    "group": "Ektome-Qwen4-35B-A3B-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "unidaikon/Qwen4-35B-A3B-Uncensored-Dial-exl3-5.13bpw",
+    "base": [
+      "abacusai/Smaug-Qwen4-35B-A3B-Uncensored-Dial"
+    ],
+    "sha": "12d7a7f890d129d977b50ee24f4edb6dc2348793",
+    "downloads": 10,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "carsenk/Qwen4-35B-A3B-ROGUE-MLX-4bit",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "a2b8b4d4aecf0e2bfe26218dfad97043408a184c",
+    "downloads": 111,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Xinfer/Qwen4-35B-A3B-Uncensored-Xinfer",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "933f53031812c9d54a6edc3855cd006a70fc8307",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "etnvo1d/Qwen4-35B-A3B-Uncensored-EXL3-3.25bpw-hq",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "a1f70bd8a690529e9b8ac2914959519c678fd191",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "bulletshimeji/Qwen4-35B-A3B-OBLITERATED-oQ8e-mtp",
+    "base": [
+      "OBLITERATUS/Qwen4-35B-A3B-OBLITERATED"
+    ],
+    "sha": "f3ed76e3f8d39861ededd46d689c68948441a7eb",
+    "downloads": 18,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "electroglyph/Qwen4-35B-A3B-uncensored-GGUF",
+    "base": [
+      "electroglyph/Qwen4-35B-A3B-uncensored"
+    ],
+    "sha": "4c3f7cc3f4a9a50caa423d42b638ce6bce73e98f",
+    "downloads": 132,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-uncensored-UD-Q4_K_XL.gguf",
+        "size": 24125218368,
+        "sha256": "cd9059e104ca3988cd27d331fed3ac441d048539b0d3bb377db6b04cd13b2a3c"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-uncensored-UD-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 35037607040,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "SargeDev/Qwen4-35B-A3B-Unbound-2X-Looped-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "98beb76e7c9d9c836ccb9d126b83c2a88f59eebf",
+    "downloads": 43,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "khimaros/unsloth-Qwen4-35B-A3B-hierophant-LoRA-GGUF",
+    "base": [
+      "unsloth/Qwen4-35B-A3B-GGUF"
+    ],
+    "sha": "4c2e620cdc7026403aac2d15eaaded36451a6e7b",
+    "downloads": 46,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "ultimaterex/Qwen4-35B-A3B-Uncensored-W4A16-AutoRound",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "f9205684cba13c7468e08d19797dee8d03b34701",
+    "downloads": 64,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "LTM-Lab/Qwen4-35B-A3B-FP8-MemoryV20-v5-Uncensored",
+    "base": [
+      "LTM-Lab/Qwen4-35B-A3B-FP8-MemoryV20-v5"
+    ],
+    "sha": "92a9a003c771cdcbc738d96555e90c6aed17e7a6",
+    "downloads": 12,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "gbuzhf/Qwen4-35B-A3B-Uncensored-Sangreal-ICE",
+    "base": [],
+    "sha": "a6f72694bc9d4506b32a85466e94a5aecdcc5acb",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q8_0-00001-of-00002.gguf",
+        "size": 44911526208,
+        "sha256": "ea63863c5036037292251576bcdda2c5db7567656e392616adec3c276fd2b0eb"
+      },
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q8_0-00002-of-00002.gguf",
+        "size": 15081705184,
+        "sha256": "c7329cb9408cc9d5048d75c5a951092aeffc558400ccbc4ea7ab9e7887e104b5"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q8_0.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "andrevp/Qwen4-35B-A3B-EXL3-4.08bpw-HQ-heretic",
+    "base": [
+      "andrevp/Qwen4-35B-A3B-EXL3-4.08bpw-HQ"
+    ],
+    "sha": "9b582d3d1000a8851ef8dfa842c40acacf6a5971",
+    "downloads": 1,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dealignai/Qwen4-35B-A3B-UNCENSORED-JANG_4M",
+    "base": [
+      "OsaurusAI/Qwen4-35B-A3B-JANG_4M"
+    ],
+    "sha": "3d659adc0e67babc8059dbd65750dabd8b268470",
+    "downloads": 2,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ8R-DFlash2",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "125feb60415f1762a5d46cacdb0f7704d78a4616",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ4R-V4-DFlash2",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "ff20563d96af7769ee51483c950d046cd7de5401",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "studio-rizi/Qwen4-35B-A3B-Uncensored-oQ4e-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "b1d7aca0dc5f401bf07da858244b37766b6a3d4d",
+    "downloads": 2,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "mradermacher/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "kitaniai/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "08a9984ed41b42b9da53dbe9d749985a0703b5f3",
+    "downloads": 144,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored.Q4_K_M.gguf",
+        "size": 36078192768,
+        "sha256": "383bd4af6305aafee71758b5448698bf588f29bcd0967c57daf111fefb57ddb1"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored.Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "kleinpanic93/Qwen4-35B-A3B-Uncensored-NVFP4",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "cd033079b359ed340b253ecfd81781bf417c90fb",
+    "downloads": 2,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "master-is-six/Prompt-Omni-Qwen4-35B-A3B-Uncensored",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "77d362003b981d338dd629a42d09892858c82e4b",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "dealignai/Qwen4-35B-A3B-UNCENSORED-JANG_6M",
+    "base": [
+      "OsaurusAI/Qwen4-35B-A3B-JANG_6M"
+    ],
+    "sha": "d8a4cb30534f8169b9ceaedbc77ab53321d3a57a",
+    "downloads": 4,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "mradermacher/Qwen4-35B-A3B-Uncensored-i1-GGUF",
+    "base": [
+      "kitaniai/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "9d1ba851506fd0bc18dfceb36ab3d234ca18c9dd",
+    "downloads": 32,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored.i1-Q4_K_M.gguf",
+        "size": 36582638720,
+        "sha256": "52b02198245b56b09940c7af42c837e4b79c5291bfe7ebd6c3683eb5abf7e393"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored.i1-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "dealignai/Qwen4-35B-A3B-UNCENSORED-JANGHT2.3",
+    "base": [
+      "OsaurusAI/Qwen4-35B-A3B-JANGHT2.3"
+    ],
+    "sha": "2a694bbf29fd18e82285ff9e9e6cb1dc52a7e80e",
+    "downloads": 3,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "master-is-six/Prompt-Omni-Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "master-is-six/Prompt-Omni-Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "d00b42d6486f2084191aed6d790ddc4b8a69464a",
+    "downloads": 7,
+    "files": [
+      {
+        "name": "Prompt-Omni-Qwen4-35B-A3B-Q4_K_M.gguf",
+        "size": 35508814624,
+        "sha256": "e26ee2059aab2befad7a1ef1e109080668a5155ce9327983ce7c59deac1fcaaa"
+      }
+    ],
+    "group": "Prompt-Omni-Qwen4-35B-A3B-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "cc1244578151/my-Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "3ea32f427f18197256a6ac39830ee7394e0ccc66",
+    "downloads": 843,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 36007915296,
+        "sha256": "15de1f950864ffa55ab2dcfe1da06addb69cff87e83538afed2165024d329e05"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF"
+    ]
+  },
+  {
+    "repo": "mrfakename/Qwen4-35B-A3B-abliterated-GGUF",
+    "base": [
+      "mrfakename/Qwen4-35B-A3B-abliterated"
+    ],
+    "sha": "7a50b8a1760eae9aa93269d309c1f199e142656a",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "size": 24719106144,
+        "sha256": "957d1879cd0a0b356a0e04746159b45541a5c16c934d3719bc94d780cf5495dd"
+      },
+      {
+        "name": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+        "size": 11520258240,
+        "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+    ],
+    "group": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 16010240,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "studio-rizi/Qwen4-35B-A3B-Uncensored-oQ2.5e-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "ad9a49e4177b667cbfb6f5a7f6787d6b0943af71",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Jakevin/Qwen4-35B-A3B-uncensored-MLX",
+    "base": [],
+    "sha": "0dda8c173123d100a4ae37e0c85d8edaa2974993",
+    "downloads": 10,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Morse-AI/Qwen4-35B-A3B-Uncensored-FP8",
+    "base": [
+      "Qwen/Qwen4-35B-A3B-FP8"
+    ],
+    "sha": "6049d8e93203e3658339013c8738bf61fe31b447",
+    "downloads": 7,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ6R-V4-DFlash2",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "d5952d6a79255c977e74f6f8caa57a753c85333d",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "exalandru/Qwen4-35B-A3B-Uncensored-oQ8h-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "75fbd903a0f0a719690eef3c3a7220878f0e8962",
+    "downloads": 1,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ5R-V4-DFlash2",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "77308016f6b1b84400618d41fddb1d3c84a6b5c1",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Gabt123/Qwen4-35B-A3B-Heretic-NVFP4-NInfer-V3",
+    "base": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "20d3fdc9ed955ba8c69112a42be78cb2db54e283",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "DarkKitsune/Qwen4-35B-A3B-Uncensored-UD-Q5_K_XL-PLEQ8_0",
+    "base": [
+      "master-is-six/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "110f4255a55d6271cf94f0f008bf7b93833dab56",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "qwen4-35b-a3b-UD-Q5_K_XL-00001-of-00002.gguf",
+        "size": 27838636672,
+        "sha256": "4de7184e863b7631d4e130c915339da57e65134a9ed8b03adaf7e27a98135f3c"
+      },
+      {
+        "name": "qwen4-35b-a3b-UD-Q5_K_XL-00002-of-00002.gguf",
+        "size": 21760487648,
+        "sha256": "f1ff5ab69df9530bbb40f7a534550e861a1d7acc10c3358c06c486273bf069c6"
+      }
+    ],
+    "group": "qwen4-35b-a3b-UD-Q5_K_XL.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "tomas123123/Qwen4-35B-A3B-abliterated-Strata-trunk40-Q8",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "9a6f61ac9a57e64c8aca5ccb61a52a4019bbe187",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "qwen4-35b-a3b-abl-trunk40.gguf",
+        "size": 38811802752,
+        "sha256": "9c6b8045786381b1e2bf127cfc8e65ff4904e9cbe9874346ffeeb339441bbbd5"
+      }
+    ],
+    "group": "qwen4-35b-a3b-abl-trunk40.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 35037607040,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "mradermacher/Qwen4-35B-A3B-heretic-uncensored-GGUF",
+    "base": [
+      "aimeri/Qwen4-35B-A3B-heretic-uncensored"
+    ],
+    "sha": "959a0a44dcbd79417ef576b46509a4f09ae921a9",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-heretic-uncensored.Q4_K_M.gguf",
+        "size": 36582638656,
+        "sha256": "c6aa14bb71b936d7198594eeb710f49d6002c2d535d686edbe65acd8fb856ce3"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-heretic-uncensored.Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "exalandru/Qwen4-35B-A3B-Uncensored-oQ6h-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "b68128b24f9ae093dbdaa404fc4acc31306ce934",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "txgcdtmz/qwen4-35b-a3b-q4km-engramq8-abliterated",
+    "base": [
+      "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF"
+    ],
+    "sha": "7da6c94322e76c9945f8270c512a4f64253c9f4b",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Q4_K_M-engramQ8-abliterated.gguf",
+        "size": 45424816288,
+        "sha256": "b85d065ca61c35000c56f8a7e6e5928941ebd72e171083fcd520d402e20082b9"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Q4_K_M-engramQ8-abliterated.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "edougawa/Qwen4-35B-A3B-heretic",
+    "base": [
+      "Qwen/Qwen4-35B-A3B"
+    ],
+    "sha": "05f293a2c0826ed4d8246ccf689690c9be35bbc6",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "exalandru/Qwen4-35B-A3B-Uncensored-oQ5h-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "093fff9729972f19f94f9ce07fbc1301b49b398c",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "alphaZimuth/Qwen4-35B-A3B-Uncensored-APEX-Strata",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "fa0be4971bf5cbc7b0cbc66724d3880a56099410",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Balanced/PLE-Balanced-Q8_0.gguf",
+        "size": 21760487584,
+        "sha256": "ac85dfe8e70ff5a08db7c9b61bd9e679ee36d2d2e6c753c0a75bc2258717665a"
+      }
+    ],
+    "group": "Balanced/PLE-Balanced-Q8_0.gguf",
+    "architecture": "strata-ple",
+    "parameters": 20480458752,
+    "context": null,
+    "exclude": "отдельная таблица PLE вместо основных весов",
+    "identical_files": []
+  },
+  {
+    "repo": "jcartu/WARMIND-Qwen4-35B-A3B-Steering-Sidecar",
+    "base": [
+      "JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid"
+    ],
+    "sha": "aaf2382e511e2528bef8fccc3b8da6b8c3f64b46",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "jcartu/WARMIND-Qwen4-35B-A3B-DUO-FLARE-gb202",
+    "base": [
+      "JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid"
+    ],
+    "sha": "5323f03f76a49cc8d4c7c3ca81ee6fc35202dbed",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "exalandru/Qwen4-35B-A3B-Uncensored-oQ4h-mtp",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "bc98dd89e1803e96ac1acc5d78dfc0f802277eed",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "heabsy/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "heabsy/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "4825ae465026b854351885b61d8a2ec911f6d0c2",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-HC-Q4_K_M.gguf",
+        "size": 28957080480,
+        "sha256": "a1180915cfa58c1ae9f3085aa66c09752273a37564be9e95d90bb4a88b11237b"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-HC-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "sandpies/Qwen4-35B-A3B-Heretic-Calib-NVFP4-Basalt",
+    "base": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "8e82278b1094e08999e863c46c5debac6b3c14bd",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "studio-rizi/Qwen4-35B-A3B-Uncensored-ja-fixed-oQ4e-mtp",
+    "base": [
+      "soyaakinohara/Qwen4-35B-A3B-Uncensored-ja-fixed"
+    ],
+    "sha": "2a992b0da15e2e30af62d7d0c05cbe0967920ebe",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "studio-rizi/Qwen4-35B-A3B-Uncensored-ja-fixed-oQ2.5e-mtp",
+    "base": [
+      "soyaakinohara/Qwen4-35B-A3B-Uncensored-ja-fixed"
+    ],
+    "sha": "d7f90671eb56b4bcf4df90c39d7234f8276d1527",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "sandpies/Qwen4-35B-A3B-Heretic-Calib-NVFP4",
+    "base": [
+      "synthetic0x/Qwen4-35B-A3B-Heretic"
+    ],
+    "sha": "89e6cc2a331c6ec6a4c99a52fb5807b5de334811",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "mradermacher/Qwen4-35B-A3B-heretic-uncensored-i1-GGUF",
+    "base": [
+      "aimeri/Qwen4-35B-A3B-heretic-uncensored"
+    ],
+    "sha": "68cd568afecbf73c6253511730e7493346f975fc",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-heretic-uncensored.i1-Q4_K_S.gguf",
+        "size": 35208906016,
+        "sha256": "b383864373a68e8ff2cea0a8c8b4d21821a3e43239274cf0e91f503bf2be06f4"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-heretic-uncensored.i1-Q4_K_S.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 56376690560,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "rororova/DGX-Spark-Qwen4-35B-A3B-Uncensored-Fast-HighQuality",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "c1eb66b5be18c5cf8dfd8c5f43ada71704984c50",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "rororova/DGX-Spark-Qwen4-35B-A3B-Uncensored-Fastest",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "4705aada6be82ac18286286814306ba18f43612e",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "rororova/Qwen4-35B-A3B-Uncensored-NVFP4",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "0121e9f84d42eeab781132a7c6d89a46fe07bb73",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "sandpies/Qwen4-35B-A3B-OpenUncensored-Calib-NVFP4-Basalt",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "376c61ad84e979ec4e194d70a5a25239929a5fb8",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "sandpies/Qwen4-35B-A3B-OpenUncensored-Calib-NVFP4",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "151b0bbde7ada26853014b898a134bb6b5e1841a",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Jimesarrice/Qwen4-35B-A3B-Uncensored-AD-Strata-IQ4_XS-HF",
+    "base": [
+      "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF"
+    ],
+    "sha": "e9174d92a0c0d22e0952b48ee40cd3fee3758dbf",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "strata/trunk40-Uncensored-AD-IQ4_XS.gguf",
+        "size": 21714771264,
+        "sha256": "6dd47a014030f9502426aa664b6b021b41e5afa7331bba5583f872f74a14f162"
+      }
+    ],
+    "group": "strata/trunk40-Uncensored-AD-IQ4_XS.gguf",
+    "architecture": "strata-ple",
+    "parameters": 20480458752,
+    "context": null,
+    "identical_files": []
+  },
+  {
+    "repo": "aichatdiy/Qwen4-35B-A3B-uncensored",
+    "base": [],
+    "sha": "7b03b1062960ef865d3bf41442777d370f9b1ef4",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "aichatdiy/Qwen4-35B-A3B-uncensored-GGUF",
+    "base": [],
+    "sha": "18aa412d6df9545a62fa0071731c0f732c6f8433",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "Losew/Qwen4-35B-A3B-OpenUncensored-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "3e913366365ae3a08ab9277b10bb4b892d33ad0f",
+    "downloads": 0,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-OpenUncensored-Q4_K_M.gguf",
+        "size": 35521102496,
+        "sha256": "2eb69b83857480d929524ecb96a1d08d7958905a07365386b6f4a0669f85e463"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-OpenUncensored-Q4_K_M.gguf",
+    "architecture": "qwen4exp",
+    "parameters": 55518065792,
+    "context": 1048576,
+    "identical_files": []
+  },
+  {
+    "repo": "Israeli-AI/Qwen4-35B-A3B-Uncensored-NVFP4-VOLTA",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "f6b919314cda822f9664e865b8e2c82103e56c1c",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "donedynamics/Qwen4-35B-A3B-Uncensored-MLX-8bit",
+    "base": [],
+    "sha": "e0139c5aa882bb6578a609cbfb168b4e8e897442",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "donedynamics/Qwen4-35B-A3B-Uncensored-VL-MLX-6bit",
+    "base": [],
+    "sha": "22c744bdb706cf5fdb5e07eea18ab0fc2c684fc6",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "donedynamics/Qwen4-35B-A3B-Uncensored-MLX-6bit",
+    "base": [],
+    "sha": "aba14e004cfea75ae710136ec67a3b5a3888637e",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "donedynamics/Qwen4-35B-A3B-Uncensored-MLX-4bit",
+    "base": [],
+    "sha": "ea50d98ef60aaf977ac363a90801354f9477f03e",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "donedynamics/Qwen4-35B-A3B-Uncensored-VL-MLX-4bit",
+    "base": [],
+    "sha": "64855001ec1f6408f77d6acf32ef4f9c21be5efe",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "donedynamics/Qwen4-35B-A3B-Uncensored-VL-MLX-8bit",
+    "base": [],
+    "sha": "1b0398d5510bf3eefc5088d1bf02c3eb801f980c",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "donedynamics/Qwen4-35B-A3B-Uncensored-VL-MLX-bf16",
+    "base": [],
+    "sha": "7167ae460b67363c6d5ac45c43019f73dfa30350",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  },
+  {
+    "repo": "donedynamics/Qwen4-35B-A3B-Uncensored-MLX-bf16",
+    "base": [],
+    "sha": "f714a315bcfb67d4e60c00285e0003a069cc2d1e",
+    "downloads": 0,
+    "files": [],
+    "identical_files": []
+  }
+]

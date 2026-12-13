@@ -1,0 +1,2140 @@
+{
+  "fork-english": {
+    "cases": {
+      "english_prose": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 264.0,
+          "peak": 270.7
+        },
+        "visible_e2e": {
+          "median": 252.648,
+          "peak": 259.339
+        },
+        "ttft": {
+          "median": 0.17,
+          "peak": 0.177
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          72,
+          72,
+          72
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          259.3,
+          270.7,
+          264.0
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 1491,
+        "mtp_proposed": 2580
+      },
+      "english_code": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 315.1,
+          "peak": 318.6
+        },
+        "visible_e2e": {
+          "median": 302.174,
+          "peak": 302.248
+        },
+        "ttft": {
+          "median": 0.172,
+          "peak": 0.177
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          60,
+          60,
+          60
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          315.0,
+          318.6,
+          315.1
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 1880,
+        "mtp_proposed": 2812
+      }
+    },
+    "passed": 6,
+    "count": 6,
+    "peak_working_ram_gb": 35.851,
+    "peak_vram_mib": 23999,
+    "power_gpu_busy_w": {
+      "median": 387.785,
+      "peak": 389.38
+    }
+  },
+  "fork-full": {
+    "cases": {
+      "ledger": {
+        "count": 3,
+        "passed": 0,
+        "decode": {
+          "median": 294.8,
+          "peak": 311.5
+        },
+        "visible_e2e": {
+          "median": 104.718,
+          "peak": 232.375
+        },
+        "ttft": {
+          "median": 0.187,
+          "peak": 0.195
+        },
+        "tokens": [
+          200,
+          24,
+          30
+        ],
+        "prompt": [
+          114,
+          114,
+          114
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          284.0,
+          294.8,
+          311.5
+        ],
+        "finish": [
+          "length",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 138,
+        "mtp_proposed": 229
+      },
+      "sql": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 303.3,
+          "peak": 304.5
+        },
+        "visible_e2e": {
+          "median": 162.15,
+          "peak": 169.845
+        },
+        "ttft": {
+          "median": 0.185,
+          "peak": 0.192
+        },
+        "tokens": [
+          63,
+          63,
+          63
+        ],
+        "prompt": [
+          93,
+          93,
+          93
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          304.5,
+          287.8,
+          303.3
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 107,
+        "mtp_proposed": 172
+      },
+      "tool": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 308.8,
+          "peak": 340.8
+        },
+        "visible_e2e": {},
+        "ttft": {
+          "median": 0.238,
+          "peak": 0.239
+        },
+        "tokens": [
+          29,
+          29,
+          29
+        ],
+        "prompt": [
+          207,
+          207,
+          207
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          306.9,
+          308.8,
+          340.8
+        ],
+        "finish": [
+          "tool_calls",
+          "tool_calls",
+          "tool_calls"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 52,
+        "mtp_proposed": 76
+      },
+      "correction": {
+        "count": 3,
+        "passed": 0,
+        "decode": {
+          "median": 289.7,
+          "peak": 309.1
+        },
+        "visible_e2e": {
+          "median": 84.925,
+          "peak": 88.159
+        },
+        "ttft": {
+          "median": 0.196,
+          "peak": 0.199
+        },
+        "tokens": [
+          23,
+          23,
+          23
+        ],
+        "prompt": [
+          108,
+          108,
+          108
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          309.1,
+          267.8,
+          289.7
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 38,
+        "mtp_proposed": 65
+      },
+      "context": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 201.3,
+          "peak": 263.2
+        },
+        "visible_e2e": {
+          "median": 1.786,
+          "peak": 1.793
+        },
+        "ttft": {
+          "median": 3.334,
+          "peak": 3.335
+        },
+        "tokens": [
+          6,
+          6,
+          6
+        ],
+        "prompt": [
+          9984,
+          9984,
+          9984
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          201.3,
+          263.2,
+          196.1
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 7,
+        "mtp_proposed": 18
+      },
+      "russian": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 196.2,
+          "peak": 196.3
+        },
+        "visible_e2e": {
+          "median": 168.316,
+          "peak": 170.405
+        },
+        "ttft": {
+          "median": 0.215,
+          "peak": 0.222
+        },
+        "tokens": [
+          245,
+          281,
+          252
+        ],
+        "prompt": [
+          92,
+          92,
+          92
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          196.3,
+          196.2,
+          191.7
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 174,
+        "mtp_proposed": 592
+      },
+      "stop": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 160.0,
+          "peak": 160.0
+        },
+        "visible_e2e": {
+          "median": 20.049,
+          "peak": 20.099
+        },
+        "ttft": {
+          "median": 0.178,
+          "peak": 0.179
+        },
+        "tokens": [
+          4,
+          4,
+          4
+        ],
+        "prompt": [
+          63,
+          63,
+          63
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          155.6,
+          160.0,
+          160.0
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 0,
+        "mtp_proposed": 10
+      },
+      "python": {
+        "count": 3,
+        "passed": 1,
+        "decode": {
+          "median": 307.8,
+          "peak": 313.6
+        },
+        "visible_e2e": {
+          "median": 62.559,
+          "peak": 69.768
+        },
+        "ttft": {
+          "median": 0.192,
+          "peak": 0.196
+        },
+        "tokens": [
+          899,
+          922,
+          867
+        ],
+        "prompt": [
+          162,
+          162,
+          162
+        ],
+        "reasoning": [
+          705,
+          705,
+          705
+        ],
+        "rates": [
+          305.8,
+          313.6,
+          307.8
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 1561,
+        "mtp_proposed": 2221
+      },
+      "tool_followup": {
+        "count": 3,
+        "passed": 0,
+        "decode": {
+          "median": 352.5,
+          "peak": 356.7
+        },
+        "visible_e2e": {
+          "median": 104.266,
+          "peak": 105.976
+        },
+        "ttft": {
+          "median": 0.207,
+          "peak": 0.208
+        },
+        "tokens": [
+          30,
+          30,
+          30
+        ],
+        "prompt": [
+          279,
+          279,
+          279
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          352.5,
+          325.4,
+          356.7
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 56,
+        "mtp_proposed": 72
+      }
+    },
+    "passed": 16,
+    "count": 27,
+    "peak_working_ram_gb": 35.94,
+    "peak_vram_mib": 24051,
+    "power_gpu_busy_w": {
+      "median": 372.045,
+      "peak": 389.6
+    }
+  },
+  "fork-speed": {
+    "cases": {
+      "sustained_ru": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 209.0,
+          "peak": 215.7
+        },
+        "visible_e2e": {
+          "median": 201.444,
+          "peak": 207.843
+        },
+        "ttft": {
+          "median": 0.182,
+          "peak": 0.187
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          103,
+          103,
+          103
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          206.7,
+          215.7,
+          209.0
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 925,
+        "mtp_proposed": 2464
+      },
+      "sustained_code": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 316.7,
+          "peak": 320.6
+        },
+        "visible_e2e": {
+          "median": 301.868,
+          "peak": 302.122
+        },
+        "ttft": {
+          "median": 0.183,
+          "peak": 0.201
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          104,
+          104,
+          104
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          316.7,
+          311.2,
+          320.6
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [
+          0,
+          1
+        ],
+        "mtp_accepted": 1875,
+        "mtp_proposed": 2748
+      }
+    },
+    "passed": 6,
+    "count": 6,
+    "peak_working_ram_gb": 35.864,
+    "peak_vram_mib": 24001,
+    "power_gpu_busy_w": {
+      "median": 388.075,
+      "peak": 390.49
+    }
+  },
+  "fork-vector-english": {
+    "cases": {
+      "english_prose": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 263.0,
+          "peak": 264.8
+        },
+        "visible_e2e": {
+          "median": 253.128,
+          "peak": 253.628
+        },
+        "ttft": {
+          "median": 0.171,
+          "peak": 0.183
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          72,
+          72,
+          72
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          263.0,
+          261.1,
+          264.8
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 1506,
+        "mtp_proposed": 2485
+      },
+      "english_code": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 290.7,
+          "peak": 299.2
+        },
+        "visible_e2e": {
+          "median": 279.589,
+          "peak": 284.982
+        },
+        "ttft": {
+          "median": 0.174,
+          "peak": 0.182
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          60,
+          60,
+          60
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          290.7,
+          299.2,
+          280.7
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [
+          0,
+          1,
+          2
+        ],
+        "mtp_accepted": 1768,
+        "mtp_proposed": 2867
+      }
+    },
+    "passed": 6,
+    "count": 6,
+    "peak_working_ram_gb": 35.87,
+    "peak_vram_mib": 24001,
+    "power_gpu_busy_w": {
+      "median": 387.91,
+      "peak": 389.6
+    }
+  },
+  "fork-vector-full": {
+    "cases": {
+      "ledger": {
+        "count": 3,
+        "passed": 0,
+        "decode": {
+          "median": 310.5,
+          "peak": 317.2
+        },
+        "visible_e2e": {
+          "median": 99.805,
+          "peak": 201.596
+        },
+        "ttft": {
+          "median": 0.167,
+          "peak": 0.168
+        },
+        "tokens": [
+          24,
+          19,
+          133
+        ],
+        "prompt": [
+          114,
+          114,
+          114
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          310.5,
+          317.2,
+          267.4
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 96,
+        "mtp_proposed": 171
+      },
+      "sql": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 287.5,
+          "peak": 296.9
+        },
+        "visible_e2e": {
+          "median": 152.009,
+          "peak": 172.165
+        },
+        "ttft": {
+          "median": 0.199,
+          "peak": 0.2
+        },
+        "tokens": [
+          63,
+          63,
+          63
+        ],
+        "prompt": [
+          93,
+          93,
+          93
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          296.9,
+          283.4,
+          287.5
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 106,
+        "mtp_proposed": 172
+      },
+      "tool": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 285.7,
+          "peak": 288.6
+        },
+        "visible_e2e": {
+          "median": 118.36,
+          "peak": 118.452
+        },
+        "ttft": {
+          "median": 0.203,
+          "peak": 0.21
+        },
+        "tokens": [
+          40,
+          40,
+          40
+        ],
+        "prompt": [
+          207,
+          207,
+          207
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          271.0,
+          288.6,
+          285.7
+        ],
+        "finish": [
+          "tool_calls",
+          "tool_calls",
+          "tool_calls"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 62,
+        "mtp_proposed": 89
+      },
+      "correction": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 298.5,
+          "peak": 303.5
+        },
+        "visible_e2e": {
+          "median": 70.4,
+          "peak": 72.18
+        },
+        "ttft": {
+          "median": 0.193,
+          "peak": 0.201
+        },
+        "tokens": [
+          18,
+          18,
+          18
+        ],
+        "prompt": [
+          108,
+          108,
+          108
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          253.9,
+          298.5,
+          303.5
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 29,
+        "mtp_proposed": 46
+      },
+      "context": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 191.1,
+          "peak": 209.8
+        },
+        "visible_e2e": {
+          "median": 1.773,
+          "peak": 1.775
+        },
+        "ttft": {
+          "median": 3.361,
+          "peak": 3.371
+        },
+        "tokens": [
+          6,
+          6,
+          6
+        ],
+        "prompt": [
+          9984,
+          9984,
+          9984
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          185.8,
+          209.8,
+          191.1
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 6,
+        "mtp_proposed": 19
+      },
+      "russian": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 187.0,
+          "peak": 188.0
+        },
+        "visible_e2e": {
+          "median": 164.939,
+          "peak": 166.896
+        },
+        "ttft": {
+          "median": 0.209,
+          "peak": 0.214
+        },
+        "tokens": [
+          308,
+          302,
+          279
+        ],
+        "prompt": [
+          92,
+          92,
+          92
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          187.0,
+          185.7,
+          188.0
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 191,
+        "mtp_proposed": 716
+      },
+      "stop": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 155.6,
+          "peak": 162.6
+        },
+        "visible_e2e": {
+          "median": 19.772,
+          "peak": 20.393
+        },
+        "ttft": {
+          "median": 0.18,
+          "peak": 0.201
+        },
+        "tokens": [
+          4,
+          4,
+          4
+        ],
+        "prompt": [
+          63,
+          63,
+          63
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          143.9,
+          155.6,
+          162.6
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 0,
+        "mtp_proposed": 10
+      },
+      "python": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 290.8,
+          "peak": 299.8
+        },
+        "visible_e2e": {
+          "median": 54.187,
+          "peak": 68.382
+        },
+        "ttft": {
+          "median": 0.195,
+          "peak": 0.201
+        },
+        "tokens": [
+          855,
+          881,
+          634
+        ],
+        "prompt": [
+          162,
+          162,
+          162
+        ],
+        "reasoning": [
+          705,
+          705,
+          476
+        ],
+        "rates": [
+          290.8,
+          285.7,
+          299.8
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [
+          1
+        ],
+        "mtp_accepted": 1296,
+        "mtp_proposed": 1904
+      },
+      "tool_followup": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 335.2,
+          "peak": 343.5
+        },
+        "visible_e2e": {
+          "median": 68.686,
+          "peak": 70.834
+        },
+        "ttft": {
+          "median": 0.211,
+          "peak": 0.211
+        },
+        "tokens": [
+          18,
+          18,
+          18
+        ],
+        "prompt": [
+          279,
+          279,
+          279
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          335.2,
+          295.6,
+          343.5
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 32,
+        "mtp_proposed": 42
+      }
+    },
+    "passed": 24,
+    "count": 27,
+    "peak_working_ram_gb": 35.951,
+    "peak_vram_mib": 24053,
+    "power_gpu_busy_w": {
+      "median": 379.04,
+      "peak": 389.82
+    }
+  },
+  "fork-vector-k4-module": {
+    "cases": {
+      "complete_module": {
+        "count": 3,
+        "passed": 2,
+        "decode": {
+          "median": 332.3,
+          "peak": 336.5
+        },
+        "visible_e2e": {
+          "median": 302.872,
+          "peak": 311.124
+        },
+        "ttft": {
+          "median": 0.163,
+          "peak": 0.187
+        },
+        "tokens": [
+          635,
+          680,
+          577
+        ],
+        "prompt": [
+          102,
+          102,
+          102
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          336.5,
+          326.1,
+          332.3
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 1241,
+        "mtp_proposed": 1733
+      }
+    },
+    "passed": 2,
+    "count": 3,
+    "peak_working_ram_gb": 35.73,
+    "peak_vram_mib": 24005,
+    "power_gpu_busy_w": {
+      "median": 370.05,
+      "peak": 388.94
+    }
+  },
+  "fork-vector-k5-full": {
+    "cases": {
+      "ledger": {
+        "count": 3,
+        "passed": 0,
+        "decode": {
+          "median": 301.6,
+          "peak": 305.7
+        },
+        "visible_e2e": {
+          "median": 97.744,
+          "peak": 194.121
+        },
+        "ttft": {
+          "median": 0.169,
+          "peak": 0.172
+        },
+        "tokens": [
+          24,
+          19,
+          133
+        ],
+        "prompt": [
+          114,
+          114,
+          114
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          305.7,
+          301.6,
+          254.9
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 96,
+        "mtp_proposed": 188
+      },
+      "sql": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 276.3,
+          "peak": 286.2
+        },
+        "visible_e2e": {
+          "median": 150.243,
+          "peak": 164.687
+        },
+        "ttft": {
+          "median": 0.19,
+          "peak": 0.195
+        },
+        "tokens": [
+          63,
+          63,
+          63
+        ],
+        "prompt": [
+          93,
+          93,
+          93
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          286.2,
+          270.3,
+          276.3
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 106,
+        "mtp_proposed": 187
+      },
+      "tool": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 274.5,
+          "peak": 278.2
+        },
+        "visible_e2e": {
+          "median": 115.309,
+          "peak": 116.22
+        },
+        "ttft": {
+          "median": 0.204,
+          "peak": 0.206
+        },
+        "tokens": [
+          40,
+          40,
+          40
+        ],
+        "prompt": [
+          207,
+          207,
+          207
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          257.1,
+          278.2,
+          274.5
+        ],
+        "finish": [
+          "tool_calls",
+          "tool_calls",
+          "tool_calls"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 62,
+        "mtp_proposed": 101
+      },
+      "correction": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 289.4,
+          "peak": 294.6
+        },
+        "visible_e2e": {
+          "median": 70.514,
+          "peak": 70.605
+        },
+        "ttft": {
+          "median": 0.199,
+          "peak": 0.201
+        },
+        "tokens": [
+          18,
+          18,
+          18
+        ],
+        "prompt": [
+          108,
+          108,
+          108
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          243.9,
+          289.4,
+          294.6
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 29,
+        "mtp_proposed": 50
+      },
+      "context": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 187.5,
+          "peak": 209.1
+        },
+        "visible_e2e": {
+          "median": 1.767,
+          "peak": 1.77
+        },
+        "ttft": {
+          "median": 3.371,
+          "peak": 3.375
+        },
+        "tokens": [
+          6,
+          6,
+          6
+        ],
+        "prompt": [
+          9984,
+          9984,
+          9984
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          182.4,
+          209.1,
+          187.5
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 6,
+        "mtp_proposed": 19
+      },
+      "russian": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 185.2,
+          "peak": 187.0
+        },
+        "visible_e2e": {
+          "median": 164.14,
+          "peak": 165.239
+        },
+        "ttft": {
+          "median": 0.21,
+          "peak": 0.229
+        },
+        "tokens": [
+          308,
+          302,
+          279
+        ],
+        "prompt": [
+          92,
+          92,
+          92
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          185.2,
+          184.6,
+          187.0
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 190,
+        "mtp_proposed": 724
+      },
+      "stop": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 155.6,
+          "peak": 162.6
+        },
+        "visible_e2e": {
+          "median": 19.663,
+          "peak": 19.941
+        },
+        "ttft": {
+          "median": 0.182,
+          "peak": 0.183
+        },
+        "tokens": [
+          4,
+          4,
+          4
+        ],
+        "prompt": [
+          63,
+          63,
+          63
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          143.4,
+          155.6,
+          162.6
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 0,
+        "mtp_proposed": 10
+      },
+      "python": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 288.4,
+          "peak": 293.9
+        },
+        "visible_e2e": {
+          "median": 53.296,
+          "peak": 67.334
+        },
+        "ttft": {
+          "median": 0.196,
+          "peak": 0.198
+        },
+        "tokens": [
+          855,
+          881,
+          634
+        ],
+        "prompt": [
+          162,
+          162,
+          162
+        ],
+        "reasoning": [
+          705,
+          705,
+          476
+        ],
+        "rates": [
+          288.4,
+          280.5,
+          293.9
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [
+          1
+        ],
+        "mtp_accepted": 1310,
+        "mtp_proposed": 1999
+      },
+      "tool_followup": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 313.0,
+          "peak": 340.9
+        },
+        "visible_e2e": {
+          "median": 66.098,
+          "peak": 66.681
+        },
+        "ttft": {
+          "median": 0.214,
+          "peak": 0.228
+        },
+        "tokens": [
+          18,
+          18,
+          18
+        ],
+        "prompt": [
+          279,
+          279,
+          279
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          313.0,
+          286.6,
+          340.9
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 32,
+        "mtp_proposed": 45
+      }
+    },
+    "passed": 24,
+    "count": 27,
+    "peak_working_ram_gb": 35.961,
+    "peak_vram_mib": 24063,
+    "power_gpu_busy_w": {
+      "median": 375.395,
+      "peak": 389.27
+    }
+  },
+  "fork-vector-k5-module": {
+    "cases": {
+      "complete_module": {
+        "count": 3,
+        "passed": 2,
+        "decode": {
+          "median": 328.0,
+          "peak": 332.4
+        },
+        "visible_e2e": {
+          "median": 301.961,
+          "peak": 303.348
+        },
+        "ttft": {
+          "median": 0.17,
+          "peak": 0.184
+        },
+        "tokens": [
+          631,
+          653,
+          603
+        ],
+        "prompt": [
+          102,
+          102,
+          102
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          328.0,
+          323.3,
+          332.4
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 1247,
+        "mtp_proposed": 1813
+      }
+    },
+    "passed": 2,
+    "count": 3,
+    "peak_working_ram_gb": 35.745,
+    "peak_vram_mib": 24011,
+    "power_gpu_busy_w": {
+      "median": 371.51,
+      "peak": 388.18
+    }
+  },
+  "fork-vector-k5-speed": {
+    "cases": {
+      "sustained_ru": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 202.7,
+          "peak": 210.1
+        },
+        "visible_e2e": {
+          "median": 195.864,
+          "peak": 202.202
+        },
+        "ttft": {
+          "median": 0.179,
+          "peak": 0.193
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          103,
+          103,
+          103
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          201.2,
+          202.7,
+          210.1
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 899,
+        "mtp_proposed": 2374
+      },
+      "sustained_code": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 307.4,
+          "peak": 317.7
+        },
+        "visible_e2e": {
+          "median": 291.491,
+          "peak": 302.415
+        },
+        "ttft": {
+          "median": 0.185,
+          "peak": 0.2
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          104,
+          104,
+          104
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          317.7,
+          307.4,
+          293.8
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [
+          0,
+          1,
+          2
+        ],
+        "mtp_accepted": 1895,
+        "mtp_proposed": 2883
+      }
+    },
+    "passed": 6,
+    "count": 6,
+    "peak_working_ram_gb": 35.868,
+    "peak_vram_mib": 24011,
+    "power_gpu_busy_w": {
+      "median": 388.0,
+      "peak": 389.1
+    }
+  },
+  "fork-vector-k6-module": {
+    "cases": {
+      "complete_module": {
+        "count": 3,
+        "passed": 2,
+        "decode": {
+          "median": 324.8,
+          "peak": 325.7
+        },
+        "visible_e2e": {
+          "median": 297.125,
+          "peak": 302.142
+        },
+        "ttft": {
+          "median": 0.165,
+          "peak": 0.188
+        },
+        "tokens": [
+          601,
+          697,
+          603
+        ],
+        "prompt": [
+          102,
+          102,
+          102
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          322.1,
+          324.8,
+          325.7
+        ],
+        "finish": [
+          "stop",
+          "stop",
+          "stop"
+        ],
+        "repeat_flags": [
+          1
+        ],
+        "mtp_accepted": 1266,
+        "mtp_proposed": 1894
+      }
+    },
+    "passed": 2,
+    "count": 3,
+    "peak_working_ram_gb": 35.755,
+    "peak_vram_mib": 24021,
+    "power_gpu_busy_w": {
+      "median": 374.28,
+      "peak": 389.06
+    }
+  },
+  "fork-vector-near": {
+    "cases": {
+      "near256k": {
+        "count": 1,
+        "passed": 1,
+        "decode": {
+          "median": 180.6,
+          "peak": 180.6
+        },
+        "visible_e2e": {
+          "median": 0.102,
+          "peak": 0.102
+        },
+        "ttft": {
+          "median": 78.132,
+          "peak": 78.132
+        },
+        "tokens": [
+          8
+        ],
+        "prompt": [
+          258050
+        ],
+        "reasoning": [
+          0
+        ],
+        "rates": [
+          180.6
+        ],
+        "finish": [
+          "stop"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 3,
+        "mtp_proposed": 5
+      }
+    },
+    "passed": 1,
+    "count": 1,
+    "peak_working_ram_gb": 35.811,
+    "peak_vram_mib": 24051,
+    "power_gpu_busy_w": {
+      "median": 388.61,
+      "peak": 390.3
+    }
+  },
+  "fork-vector-paired": {
+    "cases": {
+      "short_code": {
+        "count": 1,
+        "passed": 1,
+        "decode": {
+          "median": 320.2,
+          "peak": 320.2
+        },
+        "visible_e2e": {
+          "median": 305.518,
+          "peak": 305.518
+        },
+        "ttft": {
+          "median": 0.157,
+          "peak": 0.157
+        },
+        "tokens": [
+          1024
+        ],
+        "prompt": [
+          92
+        ],
+        "reasoning": [
+          0
+        ],
+        "rates": [
+          320.2
+        ],
+        "finish": [
+          "length"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 631,
+        "mtp_proposed": 878
+      },
+      "near_code": {
+        "count": 1,
+        "passed": 1,
+        "decode": {
+          "median": 241.0,
+          "peak": 241.0
+        },
+        "visible_e2e": {
+          "median": 12.451,
+          "peak": 12.451
+        },
+        "ttft": {
+          "median": 77.995,
+          "peak": 77.995
+        },
+        "tokens": [
+          1024
+        ],
+        "prompt": [
+          258093
+        ],
+        "reasoning": [
+          0
+        ],
+        "rates": [
+          241.0
+        ],
+        "finish": [
+          "length"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 627,
+        "mtp_proposed": 885
+      }
+    },
+    "passed": 2,
+    "count": 2,
+    "peak_working_ram_gb": 35.954,
+    "peak_vram_mib": 24053,
+    "power_gpu_busy_w": {
+      "median": 388.58,
+      "peak": 389.57
+    }
+  },
+  "fork-vector-speed": {
+    "cases": {
+      "sustained_ru": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 203.2,
+          "peak": 210.2
+        },
+        "visible_e2e": {
+          "median": 196.252,
+          "peak": 202.069
+        },
+        "ttft": {
+          "median": 0.187,
+          "peak": 0.2
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          103,
+          103,
+          103
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          202.2,
+          203.2,
+          210.2
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 901,
+        "mtp_proposed": 2371
+      },
+      "sustained_code": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 319.4,
+          "peak": 321.5
+        },
+        "visible_e2e": {
+          "median": 303.867,
+          "peak": 303.926
+        },
+        "ttft": {
+          "median": 0.189,
+          "peak": 0.193
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          104,
+          104,
+          104
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          319.4,
+          321.5,
+          296.1
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [
+          0,
+          1,
+          2
+        ],
+        "mtp_accepted": 1891,
+        "mtp_proposed": 2739
+      }
+    },
+    "passed": 6,
+    "count": 6,
+    "peak_working_ram_gb": 35.852,
+    "peak_vram_mib": 24001,
+    "power_gpu_busy_w": {
+      "median": 388.12,
+      "peak": 390.23
+    }
+  },
+  "release-english": {
+    "cases": {
+      "english_prose": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 260.9,
+          "peak": 265.7
+        },
+        "visible_e2e": {
+          "median": 250.767,
+          "peak": 254.518
+        },
+        "ttft": {
+          "median": 0.173,
+          "peak": 0.196
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          72,
+          72,
+          72
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          260.5,
+          265.7,
+          260.9
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [],
+        "mtp_accepted": 1502,
+        "mtp_proposed": 2502
+      },
+      "english_code": {
+        "count": 3,
+        "passed": 3,
+        "decode": {
+          "median": 309.6,
+          "peak": 311.4
+        },
+        "visible_e2e": {
+          "median": 294.718,
+          "peak": 295.092
+        },
+        "ttft": {
+          "median": 0.17,
+          "peak": 0.184
+        },
+        "tokens": [
+          1024,
+          1024,
+          1024
+        ],
+        "prompt": [
+          60,
+          60,
+          60
+        ],
+        "reasoning": [
+          0,
+          0,
+          0
+        ],
+        "rates": [
+          300.4,
+          309.6,
+          311.4
+        ],
+        "finish": [
+          "length",
+          "length",
+          "length"
+        ],
+        "repeat_flags": [
+          0
+        ],
+        "mtp_accepted": 1869,
+        "mtp_proposed": 2821
+      }
+    },
+    "passed": 6,
+    "count": 6,
+    "peak_working_ram_gb": 54.147,
+    "peak_vram_mib": 24001,
+    "power_gpu_busy_w": {
+      "median": 388.23,
+      "peak": 388.97
+    }
+  }
+}

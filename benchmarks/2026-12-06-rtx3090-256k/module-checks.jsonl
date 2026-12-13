@@ -1,0 +1,9 @@
+{"profile": "fork-vector-k4-module", "seed": 0, "raw_source": false, "lines": 75, "tests": 4, "self_tests_ok": true, "test_errors": [], "ledger_balances_ok": true, "nonpositive_ok": true}
+{"profile": "fork-vector-k4-module", "seed": 1, "raw_source": true, "lines": 79, "tests": 4, "self_tests_ok": false, "test_errors": ["test_successful_workflow (stock_check.TestStockLedger.test_successful_workflow): AssertionError: 10 != 0"], "ledger_balances_ok": true, "nonpositive_ok": true}
+{"profile": "fork-vector-k4-module", "seed": 2, "raw_source": true, "lines": 70, "tests": 4, "self_tests_ok": true, "test_errors": [], "ledger_balances_ok": true, "nonpositive_ok": true}
+{"profile": "fork-vector-k5-module", "seed": 0, "raw_source": false, "lines": 75, "tests": 4, "self_tests_ok": true, "test_errors": [], "ledger_balances_ok": true, "nonpositive_ok": true}
+{"profile": "fork-vector-k5-module", "seed": 1, "raw_source": true, "lines": 77, "tests": 4, "self_tests_ok": true, "test_errors": [], "ledger_balances_ok": true, "nonpositive_ok": true}
+{"profile": "fork-vector-k5-module", "seed": 2, "raw_source": true, "lines": 73, "tests": 4, "self_tests_ok": true, "test_errors": [], "ledger_balances_ok": true, "nonpositive_ok": true}
+{"profile": "fork-vector-k6-module", "seed": 0, "raw_source": false, "lines": 72, "tests": 4, "self_tests_ok": true, "test_errors": [], "ledger_balances_ok": true, "nonpositive_ok": true}
+{"profile": "fork-vector-k6-module", "seed": 1, "raw_source": true, "lines": 82, "tests": 4, "self_tests_ok": false, "test_errors": ["test_successful_workflow (stock_check.TestStockLedger.test_successful_workflow): AssertionError: 15 != 17"], "ledger_balances_ok": true, "nonpositive_ok": true}
+{"profile": "fork-vector-k6-module", "seed": 2, "raw_source": true, "lines": 73, "tests": 4, "self_tests_ok": true, "test_errors": [], "ledger_balances_ok": true, "nonpositive_ok": true}

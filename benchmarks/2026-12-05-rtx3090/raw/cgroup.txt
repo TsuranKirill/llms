@@ -1,0 +1,3 @@
+hierarchical_memory_limit 129633353728
+3071999
+100000

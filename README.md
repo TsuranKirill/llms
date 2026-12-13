@@ -1,0 +1,33 @@
+# LLMS
+
+Единая веб-панель (`llmsd.exe`), CLI (`llms-cli.exe`) и GPU-контейнер (`ghcr.io/tsurankirill/llms:latest`) на Go для аренды GPU в **Vast.ai** и **QuickPod** с официальным движком **Strata v0.2.30 (`0.1.79`)**, стеком мониторинга (Prometheus/Loki/Alloy/Grafana) и автосинхронизацией ZCode.
+
+## Быстрый старт
+
+- **Веб-интерфейс (только localhost):** `http://127.0.0.1:17840`
+- **Запуск в фоне:** `scripts\start-llms.bat`
+- **Статус:** `scripts\status-llms.bat` или `.\llms-cli.exe status`
+- **Остановка:** `scripts\stop-llms.bat`
+- **Автозапуск при входе в Windows:** `powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1`
+
+## Поддерживаемые модели (контекст 262 144)
+
+1. `qwen4-gsq-rco-iq3xxs-uncensored` - Qwen4-35B-A3B GSQ-RCO IQ3_XXS + DFlash 2 + CPU Vision + uncensored control vector (~28.2 ГБ).
+2. `sc117-abliterated-iq3_xxs` - SC117 Qwen3.8-Flash-Next IQ3_XXS + MTP Q2_0 (~78 ГБ).
+
+## Локальные порты
+
+- Веб-панель и API управления: `127.0.0.1:17840`
+- Vast.ai (сервер #1 / #2): OpenAI API `8080` / `8082`, Grafana `3001` / `3003`
+- QuickPod (сервер #1 / #2): OpenAI API `8081` / `8083`, Grafana `3002` / `3004`
+
+## Сборка и проверка
+
+```powershell
+gofmt -l .
+go vet ./...
+go test -count=1 ./...
+$env:CGO_ENABLED="0"
+go build -trimpath -ldflags "-H windowsgui -s -w" -o llmsd.exe ./cmd/llmsd
+go build -trimpath -ldflags "-s -w" -o llms-cli.exe ./cmd/llms-cli
+```

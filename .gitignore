@@ -1,0 +1,16 @@
+# User profiles, secrets, runtime state, and logs (NEVER commit!)
+vast/
+quickpod/
+*.config.json
+*.state.json
+*.ssh_key.pem
+*.control.json
+panel.lock
+logs/
+
+# Built binaries and artifacts
+*.exe
+dist/
+*.tmp
+*.part
+*.log

@@ -1,0 +1,91 @@
+name: image
+on:
+  push:
+    branches: [main]
+    paths: ['image/**', 'cmd/llmd/**', 'internal/profiles/**', 'go.mod', 'go.sum', '.github/workflows/image.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space (the CUDA devel base is ~10 GB)
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: image/Dockerfile
+          push: true
+          provenance: false
+          sbom: false
+          tags: |
+            ghcr.io/tsurankirill/llms:latest
+          labels: org.opencontainers.image.source=https://github.com/TsuranKirill/llms
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Prune old GHCR package versions (keep :latest and any child manifests)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          PKG: llms
+          BUILT_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          owner_lc=$(echo "${OWNER}" | tr '[:upper:]' '[:lower:]')
+          reg_tok=$(curl -fsSL -u "${GITHUB_ACTOR}:${GH_TOKEN}" "https://ghcr.io/token?service=ghcr.io&scope=repository:${owner_lc}/${PKG}:pull" | jq -r '.token')
+          manifest=$(curl -fsSL -H "Authorization: Bearer ${reg_tok}" \
+            -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+            "https://ghcr.io/v2/${owner_lc}/${PKG}/manifests/latest")
+          keep=$(printf '%s\n' "${BUILT_DIGEST}" $(jq -r '.manifests[]?.digest // empty' <<<"$manifest") | sort -u | jq -R -s 'split("\n") | map(select(length > 0))')
+          echo "Keeping digests: ${keep}"
+          base="/users/${OWNER}/packages/container/${PKG}/versions"
+          if ! raw=$(gh api --paginate --slurp "${base}?per_page=100" 2>&1); then
+            echo "GET ${base} failed: ${raw}"
+            base="/user/packages/container/${PKG}/versions"
+            raw=$(gh api --paginate --slurp "${base}?per_page=100")
+          fi
+          versions=$(jq 'add // []' <<<"$raw")
+          has_latest=$(jq '[.[] | select((.metadata.container.tags // []) | index("latest"))] | length' <<<"$versions")
+          if [ "$has_latest" -lt 1 ]; then
+            echo "No :latest version found, skipping prune"
+            exit 1
+          fi
+          ids=$(jq -r --argjson keep "$keep" '.[] | select(((.metadata.container.tags // []) | index("latest")) == null and ((.name as $n | $keep | index($n)) == null)) | .id' <<<"$versions")
+          if [ -n "$ids" ]; then
+            for id in $ids; do
+              echo "Deleting old GHCR version id=${id}"
+              gh api -X DELETE "${base}/${id}"
+            done
+          else
+            echo "No old versions to delete"
+          fi
+      - name: Verify GHCR pull manifest and config blob
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          PKG: llms
+        run: |
+          set -euo pipefail
+          owner_lc=$(echo "${OWNER}" | tr '[:upper:]' '[:lower:]')
+          reg_tok=$(curl -fsSL -u "${GITHUB_ACTOR}:${GH_TOKEN}" "https://ghcr.io/token?service=ghcr.io&scope=repository:${owner_lc}/${PKG}:pull" | jq -r '.token')
+          accept="application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json"
+          manifest=$(curl -fsSL -H "Authorization: Bearer ${reg_tok}" -H "Accept: ${accept}" "https://ghcr.io/v2/${owner_lc}/${PKG}/manifests/latest")
+          child=$(jq -r '.manifests[]? | select(.platform.os=="linux" and .platform.architecture=="amd64") | .digest' <<<"$manifest" | head -n 1)
+          if [ -n "$child" ]; then
+            echo "Resolved OCI index -> linux/amd64 ${child}"
+            manifest=$(curl -fsSL -H "Authorization: Bearer ${reg_tok}" -H "Accept: ${accept}" "https://ghcr.io/v2/${owner_lc}/${PKG}/manifests/${child}")
+          fi
+          cfg=$(jq -r '.config.digest // empty' <<<"$manifest")
+          test -n "$cfg"
+          curl -fsSLI -H "Authorization: Bearer ${reg_tok}" "https://ghcr.io/v2/${owner_lc}/${PKG}/blobs/${cfg}" >/dev/null
+          echo "Verified GHCR linux/amd64 manifest and config blob ${cfg}"

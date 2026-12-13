@@ -1,0 +1,66 @@
+{
+  "profile": {
+    "repo": "OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF",
+    "base": [
+      "OpenUncensored/Qwen4-35B-A3B-Uncensored"
+    ],
+    "sha": "81a0b3d826fcfb27cdc3a04ee91df94218a451d7",
+    "downloads": 1311095,
+    "files": [
+      {
+        "name": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+        "size": 36007915296,
+        "sha256": "15de1f950864ffa55ab2dcfe1da06addb69cff87e83538afed2165024d329e05"
+      }
+    ],
+    "group": "Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf"
+  },
+  "strata": {
+    "exe": "/opt/llms-evaluation/engine/strata",
+    "args": [
+      "--pack",
+      "/opt/llms-evaluation/prepared/OpenUncensored/pack",
+      "--native",
+      "/opt/llms-evaluation/prepared/OpenUncensored/trunk.gguf",
+      "--native-dense-gguf",
+      "/opt/llms-evaluation/prepared/OpenUncensored/trunk.gguf",
+      "--ple-gguf",
+      "/opt/llms-evaluation/weights/OpenUncensored/Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf",
+      "--expert-profile",
+      "/opt/llms-evaluation/profile.bin",
+      "--expert-cache",
+      "auto",
+      "--prefill",
+      "4096",
+      "--max-context",
+      "262144",
+      "--kv",
+      "int8",
+      "--kv-resident",
+      "32768",
+      "--spec",
+      "2",
+      "--pool-workers",
+      "29",
+      "--vram-reserve-mib",
+      "512"
+    ],
+    "arch": "qwen4exp_q4_lite",
+    "cwd": "/opt/llms-evaluation/src/terminal",
+    "tokenizer": "/opt/llms-evaluation/prepared/OpenUncensored/pack/tokenizer",
+    "model_name": "qwen4-35b-a3b-ud-q4_k_xl",
+    "qwen4_mtp": "/opt/llms-evaluation/mtp-rt",
+    "qwen4_mtp_spec": 3,
+    "qwen4_mtp_mode": "on",
+    "fit_max_tokens": true,
+    "lib_dirs": [
+      "/opt/llms-evaluation/engine",
+      "/usr/local/cuda-13.0/lib64"
+    ],
+    "host": "127.0.0.1",
+    "port": 18080,
+    "open_browser": false,
+    "log": "/opt/llms-evaluation/OpenUncensored-engine.log"
+  },
+  "runtime": "v0.2.28 / q4-lite GGUF 0.1.74"
+}

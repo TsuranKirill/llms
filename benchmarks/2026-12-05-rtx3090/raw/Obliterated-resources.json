@@ -1,0 +1,12 @@
+{
+  "model": "Obliterated",
+  "start_utc": "2026-12-05T14:41:03.229702+00:00",
+  "end_utc": "2026-12-05T14:41:54.967844+00:00",
+  "ram_samples": 26,
+  "gpu_samples": 5,
+  "peak_working_bytes": 28054827008,
+  "peak_rss_bytes": 24477138944,
+  "peak_usage_bytes": 91686240256,
+  "peak_process_resident_bytes": 42184011776,
+  "peak_gpu_mib": 23328
+}

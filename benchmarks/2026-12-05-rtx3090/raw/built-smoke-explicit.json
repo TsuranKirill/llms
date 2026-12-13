@@ -1,0 +1,48 @@
+{
+  "id": "qwen4-heretic-q4_k_m",
+  "engine": {
+    "tag": "b9fd1d0c5813df59cb6b93f7a1c50595ff71e653",
+    "layer": "sha256:e76fb8a089ceb673098982ec2311ef5823dc72ee03159714f41eab460fa2a15e",
+    "exe_sha256": "2ade5be56e9fbc9ff05d87a2e6a887ed2379020eeb5398173f5546b944608a56"
+  },
+  "response": {
+    "id": "chatcmpl-7696a5aa36c5481faabae0f5",
+    "object": "chat.completion",
+    "created": 1796481225,
+    "model": "qwen4-heretic-q4_k_m",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "READY"
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 30,
+      "completion_tokens": 2,
+      "total_tokens": 32,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    },
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 30,
+      "prompt_ms": 77.4,
+      "prompt_per_token_ms": 2.58,
+      "prompt_per_second": 387.6,
+      "predicted_n": 2,
+      "predicted_ms": 18.3,
+      "predicted_per_token_ms": 9.15,
+      "predicted_per_second": 109.3,
+      "draft_n": 2,
+      "draft_n_accepted": 0
+    }
+  }
+}

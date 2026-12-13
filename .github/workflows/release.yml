@@ -1,0 +1,29 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - shell: bash
+        env:
+          CGO_ENABLED: '0'
+          GOOS: windows
+          GOARCH: amd64
+        run: |
+          go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=${GITHUB_REF_NAME#v}" -o llmsd.exe ./cmd/llmsd
+          go build -trimpath -ldflags "-s -w -X main.version=${GITHUB_REF_NAME#v}" -o llms-cli.exe ./cmd/llms-cli
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            llmsd.exe
+            llms-cli.exe
+          generate_release_notes: true

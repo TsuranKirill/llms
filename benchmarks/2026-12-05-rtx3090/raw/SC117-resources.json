@@ -1,0 +1,12 @@
+{
+  "model": "SC117",
+  "start_utc": "2026-12-05T13:54:34.819792+00:00",
+  "end_utc": "2026-12-05T13:55:32.614607+00:00",
+  "ram_samples": 24,
+  "gpu_samples": 6,
+  "peak_working_bytes": 31924219904,
+  "peak_rss_bytes": 26375163904,
+  "peak_usage_bytes": 96762556416,
+  "peak_process_resident_bytes": 41590304768,
+  "peak_gpu_mib": 23648
+}

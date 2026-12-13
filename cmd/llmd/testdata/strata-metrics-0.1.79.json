@@ -1,0 +1,92 @@
+{
+  "engine": {
+    "model": "qwen4-gsq-rco-iq3xxs-uncensored",
+    "max_context": 262144,
+    "images": true,
+    "gen": 1,
+    "version": "0.1.79",
+    "logit_bias": 1,
+    "context": 262144,
+    "kv": "int8",
+    "kv_resident": 0,
+    "expert_slots": 10240,
+    "experts": 10240,
+    "expert_cache_mib": 11548,
+    "spec": 64,
+    "mtp_max": 8,
+    "lookup": 3,
+    "vram_free_mib": 5667,
+    "cvec": "project:1-39",
+    "pool_workers": 11,
+    "conversation_cache_mib": 16384,
+    "conversation_cache_slots": 4,
+    "engine": "0.1.79",
+    "drafting": "dflash2",
+    "drafting_note": ""
+  },
+  "live": {
+    "state": "idle",
+    "queued": 0,
+    "phase": null,
+    "prompt_tokens": null,
+    "prompt_read": null,
+    "prompt_total": null,
+    "generated": null,
+    "max_tokens": null,
+    "elapsed_s": null,
+    "tok_s": null,
+    "tok_s_mean": null,
+    "prefill_tok_s_mean": null,
+    "reused": null,
+    "tok_s_window_s": null
+  },
+  "requests": [
+    {
+      "id": "a1b2c3d4e5f6",
+      "projection": true,
+      "time": 1797100000.5,
+      "duration_s": 2.4,
+      "finish": "stop",
+      "gen": 1,
+      "prompt_tokens": 12400,
+      "reused": 11900,
+      "output_tokens": 412,
+      "first_engine_token_s": 0.285,
+      "prompt_total": 12400,
+      "prompt_read": 500,
+      "reasoning_recoveries": 0,
+      "reasoning_repeat_coverage": 0.0,
+      "engine_generated": 412,
+      "prompt_ms": 210.4,
+      "decode_ms": 1960.0,
+      "decode_tok_s": 210.2,
+      "drafts_offered": 490,
+      "drafts_accepted": 245
+    }
+  ],
+  "conversation_cache": {
+    "enabled": true,
+    "budget_mib": 16384,
+    "parked": 2,
+    "bytes": 1073741824,
+    "evictions": 0,
+    "parks": 3,
+    "restores": 1
+  },
+  "requests_kept": 1,
+  "totals": {
+    "since": 1797099900.0,
+    "requests": 1,
+    "prompt_tokens": 12400,
+    "reused": 11900,
+    "output_tokens": 412,
+    "prompt_ms": 210.4,
+    "decode_ms": 1960.0,
+    "drafts_offered": 490,
+    "drafts_accepted": 245
+  },
+  "hardware": {
+    "tok_s": 0.0
+  },
+  "time": 1797100005.0
+}
