@@ -1,15 +1,25 @@
 # LLMS — правила для агентов
 
+> **ВАЖНО: ЭТО ПУБЛИЧНЫЙ РЕПОЗИТОРИЙ (`Public` на GitHub)!**
+> Репозиторий `https://github.com/TsuranKirill/llms` сделан публичным для бесплатных безлимитных сборок GitHub Actions (`image.yml` и `test.yml`). Всё, что попадает в Git (код, конфиги, тесты, бенчмарки, документация, сообщения коммитов), **видно всему интернету**.
+>
+> **Категорически запрещено коммитить, пушить или писать в файлах репозитория и коммитах:**
+> - любые API-ключи, токены, куки, пароли, приватные SSH-ключи и файлы состояния (`vast\`, `quickpod\`, `*.config.json`, `*.state.json`, `*.ssh_key.pem`, `llms.control.json`, `logs\`);
+> - UUID личных шаблонов, приватные IP/адреса, личные email/логины и локальные пути с именем пользователя (`C:\Users\<user>\...`);
+> - любые секретные значения из переменных окружения, переписки или вывода команд.
+>
+> **Перед каждым `git commit` и `git push` обязательно** проверить `git status --short` и `git diff --cached`, чтобы ни один секрет, ключ или личный файл не попал в публичную историю.
+
 Единый Go-проект (`https://github.com/TsuranKirill/llms`) для аренды GPU в облаках **Vast.ai** и **QuickPod**, запуска выбранной модели на официальном движке **Strata v0.2.30 (`0.1.79`)** с мониторингом (Prometheus/Loki/Alloy/Grafana) и пробросом OpenAI-совместимого API для ZCode.
 
 Управление идёт через два лёгких Go-бинарника без Win32 GUI (`lxn/walk` удалён):
-- **`llmsd.exe`** (`cmd/llmsd`) — фоновый демон со встроенной через `go:embed` веб-панелью на непопулярном локальном порту **`http://127.0.0.1:17840`** (SSE-стриминг, CSRF/Origin/Host защита, автозапуск через Планировщик Windows по образцу `D:\Monitoring`).
+- **`llmsd.exe`** (`cmd/llmsd`) — фоновый демон со встроенной через `go:embed` веб-панелью на непопулярном локальном порту **`http://127.0.0.1:17840`** (SSE-стриминг, CSRF/Origin/Host защита, автозапуск через Планировщик Windows).
 - **`llms-cli.exe`** (`cmd/llms-cli`) — единая консольная утилита для агентов и терминала с 1:1 паритетом команд и автоматическим подключением к `llmsd.exe` через `llms.control.json`.
 
 ## Структура
 
 ```
-LLMS\                         единый приватный репозиторий github.com/TsuranKirill/llms
+LLMS\                         единый ПУБЛИЧНЫЙ репозиторий github.com/TsuranKirill/llms (Public — без секретов!)
   AGENTS.md, CLAUDE.md        правила (держать байт-в-байт синхронными)
   README.md, TZ.md            документация и техническое задание
   go.mod, go.sum              module github.com/TsuranKirill/llms (только x/crypto и x/sys)
@@ -48,7 +58,7 @@ LLMS\                         единый приватный репозитор
 | Веб-сервер и встроенный SPA | `internal\web\server.go`, `internal\web\static\*` |
 | Единый реестр команд (Web <-> CLI) | `internal\app\commands.go` (`Commands`, `ExecuteCommand`) |
 | Мост Daemon <-> CLI | `llms.control.json` (`internal\app\hub.go`) и `internal\cli\daemon.go` |
-| Настройки ZCode | `C:\Users\tsuran\.zcode\v2\provider_config.json` (копии: `provider_config.before-*.json`) |
+| Настройки ZCode | `%USERPROFILE%\.zcode\v2\provider_config.json` (копии: `provider_config.before-*.json`) |
 | Порты (API / Grafana / Web UI) | Web UI `17840`; Vast `8080 / 3001` (слот 2: `8082 / 3003`); QuickPod `8081 / 3002` (слот 2: `8083 / 3004`) |
 | Основные модели в ZCode | `qwen4-gsq-rco-iq3xxs-uncensored` (с `supportsImage: true`), `sc117-abliterated-iq3_xxs`, контекст `262144` |
 

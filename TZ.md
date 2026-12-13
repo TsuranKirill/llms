@@ -12,8 +12,8 @@
 
 | Облако | Папка | Бинарники (GUI + CLI) | Файлы профиля | Локальный API | Локальная Grafana | Метка машин в облаке | Автозапуск (`HKCU\...\Run`) |
 |---|---|---|---|---|---|---|---|
-| **Vast.ai** | `C:\Users\tsuran\Desktop\LLMS\vast\` | `vast.exe` (`cmd/vast`), `vast-cli.exe` (`cmd/vast-cli`) | `vast.config.json`, `vast.state.json`, `vast.ssh_key.pem`, `logs\vast-*.log` | `127.0.0.1:8080` | `127.0.0.1:3000` | `llms-vast` | `LLMS-vast` |
-| **QuickPod** | `C:\Users\tsuran\Desktop\LLMS\quickpod\` | `quickpod.exe` (`cmd/quickpod`), `quickpod-cli.exe` (`cmd/quickpod-cli`) | `quickpod.config.json`, `quickpod.state.json`, `quickpod.ssh_key.pem`, `logs\quickpod-*.log` | `127.0.0.1:8081` | `127.0.0.1:3001` | `vast-llm` / `vast-llm-<nonce>` | `LLMS-quickpod` |
+| **Vast.ai** | `vast\` | `vast.exe` (`cmd/vast`), `vast-cli.exe` (`cmd/vast-cli`) | `vast.config.json`, `vast.state.json`, `vast.ssh_key.pem`, `logs\vast-*.log` | `127.0.0.1:8080` | `127.0.0.1:3000` | `llms-vast` | `LLMS-vast` |
+| **QuickPod** | `quickpod\` | `quickpod.exe` (`cmd/quickpod`), `quickpod-cli.exe` (`cmd/quickpod-cli`) | `quickpod.config.json`, `quickpod.state.json`, `quickpod.ssh_key.pem`, `logs\quickpod-*.log` | `127.0.0.1:8081` | `127.0.0.1:3001` | `vast-llm` / `vast-llm-<nonce>` | `LLMS-quickpod` |
 
 Обе программы могут работать одновременно, не конфликтуя по портам, файлам состояния, SSH-ключам, иконкам в трее и записям автозапуска.
 
@@ -71,13 +71,12 @@
 ## 3. Порядок работы с Git, PR, сборкой образа `:3` и релизами
 
 1. **Два рабочих клона одного репозитория**:
-   * `C:\Users\tsuran\Desktop\LLMS\vast\code` - основной рабочий клон, в котором ведутся правки, запускаются тесты и создаются коммиты.
-   * `C:\Users\tsuran\Desktop\LLMS\quickpod\code` - второй клон того же репозитория; обновляется **только** через `git pull --ff-only` после слияния изменений в `main`.
+   * `vast\code` (legacy) - основной рабочий клон; в актуальной версии используется единый корень репозитория `LLMS`.
+   * `quickpod\code` (legacy) - второй клон старой схемы; в актуальной версии удалён.
 2. **Оформление коммитов и PR (`git-workflow`)**:
    * Все коммиты и описания PR оформляются на русском языке от третьего лица в двухблочной структуре (`Задача/проблема` + `Что было сделано и зачем`) без упоминаний ИИ и лишних маркеров.
    * Перед любым коммитом выполняются проверки:
      ```powershell
-     Set-Location C:\Users\tsuran\Desktop\LLMS\vast\code
      gofmt -l .
      go vet ./...
      go test -count=1 ./...
@@ -104,7 +103,7 @@
 | `<облако>.ssh_key.pem` | Приватный ECDSA P-256 SSH-ключ программы | Секрет пользователя, создаётся один раз |
 | `logs\<облако>-ГГГГ-ММ-ДД.log` | Посуточный журнал работы программы | Ротация по `log_retention_days` (по умолчанию 30 дней) |
 
-Настройки провайдеров в ZCode (`C:\Users\tsuran\.zcode\v2\provider_config.json`):
+Настройки провайдеров в ZCode (`%USERPROFILE%\.zcode\v2\provider_config.json`):
 * Провайдер `llms-vast` (`SC117 · Vast`) -> `http://127.0.0.1:8080/v1`, модель `sc117-abliterated-iq3_xxs`, контекст `262144`.
 * Провайдер `llms-quickpod` (`SC117 · QuickPod`) -> `http://127.0.0.1:8081/v1`, модель `sc117-abliterated-iq3_xxs`, контекст `262144`.
 * Любая правка `provider_config.json` выполняется только при закрытом ZCode с предварительным сохранением резервной копии `provider_config.before-<что>-<дата>.json`.
@@ -135,7 +134,6 @@
 
 Запуск полной проверки вручную:
 ```powershell
-Set-Location C:\Users\tsuran\Desktop\LLMS\vast\code
 go test -v -count=1 ./internal/app -run "TestAPIErrorRedactsSecretKeys|TestReadOnlyOperationsNeverCallRentOrDestroy|TestLiveCloudAPIsReadOnly"
 go test -v -count=1 ./cmd/llmd -run "TestDockerfileAndModelContract|TestLiveUpstreamsReadOnly"
 ```

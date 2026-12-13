@@ -2,10 +2,6 @@ $Root = Split-Path -Parent $PSScriptRoot
 $Vbs  = Join-Path $PSScriptRoot "start-hidden.vbs"
 $taskName = "LLMSWebPanel"
 
-# Update VBS path dynamically if repository was moved
-$vbsContent = "Set WshShell = CreateObject(""WScript.Shell"")`r`nWshShell.Run ""powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """"$PSScriptRoot\start-llms.ps1"""" -FromScheduledTask"", 0, False`r`n"
-[IO.File]::WriteAllText($Vbs, $vbsContent, [Text.Encoding]::ASCII)
-
 $action   = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$Vbs`"" -WorkingDirectory $Root
 $trigger  = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
