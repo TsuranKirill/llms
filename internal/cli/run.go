@@ -1,10 +1,8 @@
-// Package cli implements the command-line companion (<cloud>-cli.exe) for inspecting,
-// debugging, configuring, and controlling the cloud GPU runner alongside the GUI (<cloud>.exe).
-// Every action in the GUI has a 1-to-1 command in the registry (`commands`, `run --cmd`) and CLI.
+// Package cli implements llms-cli.exe: unified multi-cloud control through the running
+// llmsd web daemon (daemon.go) plus direct offline single-cloud commands (run.go).
 package cli
 
 import (
-	"bufio"
 	"cmp"
 	"context"
 	"encoding/json"
@@ -24,7 +22,7 @@ import (
 	"github.com/TsuranKirill/llms/internal/profiles"
 )
 
-// Run executes the CLI command for the given cloud profile and returns an exit code.
+// Run executes an offline single-cloud CLI command when llmsd is not running.
 func Run(cloud app.Cloud, version string, args []string, stdout, stderr io.Writer) int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -46,7 +44,7 @@ func Run(cloud app.Cloud, version string, args []string, stdout, stderr io.Write
 		return 0
 	}
 
-	if sub == "select" || sub == "reconnect" || sub == "refresh" || slices.Contains(subArgs, "--instance") || sub == "down" && slices.Contains(subArgs, "--all") {
+	if sub == "select" || sub == "reconnect" || sub == "refresh" || slices.Contains(subArgs, "--instance") || (sub == "down" && slices.Contains(subArgs, "--all")) {
 		return serverCommand(ctx, dir, cloud, sub, subArgs, stdout, stderr)
 	}
 	switch sub {
@@ -58,12 +56,6 @@ func Run(cloud app.Cloud, version string, args []string, stdout, stderr io.Write
 		return cmdUp(ctx, dir, cloud, subArgs, stdout, stderr)
 	case "down":
 		return cmdDown(ctx, dir, cloud, subArgs, stdout, stderr)
-	case "open", "show", "gui":
-		return cmdOpen(ctx, dir, cloud, subArgs, stdout, stderr)
-	case "hide":
-		return cmdHide(ctx, dir, cloud, subArgs, stdout, stderr)
-	case "quit", "close", "exit":
-		return cmdQuit(ctx, dir, cloud, subArgs, stdout, stderr)
 	case "grafana":
 		return cmdGrafana(ctx, dir, cloud, subArgs, stdout, stderr)
 	case "open-dir":
@@ -96,13 +88,11 @@ func Run(cloud app.Cloud, version string, args []string, stdout, stderr io.Write
 		return cmdCommands(ctx, dir, cloud, subArgs, stdout, stderr)
 	case "run":
 		return cmdRun(ctx, dir, cloud, subArgs, stdout, stderr)
-	case "serve":
-		return cmdServe(ctx, dir, cloud, subArgs, stdout, stderr)
 	case "version", "--version", "-v":
-		fmt.Fprintf(stdout, "%s-cli %s\n", string(cloud), version)
+		fmt.Fprintf(stdout, "llms-cli %s\n", version)
 		return 0
 	default:
-		fmt.Fprintf(stderr, "неизвестная команда %q. Запустите %s-cli --help для справки.\n", sub, string(cloud))
+		fmt.Fprintf(stderr, "неизвестная команда %q. Запустите llms-cli --help для справки.\n", sub)
 		return 2
 	}
 }
@@ -145,11 +135,8 @@ func resolveDefaultDir(cloud app.Cloud) string {
 		if _, err := os.Stat(filepath.Join(exeDir, cfgName)); err == nil {
 			return exeDir
 		}
-		if _, err := os.Stat(filepath.Join(exeDir, string(cloud)+".exe")); err == nil {
-			return exeDir
-		}
 		if cwd, err := os.Getwd(); err == nil {
-			for _, candidate := range []string{cwd, filepath.Dir(cwd)} {
+			for _, candidate := range []string{cwd, filepath.Join(cwd, string(cloud)), filepath.Dir(cwd)} {
 				if _, err := os.Stat(filepath.Join(candidate, cfgName)); err == nil {
 					return candidate
 				}
@@ -162,107 +149,35 @@ func resolveDefaultDir(cloud app.Cloud) string {
 }
 
 func printUsage(w io.Writer, cloud app.Cloud, version string) {
-	bin := string(cloud) + "-cli"
-	gui := string(cloud) + ".exe"
-	fmt.Fprintf(w, `%s: консольное управление %s (%s) — 1:1 паритет всех действий с %s
+	fmt.Fprintf(w, `llms-cli %s — автономный режим для облака %s
 
 ИСПОЛЬЗОВАНИЕ:
-  %s status [--json]
-      Показать текущую фазу, статус туннеля и локального API (/v1/models), арендованные
-      машины, расход и баланс в рублях по курсу ЦБ РФ. Если запущен %s, данные
-      берутся из живого окна по локальному мосту управления.
-
-  %s offers [--gpu <модель>] [--model <id>] [--limit <N>] [--rejected] [--json]
-      Обновить курс ЦБ, баланс и список предложений %s, отфильтровать по жёстким
-      требованиям и вывести таблицу с ценами в рублях (₽/ч и стоимость подъёма).
-      --gpu <модель>   фильтр по видеокарте (например, "RTX 3090" или "RTX 4090")
-      --model <id>     пересчитать цену загрузки и показать замер для выбранной модели
-      --limit <N>      максимум строк (по умолчанию 15; 0 — все)
-      --rejected       также вывести отсеянные предложения с точной причиной отказа
-
-  %s up [<id_предложения> | --cheapest | --dialog] [--gpu <модель>] [--model <id>] [--additional] [--wait] [--foreground] [--json]
-      Арендовать машину (или переподключиться к уже арендованной) и поднять модель.
-      Если %s не запущен, автоматически запускает "%s --tray" в фоне, чтобы
-      SSH-туннель (API и Grafana) продолжал работать после завершения команды CLI.
-      <id_предложения> арендовать конкретное предложение из "%s offers"
-      --model <id>     %s
-      --cheapest       арендовать самое дешёвое подходящее предложение
-      --dialog         открыть диалог выбора машины прямо в окне GUI
-      --gpu <модель>   ограничить выбор указанной моделью GPU (при --cheapest)
-      --wait           ждать полной готовности модели (ready) с выводом прогресса
-
-  %s down [--instance <id> | --all] [--reason <причина>] [--json]
-      Удалить выбранную машину в %s и дождаться подтверждения API. При одной аренде ID можно опустить.
-      --all удаляет все машины этой панели.
-
-  %s open [--tray] [--json]   (алиасы: show, gui)
-      Открыть или развернуть окно GUI на передний план. Если %s не запущен — запускает его.
-  %s hide [--json]
-      Свернуть окно GUI в системный трей.
-  %s quit [--json]            (алиасы: close, exit)
-      Корректно закрыть окно и завершить процесс GUI.
-
-  %s copy-url [--json]        Скопировать URL API (http://127.0.0.1:<порт>/v1) в буфер обмена.
-  %s copy-model [--json]      Скопировать имя текущей модели в буфер обмена.
-  %s grafana [--url-only]     Открыть дашборд метрик Grafana в браузере (или вывести URL).
-  %s open-dir [--json]        Открыть папку программы в Проводнике Windows.
-  %s open-logs [--json]       Открыть папку логов logs\ в Проводнике Windows.
-  %s rate [--json]            Запросить свежий курс доллара ЦБ РФ.
-  %s tick [--json]            Выполнить фоновую проверку (баланс, курс ЦБ, сверка, туннель).
-  %s startup [--json]         Выполнить стартовую сверку машин облака с state.json.
-
-  %s ssh "<команда>" [--json]
-      Выполнить shell-команду внутри арендованного контейнера по SSH.
-  %s remote-logs [--instance <id>] [--tail <N>] [--json]
-      Собрать по SSH состояние /opt/llm/state, вывод nvidia-smi и последние N строк логов контейнера.
-  %s logs [--tail <N>] [--json]
-      Вывести последние N строк локального журнала logs\%s-ГГГГ-ММ-ДД.log.
-
-  %s config [get | set <ключ> <значение>] [--json]
-      Показать или изменить настройки в %s.config.json (API-ключ всегда скрыт).
-      Ключи: local_port, grafana_port, autostart, log_retention_days, debug_log, quickpod_template_uuid.
-  %s unblock [<id_хоста> | --all] [--json]
-      Снять временную или постоянную блокировку хоста в %s.state.json.
-  %s doctor [--json]
-      Полная read-only диагностика: конфиг, SSH-ключ, ЦБ РФ, баланс, предложения, GHCR :latest, порты и ZCode.
-
-  %s commands [--filter <текст>] [--json]
-      Вывести единый реестр всех команд GUI и CLI (id, label, menu, enabled, disabledReason, params).
-  %s run --cmd <id> [--params <json>] [--cmd ...] [--json]
-      Выполнить одну или несколько команд реестра по ID (через живое окно GUI или автономно).
-  %s serve [--stdio]
-      Запустить headless-сервер управления (или отвечать на JSON-lines запросы {"id","method","params"} в stdio).
-
-ГЛОБАЛЬНЫЕ ФЛАГИ:
-  --dir <путь>   папка с %s.config.json, %s.state.json и %s.ssh_key.pem
-  --json         вывод результата в формате JSON
-  -h, --help     показать эту справку
-`, bin, cloud.Title(), version, gui,
-		bin, gui,
-		bin, cloud.Name(),
-		bin, gui, gui, bin, strings.Join(profiles.IDs(), ", "),
-		bin, cloud.Name(),
-		bin, gui,
-		bin,
-		bin,
-		bin,
-		bin,
-		bin,
-		bin,
-		bin,
-		bin,
-		bin,
-		bin,
-		bin,
-		bin,
-		bin, string(cloud),
-		bin, string(cloud),
-		bin, string(cloud),
-		bin,
-		bin,
-		bin,
-		bin,
-		string(cloud), string(cloud), string(cloud))
+  llms-cli --cloud %s status [--json]
+  llms-cli --cloud %s offers [--gpu <модель>] [--model <id>] [--limit <N>] [--rejected] [--json]
+  llms-cli --cloud %s up (<id_предложения> | --cheapest) [--gpu <модель>] [--model <id>] [--additional] [--wait] [--json]
+      Модели: %s
+  llms-cli --cloud %s down [--instance <id> | --all] [--reason <причина>] [--json]
+  llms-cli --cloud %s ssh "<команда>" [--instance <id>] [--json]
+  llms-cli --cloud %s remote-logs [--instance <id>] [--tail <N>] [--json]
+  llms-cli --cloud %s logs [--tail <N>] [--json]
+  llms-cli --cloud %s config [get | set <ключ> <значение>] [--json]
+  llms-cli --cloud %s unblock [<id_хоста> | --all] [--json]
+  llms-cli --cloud %s doctor [--json]
+  llms-cli --cloud %s commands [--filter <текст>] [--json]
+  llms-cli --cloud %s run --cmd <id> [--params <json>] [--json]
+`, version, cloud.Title(),
+		string(cloud),
+		string(cloud),
+		string(cloud), strings.Join(profiles.IDs(), ", "),
+		string(cloud),
+		string(cloud),
+		string(cloud),
+		string(cloud),
+		string(cloud),
+		string(cloud),
+		string(cloud),
+		string(cloud),
+		string(cloud))
 }
 
 func writeJSONOut(w io.Writer, v any) int {
@@ -282,18 +197,8 @@ func cmdStatus(ctx context.Context, dir string, cloud app.Cloud, args []string, 
 			return 2
 		}
 	}
-	var rep app.StatusReport
-	if cc := app.ProbeControl(dir, cloud); cc != nil {
-		var err error
-		rep, err = cc.Status(ctx)
-		if err != nil {
-			fmt.Fprintf(stderr, "ошибка запроса статуса у GUI: %v\n", err)
-			return 1
-		}
-	} else {
-		core := app.NewPanel(dir, cloud)
-		rep = core.StatusReport(ctx, false, 0)
-	}
+	core := app.NewPanel(dir, cloud)
+	rep := core.StatusReport(ctx, false, 0)
 	if asJSON {
 		return writeJSONOut(stdout, rep)
 	}
@@ -305,13 +210,7 @@ func printStatusHuman(w io.Writer, rep app.StatusReport) {
 	for _, s := range rep.Servers {
 		fmt.Fprintf(w, "Сервер %d · #%s · %s · %s · %s · API :%d · Grafana :%d\n", s.Number, s.ID, s.Model, s.GPU, app.PhaseTitle(s.Phase), s.API, s.Grafana)
 	}
-
-	guiText := "нет (автономный запрос)"
-	if rep.GUI {
-		guiText = fmt.Sprintf("запущен (PID %d)", rep.PID)
-	}
 	fmt.Fprintf(w, "Облако:      %s (%s)\n", rep.Cloud, rep.Profile)
-	fmt.Fprintf(w, "Процесс GUI: %s\n", guiText)
 	fmt.Fprintf(w, "Статус:      [%s] %s — %s\n", rep.Phase, rep.PhaseName, rep.Message)
 	apiState := "не отвечает"
 	if rep.APIReady {
@@ -498,7 +397,6 @@ func cmdOffers(ctx context.Context, dir string, cloud app.Cloud, args []string, 
 
 func cmdUp(ctx context.Context, dir string, cloud app.Cloud, args []string, stdout, stderr io.Writer) int {
 	var opts app.UpOptions
-	foreground := false
 	asJSON := false
 
 	for i := 0; i < len(args); i++ {
@@ -526,10 +424,6 @@ func cmdUp(ctx context.Context, dir string, cloud app.Cloud, args []string, stdo
 			opts.Cheapest = true
 		case args[i] == "--wait":
 			opts.Wait = true
-		case args[i] == "--foreground":
-			foreground = true
-		case args[i] == "--dialog":
-			opts.Dialog = true
 		case args[i] == "--json":
 			asJSON = true
 		case args[i] == "--gpu":
@@ -553,55 +447,19 @@ func cmdUp(ctx context.Context, dir string, cloud app.Cloud, args []string, stdo
 		}
 	}
 
-	// Check if there is already an active machine in state.json; if not, require explicit offer ID, --cheapest, or --dialog.
 	core := app.NewPanel(dir, cloud)
 	_, _ = core.EnsureLoaded()
 	hasExisting := len(core.View().Machines) > 0
-	if !hasExisting && !opts.Additional && opts.OfferID == "" && !opts.Cheapest && !opts.Dialog {
-		if cc := app.ProbeControl(dir, cloud); cc != nil {
-			if status, e := cc.Status(ctx); e == nil {
-				hasExisting = len(status.Machines) > 0
-			}
-		} else if core.RefreshServers(ctx) == nil {
+	if !hasExisting && !opts.Additional && opts.OfferID == "" && !opts.Cheapest {
+		if core.RefreshServers(ctx) == nil {
 			hasExisting = slices.ContainsFunc(core.Servers(), func(r app.ServerInfo) bool { return r.ID != "" })
 		}
 	}
-	if (!hasExisting || opts.Additional) && opts.OfferID == "" && !opts.Cheapest && !opts.Dialog {
-		fmt.Fprintf(stderr, "ошибка: укажите ID предложения (%s-cli up <id>), --cheapest (%s-cli up --cheapest) или --dialog (%s-cli up --dialog), чтобы подтвердить платную аренду\n", string(cloud), string(cloud), string(cloud))
+	if (!hasExisting || opts.Additional) && opts.OfferID == "" && !opts.Cheapest {
+		fmt.Fprintf(stderr, "ошибка: укажите ID предложения (llms-cli up --cloud %s <id>) или --cheapest, чтобы подтвердить платную аренду\n", string(cloud))
 		return 2
 	}
 
-	cc := app.ProbeControl(dir, cloud)
-	if cc == nil && !foreground {
-		var guiArgs []string
-		if !opts.Dialog {
-			guiArgs = []string{"--tray"}
-		}
-		if _, err := app.LaunchGUI(dir, cloud, guiArgs...); err == nil {
-			cc = app.ProbeControl(dir, cloud)
-		}
-	}
-
-	if cc != nil {
-		if opts.Additional {
-			cmds, e := cc.Commands(ctx)
-			if e != nil || !slices.ContainsFunc(cmds, func(v app.CommandInfo) bool { return v.ID == "servers.add" }) {
-				fmt.Fprintln(stderr, "Для второго сервера нужен обновлённый GUI")
-				return 1
-			}
-		}
-		rep, e := cc.Up(ctx, opts)
-		if e != nil {
-			fmt.Fprintln(stderr, e)
-			return 1
-		}
-		if asJSON {
-			return writeJSONOut(stdout, rep)
-		}
-		printStatusHuman(stdout, rep)
-		return 0
-	}
-	// Headless / foreground mode when GUI binary is not used.
 	if !asJSON {
 		core.OnLog = func(line string) {
 			fmt.Fprintln(stdout, line)
@@ -625,7 +483,6 @@ func cmdUp(ctx context.Context, dir string, cloud app.Cloud, args []string, stdo
 }
 
 func cmdDown(ctx context.Context, dir string, cloud app.Cloud, args []string, stdout, stderr io.Writer) int {
-	reason := "CLI"
 	asJSON := false
 	for i := 0; i < len(args); i++ {
 		switch {
@@ -636,34 +493,12 @@ func cmdDown(ctx context.Context, dir string, cloud app.Cloud, args []string, st
 				fmt.Fprintln(stderr, "ошибка: --reason требует текст причины")
 				return 2
 			}
-			reason = args[i+1]
 			i++
 		case strings.HasPrefix(args[i], "--reason="):
-			reason = strings.TrimPrefix(args[i], "--reason=")
 		default:
 			fmt.Fprintf(stderr, "неизвестный аргумент для down: %s\n", args[i])
 			return 2
 		}
-	}
-
-	if cc := app.ProbeControl(dir, cloud); cc != nil {
-		if e := requireServerCommands(ctx, cc); e != nil {
-			fmt.Fprintln(stderr, e)
-			return 1
-		}
-		rep, err := cc.Down(ctx, reason)
-		if err != nil {
-			fmt.Fprintf(stderr, "ошибка удаления через GUI: %v\n", err)
-			return 1
-		}
-		if asJSON {
-			return writeJSONOut(stdout, rep)
-		}
-		fmt.Fprintf(stdout, "[%s] %s\n", rep.Phase, rep.Message)
-		if rep.Phase == "error" {
-			return 1
-		}
-		return 0
 	}
 
 	core := app.NewPanel(dir, cloud)
@@ -688,114 +523,6 @@ func cmdDown(ctx context.Context, dir string, cloud app.Cloud, args []string, st
 		fmt.Fprintf(stderr, "[%s] %s\n", v.Phase, v.Message)
 		return 1
 	}
-	return 0
-}
-
-func cmdOpen(ctx context.Context, dir string, cloud app.Cloud, args []string, stdout, stderr io.Writer) int {
-	asJSON := false
-	inTray := false
-	for _, a := range args {
-		switch a {
-		case "--json":
-			asJSON = true
-		case "--tray":
-			inTray = true
-		default:
-			fmt.Fprintf(stderr, "неизвестный аргумент для open: %s\n", a)
-			return 2
-		}
-	}
-	if cc := app.ProbeControl(dir, cloud); cc != nil {
-		if inTray {
-			if err := cc.Hide(ctx); err != nil {
-				fmt.Fprintf(stderr, "ошибка сворачивания окна: %v\n", err)
-				return 1
-			}
-			if asJSON {
-				return writeJSONOut(stdout, map[string]any{"ok": true, "hidden": true, "pid": cc.PID()})
-			}
-			fmt.Fprintf(stdout, "Окно %s свёрнуто в трей (PID %d).\n", cloud.Title(), cc.PID())
-			return 0
-		}
-		if err := cc.Show(ctx); err != nil {
-			fmt.Fprintf(stderr, "ошибка разворачивания окна: %v\n", err)
-			return 1
-		}
-		if asJSON {
-			return writeJSONOut(stdout, map[string]any{"ok": true, "shown": true, "pid": cc.PID()})
-		}
-		fmt.Fprintf(stdout, "Окно %s выведено на передний план (PID %d).\n", cloud.Title(), cc.PID())
-		return 0
-	}
-	var launchArgs []string
-	if inTray {
-		launchArgs = []string{"--tray"}
-	}
-	pid, err := app.LaunchGUI(dir, cloud, launchArgs...)
-	if err != nil {
-		fmt.Fprintf(stderr, "ошибка запуска %s.exe: %v\n", string(cloud), err)
-		return 1
-	}
-	if asJSON {
-		return writeJSONOut(stdout, map[string]any{"ok": true, "started": true, "pid": pid})
-	}
-	fmt.Fprintf(stdout, "Запущено окно %s (PID %d).\n", cloud.Title(), pid)
-	return 0
-}
-
-func cmdHide(ctx context.Context, dir string, cloud app.Cloud, args []string, stdout, stderr io.Writer) int {
-	asJSON := false
-	for _, a := range args {
-		if a == "--json" {
-			asJSON = true
-		} else {
-			fmt.Fprintf(stderr, "неизвестный аргумент для hide: %s\n", a)
-			return 2
-		}
-	}
-	cc := app.ProbeControl(dir, cloud)
-	if cc == nil {
-		fmt.Fprintf(stderr, "окно %s не запущено\n", cloud.Title())
-		return 1
-	}
-	if err := cc.Hide(ctx); err != nil {
-		fmt.Fprintf(stderr, "ошибка сворачивания окна: %v\n", err)
-		return 1
-	}
-	if asJSON {
-		return writeJSONOut(stdout, map[string]any{"ok": true, "hidden": true, "pid": cc.PID()})
-	}
-	fmt.Fprintf(stdout, "Окно %s свёрнуто в трей (PID %d).\n", cloud.Title(), cc.PID())
-	return 0
-}
-
-func cmdQuit(ctx context.Context, dir string, cloud app.Cloud, args []string, stdout, stderr io.Writer) int {
-	asJSON := false
-	for _, a := range args {
-		if a == "--json" {
-			asJSON = true
-		} else {
-			fmt.Fprintf(stderr, "неизвестный аргумент для quit: %s\n", a)
-			return 2
-		}
-	}
-	cc := app.ProbeControl(dir, cloud)
-	if cc == nil {
-		if asJSON {
-			return writeJSONOut(stdout, map[string]any{"ok": true, "running": false})
-		}
-		fmt.Fprintf(stdout, "Окно %s уже закрыто.\n", cloud.Title())
-		return 0
-	}
-	pid := cc.PID()
-	if err := cc.Close(ctx); err != nil {
-		fmt.Fprintf(stderr, "ошибка закрытия окна: %v\n", err)
-		return 1
-	}
-	if asJSON {
-		return writeJSONOut(stdout, map[string]any{"ok": true, "closing": true, "pid": pid})
-	}
-	fmt.Fprintf(stdout, "Запрос на выход отправлен в окно %s (PID %d).\n", cloud.Title(), pid)
 	return 0
 }
 
@@ -946,13 +673,6 @@ func cmdStartup(ctx context.Context, dir string, cloud app.Cloud, args []string,
 }
 
 func execUnified(ctx context.Context, dir string, cloud app.Cloud, cmdID string, params map[string]any) (any, error) {
-	if cc := app.ProbeControl(dir, cloud); cc != nil {
-		res, err := cc.Exec(ctx, cmdID, params)
-		if err != nil {
-			return res.Result, err
-		}
-		return res.Result, nil
-	}
 	core := app.NewPanel(dir, cloud)
 	return core.ExecuteCommand(ctx, false, 0, cmdID, params)
 }
@@ -979,18 +699,8 @@ func cmdCommands(ctx context.Context, dir string, cloud app.Cloud, args []string
 		}
 	}
 
-	var cmds []app.CommandInfo
-	if cc := app.ProbeControl(dir, cloud); cc != nil {
-		var err error
-		cmds, err = cc.Commands(ctx)
-		if err != nil {
-			fmt.Fprintf(stderr, "ошибка получения списка команд у GUI: %v\n", err)
-			return 1
-		}
-	} else {
-		core := app.NewPanel(dir, cloud)
-		cmds = core.Commands(false)
-	}
+	core := app.NewPanel(dir, cloud)
+	cmds := core.Commands(false)
 
 	if filter != "" {
 		f := strings.ToLower(strings.TrimSpace(filter))
@@ -1080,44 +790,24 @@ func cmdRun(ctx context.Context, dir string, cloud app.Cloud, args []string, std
 	}
 
 	if len(calls) == 0 {
-		fmt.Fprintf(stderr, "укажите хотя бы одну команду: %s-cli run --cmd <id> [--params '{...}']\n", string(cloud))
+		fmt.Fprintf(stderr, "укажите хотя бы одну команду: llms-cli run --cloud %s --cmd <id> [--params '{...}']\n", string(cloud))
 		return 2
 	}
 
-	cc := app.ProbeControl(dir, cloud)
-	var core *app.Core
-	if cc == nil {
-		core = app.NewPanel(dir, cloud)
-	}
-
+	core := app.NewPanel(dir, cloud)
 	var results []app.CommandResult
 	exitCode := 0
 	for _, call := range calls {
-		var res app.CommandResult
-		if cc != nil {
-			if call.Params["instance"] != nil || call.Params["additional"] != nil || call.Command == "down" || call.Command == "cloud.down" {
-				if e := requireServerCommands(ctx, cc); e != nil {
-					fmt.Fprintln(stderr, e)
-					return 1
-				}
-			}
-			r, err := cc.Exec(ctx, call.Command, call.Params)
-			res = r
-			if err != nil && res.Error == "" {
-				res.Error = err.Error()
-			}
-		} else {
-			val, err := core.ExecuteCommand(ctx, false, 0, call.Command, call.Params)
-			errStr := ""
-			if err != nil {
-				errStr = err.Error()
-			}
-			res = app.CommandResult{
-				Command: call.Command,
-				OK:      err == nil,
-				Result:  val,
-				Error:   errStr,
-			}
+		val, err := core.ExecuteCommand(ctx, false, 0, call.Command, call.Params)
+		errStr := ""
+		if err != nil {
+			errStr = err.Error()
+		}
+		res := app.CommandResult{
+			Command: call.Command,
+			OK:      err == nil,
+			Result:  val,
+			Error:   errStr,
 		}
 		results = append(results, res)
 		if !res.OK {
@@ -1135,8 +825,7 @@ func cmdRun(ctx context.Context, dir string, cloud app.Cloud, args []string, std
 		return exitCode
 	}
 
-	r := results[0]
-	_ = writeJSONOut(stdout, r)
+	_ = writeJSONOut(stdout, results[0])
 	return exitCode
 }
 
@@ -1152,18 +841,12 @@ func cmdSSH(ctx context.Context, dir string, cloud app.Cloud, args []string, std
 	}
 	command := strings.TrimSpace(strings.Join(cmdParts, " "))
 	if command == "" {
-		fmt.Fprintf(stderr, "укажите команду для выполнения по SSH: %s-cli ssh \"<команда>\"\n", string(cloud))
+		fmt.Fprintf(stderr, "укажите команду для выполнения по SSH: llms-cli ssh --cloud %s \"<команда>\"\n", string(cloud))
 		return 2
 	}
 
-	var out string
-	var err error
-	if cc := app.ProbeControl(dir, cloud); cc != nil {
-		out, err = cc.ExecSSH(ctx, command)
-	} else {
-		core := app.NewPanel(dir, cloud)
-		out, err = core.ExecSSH(ctx, command)
-	}
+	core := app.NewPanel(dir, cloud)
+	out, err := core.ExecSSH(ctx, command)
 	if asJSON {
 		errStr := ""
 		if err != nil {
@@ -1225,14 +908,8 @@ func cmdRemoteLogs(ctx context.Context, dir string, cloud app.Cloud, args []stri
 		tail, tail,
 	)
 
-	var out string
-	var err error
-	if cc := app.ProbeControl(dir, cloud); cc != nil {
-		out, err = cc.ExecSSH(ctx, script)
-	} else {
-		core := app.NewPanel(dir, cloud)
-		out, err = core.ExecSSH(ctx, script)
-	}
+	core := app.NewPanel(dir, cloud)
+	out, err := core.ExecSSH(ctx, script)
 	if asJSON {
 		errStr := ""
 		if err != nil {
@@ -1319,24 +996,14 @@ func cmdConfig(ctx context.Context, dir string, cloud app.Cloud, args []string, 
 	if len(pos) > 0 {
 		mode = pos[0]
 	}
+	core := app.NewPanel(dir, cloud)
 	switch mode {
 	case "get":
 		if len(pos) > 1 {
 			fmt.Fprintln(stderr, "использование: config [get] [--json]")
 			return 2
 		}
-		var rep app.ConfigReport
-		if cc := app.ProbeControl(dir, cloud); cc != nil {
-			var err error
-			rep, err = cc.GetConfig(ctx)
-			if err != nil {
-				fmt.Fprintf(stderr, "ошибка чтения конфига: %v\n", err)
-				return 1
-			}
-		} else {
-			core := app.NewPanel(dir, cloud)
-			rep = core.ConfigReport()
-		}
+		rep := core.ConfigReport()
 		if asJSON {
 			return writeJSONOut(stdout, rep)
 		}
@@ -1348,15 +1015,7 @@ func cmdConfig(ctx context.Context, dir string, cloud app.Cloud, args []string, 
 			fmt.Fprintln(stderr, "использование: config set <ключ> <значение> [--json]")
 			return 2
 		}
-		key, val := pos[1], pos[2]
-		var rep app.ConfigReport
-		var err error
-		if cc := app.ProbeControl(dir, cloud); cc != nil {
-			rep, err = cc.SetConfig(ctx, key, val)
-		} else {
-			core := app.NewPanel(dir, cloud)
-			rep, err = core.SetConfigField(key, val)
-		}
+		rep, err := core.SetConfigField(pos[1], pos[2])
 		if err != nil {
 			fmt.Fprintf(stderr, "ошибка сохранения настройки: %v\n", err)
 			return 1
@@ -1405,20 +1064,8 @@ func cmdUnblock(dir string, cloud app.Cloud, args []string, stdout, stderr io.Wr
 			machineID = n
 		}
 	}
-	ctx := context.Background()
-	var result any
-	var err error
 	params := map[string]any{"machine_id": machineID}
-	if cc := app.ProbeControl(dir, cloud); cc != nil {
-		r, e := cc.Exec(ctx, "hosts.unblock", params)
-		err = e
-		result = r.Result
-		if err == nil && !r.OK {
-			err = errors.New(r.Error)
-		}
-	} else {
-		result, err = app.NewPanel(dir, cloud).ExecuteCommand(ctx, false, os.Getpid(), "hosts.unblock", params)
-	}
+	result, err := app.NewPanel(dir, cloud).ExecuteCommand(context.Background(), false, os.Getpid(), "hosts.unblock", params)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -1467,116 +1114,19 @@ func cmdDoctor(ctx context.Context, dir string, cloud app.Cloud, args []string, 
 	return 0
 }
 
-func cmdServe(ctx context.Context, dir string, cloud app.Cloud, args []string, stdout, stderr io.Writer) int {
-	stdioMode := false
-	for _, a := range args {
-		if a == "--stdio" {
-			stdioMode = true
-		} else {
-			fmt.Fprintf(stderr, "неизвестный аргумент для serve: %s\n", a)
-			return 2
-		}
-	}
-
-	if stdioMode {
-		return serveStdio(ctx, dir, cloud, os.Stdin, stdout)
-	}
-
-	if cc := app.ProbeControl(dir, cloud); cc != nil {
-		fmt.Fprintf(stderr, "процесс %s уже запущен в этой папке (PID %d)\n", cloud.Title(), cc.PID())
-		return 1
-	}
-	core := app.NewPanel(dir, cloud)
-	core.OnLog = func(line string) {
-		fmt.Fprintln(stdout, line)
-	}
-	stopControl, err := core.StartControl()
-	if err != nil {
-		fmt.Fprintf(stderr, "ошибка запуска control-сервера: %v\n", err)
-		return 1
-	}
-	defer stopControl()
-
-	core.Go("startup", core.Startup)
-	ticker := time.NewTicker(30 * time.Second)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return 0
-		case <-ticker.C:
-			core.Go("tick", core.Tick)
-		}
-	}
-}
-
-// serveStdio answers JSON-lines RPC requests ({"id":...,"method":...,"params":{...}}) on stdin/stdout,
-// bridging to the running GUI control server when active or executing against a headless Core.
-func serveStdio(ctx context.Context, dir string, cloud app.Cloud, in io.Reader, out io.Writer) int {
-	core := app.NewPanel(dir, cloud)
-	scanner := bufio.NewScanner(in)
-	scanner.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
-	enc := json.NewEncoder(out)
-
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-		if line == "" {
-			continue
-		}
-		var req struct {
-			ID     any            `json:"id"`
-			Method string         `json:"method"`
-			Params map[string]any `json:"params"`
-		}
-		if err := json.Unmarshal([]byte(line), &req); err != nil {
-			_ = enc.Encode(map[string]any{"id": nil, "ok": false, "error": err.Error()})
-			continue
-		}
-		method := cmp.Or(req.Method, "status.get")
-		if cc := app.ProbeControl(dir, cloud); cc != nil {
-			res, err := cc.Exec(ctx, method, req.Params)
-			errStr := res.Error
-			if err != nil && errStr == "" {
-				errStr = err.Error()
-			}
-			_ = enc.Encode(map[string]any{
-				"id":     req.ID,
-				"method": method,
-				"ok":     err == nil && res.OK,
-				"result": res.Result,
-				"error":  errStr,
-			})
-			continue
-		}
-		val, err := core.ExecuteCommand(ctx, false, 0, method, req.Params)
-		errStr := ""
-		if err != nil {
-			errStr = err.Error()
-		}
-		_ = enc.Encode(map[string]any{
-			"id":     req.ID,
-			"method": method,
-			"ok":     err == nil,
-			"result": val,
-			"error":  errStr,
-		})
-	}
-	return 0
-}
-
-func requireServerCommands(ctx context.Context, cc *app.ControlClient) error {
-	cmds, err := cc.Commands(ctx)
-	if err != nil {
-		return err
-	}
-	if !slices.ContainsFunc(cmds, func(v app.CommandInfo) bool { return v.ID == "servers.select" }) {
-		return errors.New("текущая версия GUI не поддерживает выбор сервера")
-	}
-	return nil
-}
-
 func serverCommand(ctx context.Context, dir string, cloud app.Cloud, sub string, args []string, out, errOut io.Writer) int {
-	ids := map[string]string{"select": "servers.select", "refresh": "servers.refresh", "reconnect": "servers.reconnect", "down": "cloud.down", "logs": "logs.tail", "remote-logs": "remote.logs", "ssh": "remote.ssh", "grafana": "open.grafana", "copy-url": "clipboard.copyUrl", "copy-model": "clipboard.copyModel"}
+	ids := map[string]string{
+		"select":      "servers.select",
+		"refresh":     "servers.refresh",
+		"reconnect":   "servers.reconnect",
+		"down":        "cloud.down",
+		"logs":        "logs.tail",
+		"remote-logs": "remote.logs",
+		"ssh":         "remote.ssh",
+		"grafana":     "open.grafana",
+		"copy-url":    "clipboard.copyUrl",
+		"copy-model":  "clipboard.copyModel",
+	}
 	id, ok := ids[sub]
 	if !ok {
 		fmt.Fprintln(errOut, "команда не поддерживает --instance")
@@ -1616,35 +1166,8 @@ func serverCommand(ctx context.Context, dir string, cloud app.Cloud, sub string,
 			id = "servers.remove"
 		}
 	}
-	var result any
-	var err error
-	cc := app.ProbeControl(dir, cloud)
-	if cc == nil && sub == "reconnect" {
-		if _, err = app.LaunchGUI(dir, cloud, "--tray"); err != nil {
-			fmt.Fprintln(errOut, err)
-			return 1
-		}
-		if cc = app.ProbeControl(dir, cloud); cc == nil {
-			fmt.Fprintln(errOut, "панель не отвечает")
-			return 1
-		}
-	}
-	if cc != nil {
-		if e := requireServerCommands(ctx, cc); e != nil {
-			fmt.Fprintln(errOut, e)
-			return 1
-		}
-
-		var r app.CommandResult
-		r, err = cc.Exec(ctx, id, p)
-		if err == nil && !r.OK {
-			err = errors.New(r.Error)
-		}
-		result = r.Result
-	} else {
-		c := app.NewPanel(dir, cloud)
-		result, err = c.ExecuteCommand(ctx, false, os.Getpid(), id, p)
-	}
+	c := app.NewPanel(dir, cloud)
+	result, err := c.ExecuteCommand(ctx, false, os.Getpid(), id, p)
 	if err != nil {
 		fmt.Fprintln(errOut, err)
 		return 1

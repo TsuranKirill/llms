@@ -8,12 +8,3 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
 
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Description "Starts LLMS web daemon (http://127.0.0.1:17840) on user logon" -Force | Out-Null
 Write-Output "Scheduled task '$taskName' registered for $env:USERNAME (AtLogOn, hidden via wscript.exe)."
-
-# Remove obsolete legacy HKCU Run autostart entries from vast.exe / quickpod.exe
-$runKey = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
-foreach ($legacy in @("LLMS-vast", "LLMS-quickpod", "VastLLM")) {
-    if (Get-ItemProperty -Path $runKey -Name $legacy -ErrorAction SilentlyContinue) {
-        Remove-ItemProperty -Path $runKey -Name $legacy -ErrorAction SilentlyContinue
-        Write-Output "Removed legacy autostart entry: $legacy"
-    }
-}

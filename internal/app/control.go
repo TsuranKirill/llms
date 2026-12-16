@@ -1,11 +1,8 @@
 package app
 
 import (
-	"bytes"
 	"cmp"
 	"context"
-	"crypto/rand"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,7 +21,7 @@ import (
 	"github.com/TsuranKirill/llms/internal/profiles"
 )
 
-// UpOptions configures programmatic or dialog-driven machine selection in UpWith.
+// UpOptions configures machine selection in UpWith.
 type UpOptions struct {
 	resumeOnly bool
 	reconnect  bool
@@ -34,7 +31,6 @@ type UpOptions struct {
 	OfferID    string `json:"offer_id,omitempty"`
 	Cheapest   bool   `json:"cheapest,omitempty"`
 	GPU        string `json:"gpu,omitempty"`
-	Dialog     bool   `json:"dialog,omitempty"`
 	Wait       bool   `json:"wait,omitempty"`
 }
 
@@ -263,13 +259,10 @@ func (c *Core) UpWith(ctx context.Context, opts UpOptions) error {
 		c.closeTunnel()
 	}
 	choose := c.Choose
-	if opts.Dialog && c.OnShow != nil {
-		c.OnShow()
-	}
 	if opts.OfferID != "" || opts.Cheapest {
 		choose = c.programmaticChoose(opts)
 	}
-	err := c.upWith(runCtx, choose, opts.onRented)
+	err := c.upWith(runCtx, opts.Model, choose, opts.onRented)
 	if err != nil && runCtx.Err() == nil {
 		c.set("error", err.Error())
 	}
@@ -277,13 +270,8 @@ func (c *Core) UpWith(ctx context.Context, opts UpOptions) error {
 }
 
 func (opts UpOptions) validateModel() error {
-	if _, err := modelEnvironment(opts.Model); err != nil {
-		return err
-	}
-	if opts.Dialog && opts.Model != "" {
-		return errors.New("при --dialog выберите модель в окне")
-	}
-	return nil
+	_, err := modelEnvironment(opts.Model)
+	return err
 }
 
 func matchesGPU(gpuName, filter string) bool {
@@ -323,7 +311,7 @@ func (c *Core) programmaticChoose(opts UpOptions) Choose {
 				c.mu.Unlock()
 				for _, o := range all {
 					if o.ID == opts.OfferID {
-						if reason := rejection(o, blocked); reason != "" {
+						if reason := rejectionForModel(o, blocked, opts.Model); reason != "" {
 							return Offer{}, false, fmt.Errorf("предложение %s отклонено фильтром: %s", opts.OfferID, readableRejection(reason))
 						}
 					}
@@ -374,13 +362,13 @@ func probeLocalAPI(port int) bool {
 	return known
 }
 
-// StatusReport returns a snapshot of the runner state. When liveGUI is false, it queries the cloud directly.
-func (c *Core) StatusReport(ctx context.Context, liveGUI bool, pid int) StatusReport {
+// StatusReport returns a snapshot of the runner state. When live is false, it queries the cloud directly.
+func (c *Core) StatusReport(ctx context.Context, live bool, pid int) StatusReport {
 	if c.fleet != nil {
-		return c.fleet.status(ctx, liveGUI, pid)
+		return c.fleet.status(ctx, live, pid)
 	}
 	var apiReady bool
-	if !liveGUI {
+	if !live {
 		hint, loadErr := c.EnsureLoaded()
 		var podsErr error
 		var rented map[string]Pod
@@ -454,7 +442,7 @@ func (c *Core) StatusReport(ctx context.Context, liveGUI bool, pid int) StatusRe
 	blockedCount := len(c.blockedLocked())
 	c.mu.Unlock()
 
-	if liveGUI && (c.slot == nil || v.Tunnel) {
+	if live && (c.slot == nil || v.Tunnel) {
 		apiReady = localModelID(v.Cfg.LocalPort) == v.Model
 	}
 	var creditChecked *time.Time
@@ -477,7 +465,7 @@ func (c *Core) StatusReport(ctx context.Context, liveGUI bool, pid int) StatusRe
 	return StatusReport{
 		Cloud:         c.cloud.Name(),
 		Profile:       string(c.cloud),
-		GUI:           liveGUI,
+		GUI:           live,
 		PID:           pid,
 		Phase:         v.Phase,
 		PhaseName:     PhaseTitle(v.Phase),
@@ -546,7 +534,7 @@ func (c *Core) OffersReport(ctx context.Context, gpuFilter, model string, limit 
 	if err != nil {
 		return OffersReport{}, err
 	}
-	filtered := FilterOffers(all, blocked)
+	filtered := FilterOffersForModel(all, blocked, model)
 
 	rep := OffersReport{
 		Cloud:         c.cloud.Name(),
@@ -579,7 +567,7 @@ func (c *Core) OffersReport(ctx context.Context, gpuFilter, model string, limit 
 	}
 	if includeRejected {
 		for _, o := range all {
-			reason := rejection(o, blocked)
+			reason := rejectionForModel(o, blocked, model)
 			if reason == "" || !matchesGPU(o.GPU, gpuFilter) {
 				continue
 			}
@@ -793,9 +781,6 @@ func (c *Core) SetConfigField(key, val string) (ConfigReport, error) {
 		return ConfigReport{}, fmt.Errorf("неизвестный или защищённый параметр %q (доступны: local_port, grafana_port, autostart, log_retention_days, debug_log, quickpod_template_uuid)", key)
 	}
 	c.setConfig(cfg)
-	if k == "autostart" && c.OnSyncAutostart != nil {
-		c.OnSyncAutostart()
-	}
 	c.Log(fmt.Sprintf("CLI обновил настройку %s=%s", k, v))
 	return c.ConfigReport(), nil
 }
@@ -913,7 +898,7 @@ func (c *Core) Doctor(ctx context.Context) DoctorReport {
 			c.mu.Lock()
 			blocked := c.blockedLocked()
 			c.mu.Unlock()
-			filtered := FilterOffers(all, blocked)
+			filtered := FilterOffersForModel(all, blocked, profiles.GSQDFlash2)
 			if len(filtered.Offers) == 0 {
 				add("offers", false, fmt.Sprintf("получено %d предложений, подходящих: 0", len(all)))
 			} else {
@@ -922,7 +907,8 @@ func (c *Core) Doctor(ctx context.Context) DoctorReport {
 				if rate > 0 {
 					price = fmt.Sprintf("%.1f ₽/ч", best.Dph*rate)
 				}
-				add("offers", true, fmt.Sprintf("подходящих: %d из %d, от %s (%s)", len(filtered.Offers), len(all), price, best.GPU))
+				sc117 := FilterOffersForModel(all, blocked, profiles.Default)
+				add("offers", true, fmt.Sprintf("подходящих: Qwen4 %d / SC117 %d из %d, от %s (%s)", len(filtered.Offers), len(sc117.Offers), len(all), price, best.GPU))
 			}
 		}
 	}
@@ -943,12 +929,6 @@ func (c *Core) Doctor(ctx context.Context) DoctorReport {
 			add("local_ports", true, fmt.Sprintf("порт API 127.0.0.1:%d свободен (ожидает запуска)", cfg.LocalPort))
 		} else {
 			add("local_ports", false, fmt.Sprintf("порт 127.0.0.1:%d занят другим процессом, но /v1/models не отвечает", cfg.LocalPort))
-		}
-	}
-
-	if c.fleet == nil {
-		if zCheck, ok, present := checkZCodeProvider(c.cloud, cfg.LocalPort); present {
-			add("zcode_config", ok, zCheck)
 		}
 	}
 
@@ -1130,477 +1110,4 @@ func fetchRegistryManifest(ctx context.Context, client *http.Client, registryURL
 		}
 	}
 	return res, nil
-}
-
-func checkZCodeProvider(cloud Cloud, port int) (string, bool, bool) {
-	home, err := os.UserHomeDir()
-	if err != nil || home == "" {
-		return "", false, false
-	}
-	path := filepath.Join(home, ".zcode", "v2", "provider_config.json")
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return "", false, false
-	}
-	wantURL := fmt.Sprintf("http://127.0.0.1:%d/v1", port)
-	var settings struct {
-		Config struct {
-			ProviderConfigRules struct {
-				ProviderRules []struct {
-					ProviderID string
-					Config     struct {
-						API              struct{ BaseURL string }
-						PersonalModelIDs []string
-					}
-				}
-			}
-		}
-	}
-	if err := json.Unmarshal(raw, &settings); err != nil {
-		return "ошибка чтения настроек ZCode: " + err.Error(), false, true
-	}
-	for _, p := range settings.Config.ProviderConfigRules.ProviderRules {
-		if p.ProviderID != "llms-"+string(cloud) || strings.TrimRight(p.Config.API.BaseURL, "/") != wantURL {
-			continue
-		}
-		for _, id := range profiles.IDs() {
-			if !slices.Contains(p.Config.PersonalModelIDs, id) {
-				return fmt.Sprintf("ZCode: добавьте модель %s для %s", id, wantURL), false, true
-			}
-		}
-		return fmt.Sprintf("ZCode настроен (%s, все модели)", wantURL), true, true
-	}
-	return fmt.Sprintf("проверьте URL %s и список моделей провайдера llms-%s", wantURL, cloud), false, true
-}
-
-// controlInfo is written to <cloud>.control.json while the GUI or daemon process is running.
-type controlInfo struct {
-	Addr  string `json:"addr"`
-	Token string `json:"token"`
-	PID   int    `json:"pid"`
-	Cloud string `json:"cloud"`
-}
-
-// StartControl starts the loopback HTTP control server so <cloud>-cli.exe can coordinate with the live GUI process.
-func (c *Core) StartControl() (stop func(), startErr error) {
-	release := func() {}
-	if c.fleet != nil {
-		var err error
-		release, err = c.fleet.lease()
-		if err != nil {
-			return nil, err
-		}
-		defer func() {
-			if startErr != nil {
-				release()
-			}
-		}()
-	}
-	var rawToken [24]byte
-	if _, err := rand.Read(rawToken[:]); err != nil {
-		return nil, err
-	}
-	token := hex.EncodeToString(rawToken[:])
-	l, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		return nil, err
-	}
-	pid := os.Getpid()
-	info := controlInfo{
-		Addr:  l.Addr().String(),
-		Token: token,
-		PID:   pid,
-		Cloud: string(c.cloud),
-	}
-	controlPath := c.path("control.json")
-	if err := writeJSON(controlPath, info); err != nil {
-		l.Close()
-		return nil, err
-	}
-
-	mux := http.NewServeMux()
-	auth := func(next http.HandlerFunc) http.HandlerFunc {
-		return func(w http.ResponseWriter, r *http.Request) {
-			if r.Header.Get("Authorization") != "Bearer "+token {
-				http.Error(w, "unauthorized", http.StatusUnauthorized)
-				return
-			}
-			w.Header().Set("Content-Type", "application/json; charset=utf-8")
-			next(w, r)
-		}
-	}
-
-	mux.HandleFunc("/ping", auth(func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "pid": pid, "cloud": string(c.cloud)})
-	}))
-
-	mux.HandleFunc("/show", auth(func(w http.ResponseWriter, r *http.Request) {
-		if c.OnShow != nil {
-			c.OnShow()
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"ok": true})
-	}))
-
-	mux.HandleFunc("/hide", auth(func(w http.ResponseWriter, r *http.Request) {
-		err := c.HideWindow()
-		errStr := ""
-		if err != nil {
-			errStr = err.Error()
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"ok": err == nil, "error": errStr})
-	}))
-
-	mux.HandleFunc("/close", auth(func(w http.ResponseWriter, r *http.Request) {
-		if c.OnClose == nil {
-			_ = json.NewEncoder(w).Encode(map[string]any{"ok": false, "error": "окно GUI не запущено"})
-			return
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"ok": true})
-		go func() {
-			time.Sleep(40 * time.Millisecond)
-			c.OnClose()
-		}()
-	}))
-
-	mux.HandleFunc("/commands", auth(func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(c.Commands(true))
-	}))
-
-	mux.HandleFunc("/exec", auth(func(w http.ResponseWriter, r *http.Request) {
-		var call CommandCall
-		_ = json.NewDecoder(r.Body).Decode(&call)
-		if call.Command == "window.close" {
-			if c.OnClose == nil {
-				_ = json.NewEncoder(w).Encode(CommandResult{Command: call.Command, OK: false, Error: "окно GUI не запущено"})
-				return
-			}
-			_ = json.NewEncoder(w).Encode(CommandResult{Command: call.Command, OK: true, Result: map[string]any{"closing": true, "pid": pid}})
-			go func() {
-				time.Sleep(40 * time.Millisecond)
-				c.OnClose()
-			}()
-			return
-		}
-		res, err := c.ExecuteCommand(r.Context(), true, pid, call.Command, call.Params)
-		errStr := ""
-		if err != nil {
-			errStr = err.Error()
-		}
-		_ = json.NewEncoder(w).Encode(CommandResult{
-			Command: call.Command,
-			OK:      err == nil,
-			Result:  res,
-			Error:   errStr,
-		})
-	}))
-
-	mux.HandleFunc("/status", auth(func(w http.ResponseWriter, r *http.Request) {
-		_ = json.NewEncoder(w).Encode(c.StatusReport(r.Context(), true, pid))
-	}))
-
-	mux.HandleFunc("/up", auth(func(w http.ResponseWriter, r *http.Request) {
-		var opts UpOptions
-		_ = json.NewDecoder(r.Body).Decode(&opts)
-		if opts.Wait {
-			err := c.UpWith(r.Context(), opts)
-			errStr := ""
-			if err != nil {
-				errStr = err.Error()
-			}
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"status": c.StatusReport(r.Context(), true, pid),
-				"error":  errStr,
-			})
-			return
-		}
-		started := make(chan error, 1)
-		c.Go("CLI Up", func() {
-			err := c.UpWith(context.Background(), opts)
-			select {
-			case started <- err:
-			default:
-			}
-		})
-		select {
-		case err := <-started:
-			errStr := ""
-			if err != nil {
-				errStr = err.Error()
-			}
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"status": c.StatusReport(r.Context(), true, pid),
-				"error":  errStr,
-			})
-		case <-time.After(350 * time.Millisecond):
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"status": c.StatusReport(r.Context(), true, pid),
-				"error":  "",
-			})
-		}
-	}))
-
-	mux.HandleFunc("/down", auth(func(w http.ResponseWriter, r *http.Request) {
-		var req struct {
-			Reason string `json:"reason"`
-		}
-		_ = json.NewDecoder(r.Body).Decode(&req)
-		reason := cmp.Or(strings.TrimSpace(req.Reason), "CLI")
-		if c.fleet != nil {
-			if err := c.fleet.down(r.Context(), "", false, reason); err != nil {
-				http.Error(w, err.Error(), http.StatusConflict)
-				return
-			}
-		} else {
-			c.Down(reason)
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"status": c.StatusReport(r.Context(), true, pid),
-		})
-	}))
-
-	mux.HandleFunc("/ssh", auth(func(w http.ResponseWriter, r *http.Request) {
-		var req struct {
-			Command string `json:"command"`
-		}
-		_ = json.NewDecoder(r.Body).Decode(&req)
-		out, err := c.ExecSSH(r.Context(), req.Command)
-		errStr := ""
-		if err != nil {
-			errStr = err.Error()
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"output": out,
-			"error":  errStr,
-		})
-	}))
-
-	mux.HandleFunc("/config", auth(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost {
-			var req struct {
-				Key   string `json:"key"`
-				Value string `json:"value"`
-			}
-			_ = json.NewDecoder(r.Body).Decode(&req)
-			rep, err := c.SetConfigField(req.Key, req.Value)
-			errStr := ""
-			if err != nil {
-				errStr = err.Error()
-			}
-			_ = json.NewEncoder(w).Encode(map[string]any{
-				"config": rep,
-				"error":  errStr,
-			})
-			return
-		}
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"config": c.ConfigReport(),
-		})
-	}))
-
-	srv := &http.Server{Handler: mux}
-	go func() {
-		_ = srv.Serve(l)
-	}()
-
-	return func() {
-		defer release()
-		_ = srv.Close()
-		_ = l.Close()
-		var disk controlInfo
-		if raw, err := os.ReadFile(controlPath); err == nil && json.Unmarshal(raw, &disk) == nil && disk.Addr == info.Addr {
-			_ = os.Remove(controlPath)
-		}
-	}, nil
-}
-
-// ControlClient talks to a running GUI or daemon instance over its loopback control server.
-type ControlClient struct {
-	info   controlInfo
-	client *http.Client
-}
-
-// ProbeControl returns a connected ControlClient if a live instance is listening, or nil otherwise.
-func ProbeControl(dir string, cloud Cloud) *ControlClient {
-	path := filepath.Join(dir, string(cloud)+".control.json")
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return nil
-	}
-	var info controlInfo
-	if err := json.Unmarshal(raw, &info); err != nil || info.Addr == "" || info.Token == "" {
-		return nil
-	}
-	cc := &ControlClient{
-		info:   info,
-		client: &http.Client{Timeout: 10 * time.Minute},
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 600*time.Millisecond)
-	defer cancel()
-	var ping struct {
-		OK bool `json:"ok"`
-	}
-	if err := cc.call(ctx, http.MethodGet, "/ping", nil, &ping); err != nil || !ping.OK {
-		return nil
-	}
-	return cc
-}
-
-func (cc *ControlClient) call(ctx context.Context, method, path string, in, out any) error {
-	var body io.Reader
-	if in != nil {
-		raw, err := json.Marshal(in)
-		if err != nil {
-			return err
-		}
-		body = bytes.NewReader(raw)
-	}
-	req, err := http.NewRequestWithContext(ctx, method, "http://"+cc.info.Addr+path, body)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Authorization", "Bearer "+cc.info.Token)
-	if in != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	resp, err := cc.client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		msg, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("control HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(msg)))
-	}
-	if out == nil {
-		return nil
-	}
-	return json.NewDecoder(resp.Body).Decode(out)
-}
-
-func (cc *ControlClient) PID() int {
-	return cc.info.PID
-}
-
-func (cc *ControlClient) Status(ctx context.Context) (StatusReport, error) {
-	var rep StatusReport
-	err := cc.call(ctx, http.MethodGet, "/status", nil, &rep)
-	return rep, err
-}
-
-func (cc *ControlClient) Show(ctx context.Context) error {
-	var res struct {
-		OK bool `json:"ok"`
-	}
-	return cc.call(ctx, http.MethodPost, "/show", nil, &res)
-}
-
-func (cc *ControlClient) Hide(ctx context.Context) error {
-	var res struct {
-		OK    bool   `json:"ok"`
-		Error string `json:"error"`
-	}
-	if err := cc.call(ctx, http.MethodPost, "/hide", nil, &res); err != nil {
-		return err
-	}
-	if res.Error != "" {
-		return errors.New(res.Error)
-	}
-	return nil
-}
-
-func (cc *ControlClient) Close(ctx context.Context) error {
-	var res struct {
-		OK    bool   `json:"ok"`
-		Error string `json:"error"`
-	}
-	if err := cc.call(ctx, http.MethodPost, "/close", nil, &res); err != nil {
-		return err
-	}
-	if res.Error != "" {
-		return errors.New(res.Error)
-	}
-	return nil
-}
-
-func (cc *ControlClient) Commands(ctx context.Context) ([]CommandInfo, error) {
-	var cmds []CommandInfo
-	err := cc.call(ctx, http.MethodGet, "/commands", nil, &cmds)
-	return cmds, err
-}
-
-func (cc *ControlClient) Exec(ctx context.Context, command string, params map[string]any) (CommandResult, error) {
-	var res CommandResult
-	if err := cc.call(ctx, http.MethodPost, "/exec", CommandCall{Command: command, Params: params}, &res); err != nil {
-		return CommandResult{Command: command, OK: false, Error: err.Error()}, err
-	}
-	if !res.OK && res.Error != "" {
-		return res, errors.New(res.Error)
-	}
-	return res, nil
-}
-
-func (cc *ControlClient) Up(ctx context.Context, opts UpOptions) (StatusReport, error) {
-	var res struct {
-		Status StatusReport `json:"status"`
-		Error  string       `json:"error"`
-	}
-	client := cc
-	if opts.Wait {
-		local := *cc
-		hc := *cc.client
-		hc.Timeout = 0
-		local.client = &hc
-		client = &local
-	}
-	if err := client.call(ctx, http.MethodPost, "/up", opts, &res); err != nil {
-		return StatusReport{}, err
-	}
-	if res.Error != "" {
-		return res.Status, errors.New(res.Error)
-	}
-	return res.Status, nil
-}
-
-func (cc *ControlClient) Down(ctx context.Context, reason string) (StatusReport, error) {
-	var res struct {
-		Status StatusReport `json:"status"`
-	}
-	err := cc.call(ctx, http.MethodPost, "/down", map[string]string{"reason": reason}, &res)
-	return res.Status, err
-}
-
-func (cc *ControlClient) ExecSSH(ctx context.Context, command string) (string, error) {
-	var res struct {
-		Output string `json:"output"`
-		Error  string `json:"error"`
-	}
-	if err := cc.call(ctx, http.MethodPost, "/ssh", map[string]string{"command": command}, &res); err != nil {
-		return "", err
-	}
-	if res.Error != "" {
-		return res.Output, errors.New(res.Error)
-	}
-	return res.Output, nil
-}
-
-func (cc *ControlClient) GetConfig(ctx context.Context) (ConfigReport, error) {
-	var res struct {
-		Config ConfigReport `json:"config"`
-	}
-	err := cc.call(ctx, http.MethodGet, "/config", nil, &res)
-	return res.Config, err
-}
-
-func (cc *ControlClient) SetConfig(ctx context.Context, key, val string) (ConfigReport, error) {
-	var res struct {
-		Config ConfigReport `json:"config"`
-		Error  string       `json:"error"`
-	}
-	if err := cc.call(ctx, http.MethodPost, "/config", map[string]string{"key": key, "value": val}, &res); err != nil {
-		return ConfigReport{}, err
-	}
-	if res.Error != "" {
-		return res.Config, errors.New(res.Error)
-	}
-	return res.Config, nil
 }

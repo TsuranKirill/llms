@@ -281,6 +281,60 @@ func portsFree(a, b int) bool {
 	return a != b
 }
 
+func (c *Core) usedOtherCloudPorts() (map[int]bool, error) {
+	other := map[int]bool{17840: true, 17841: true}
+	for _, cloud := range AllClouds() {
+		if cloud == c.cloud {
+			continue
+		}
+		dir := filepath.Join(filepath.Dir(c.Dir), string(cloud))
+		graf := cloud.Spec().DefaultGrafanaPort
+		base := cloud.Spec().DefaultLocalPort
+		var cfg struct {
+			Grafana int `json:"grafana_port"`
+			Port    int `json:"local_port"`
+		}
+		raw, err := os.ReadFile(filepath.Join(dir, string(cloud)+".config.json"))
+		if err == nil {
+			if err = json.Unmarshal(raw, &cfg); err != nil {
+				return nil, err
+			}
+			if cfg.Grafana > 0 {
+				graf = cfg.Grafana
+			}
+			if cfg.Port > 0 {
+				base = cfg.Port
+			}
+		} else if !os.IsNotExist(err) {
+			return nil, err
+		}
+		other[base], other[base+2] = true, true
+		other[graf], other[graf+2] = true, true
+		files, _ := filepath.Glob(filepath.Join(dir, string(cloud)+".server-*.state.json"))
+		files = append(files, filepath.Join(dir, string(cloud)+".state.json"))
+		for _, file := range files {
+			var st State
+			r, e := os.ReadFile(file)
+			if os.IsNotExist(e) {
+				continue
+			}
+			if e != nil {
+				return nil, e
+			}
+			if e = json.Unmarshal(r, &st); e != nil {
+				return nil, e
+			}
+			if st.APIPort != 0 {
+				other[st.APIPort] = true
+			}
+			if st.GrafanaPort != 0 {
+				other[st.GrafanaPort] = true
+			}
+		}
+	}
+	return other, nil
+}
+
 // Called under refreshMu. Slots keep their ports across deletions and restarts.
 func (f *Fleet) vacant() (*Core, error) {
 	f.mu.Lock()
@@ -291,16 +345,9 @@ func (f *Fleet) vacant() (*Core, error) {
 		}
 	}
 	w := f.makeWorker(len(f.slots) + 1)
-	endpoints, err := f.owner.zEndpoints()
+	other, err := f.owner.usedOtherCloudPorts()
 	if err != nil {
 		return nil, err
-	}
-	other := map[int]bool{17840: true, 17841: true}
-	for _, ep := range endpoints {
-		if ep.cloud != f.owner.cloud {
-			other[ep.port] = true
-			other[ep.grafana] = true
-		}
 	}
 	for ; w.slot.api <= 65535 && w.slot.grafana <= 65535; w.slot.api, w.slot.grafana = w.slot.api+2, w.slot.grafana+2 {
 		if slices.ContainsFunc(f.slots, func(s *Core) bool {
@@ -541,7 +588,7 @@ func (f *Fleet) up(ctx context.Context, opt UpOptions) error {
 		}
 	}
 	f.owner.SelectServer(w.slot.number)
-	if slotFree(w) && !opt.Additional && !opt.Dialog && opt.OfferID == "" && !opt.Cheapest {
+	if slotFree(w) && !opt.Additional && opt.OfferID == "" && !opt.Cheapest {
 		return errors.New("для новой аренды выберите предложение")
 	}
 	if slotFree(w) && !portsFree(w.slot.api, w.slot.grafana) {

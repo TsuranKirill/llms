@@ -6,6 +6,8 @@ import (
 	"math"
 	"slices"
 	"strings"
+
+	"github.com/TsuranKirill/llms/internal/profiles"
 )
 
 const minReliablePc = 90
@@ -34,7 +36,11 @@ func nominal24GB(gpu string) bool {
 func validNumber(n float64) bool { return !math.IsNaN(n) && !math.IsInf(n, 0) }
 
 func rejection(o Offer, blocked []int64) string {
-	reasons := mismatches(o, blocked)
+	return rejectionForModel(o, blocked, "")
+}
+
+func rejectionForModel(o Offer, blocked []int64, model string) string {
+	reasons := mismatchesForModel(o, blocked, model)
 	if len(reasons) > 0 {
 		return reasons[0]
 	}
@@ -52,6 +58,17 @@ func (n NearOffer) Description() string {
 }
 
 func mismatches(o Offer, blocked []int64) []string {
+	return mismatchesForModel(o, blocked, "")
+}
+
+func mismatchesForModel(o Offer, blocked []int64, model string) []string {
+	req := profiles.Requirements(model)
+	ramMin := req.MinRAMGB
+	diskMin := float64(req.DiskGB)
+	// QuickPod pods always allocate the template's 150 GB disk, so QuickPod offers must have at least 150 GB free.
+	if o.Provider == string(CloudQuickPod) && diskMin < diskGB {
+		diskMin = diskGB
+	}
 	var reasons []string
 	if o.ID == "" || o.Machine <= 0 {
 		reasons = append(reasons, "нет данных: ID машины")
@@ -88,7 +105,6 @@ func mismatches(o Offer, blocked []int64) []string {
 	if !validNumber(o.RAM) || o.RAM <= 0 {
 		reasons = append(reasons, "нет данных: RAM")
 	}
-	const ramMin = 62.0
 	if o.RAM > 0 && o.RAM < ramMin {
 		reasons = append(reasons, fmt.Sprintf("RAM < %.0f ГБ", ramMin))
 	}
@@ -131,8 +147,8 @@ func mismatches(o Offer, blocked []int64) []string {
 	if !validNumber(o.FreeDisk) || o.FreeDisk <= 0 {
 		reasons = append(reasons, "нет данных: диск")
 	}
-	if o.FreeDisk > 0 && o.FreeDisk < 150 {
-		reasons = append(reasons, "диск < 150 ГБ")
+	if o.FreeDisk > 0 && o.FreeDisk < diskMin {
+		reasons = append(reasons, fmt.Sprintf("диск < %.0f ГБ", diskMin))
 	}
 	if o.DirectPorts < 1 {
 		reasons = append(reasons, "нет прямого SSH-порта")
@@ -144,10 +160,14 @@ func mismatches(o Offer, blocked []int64) []string {
 }
 
 func FilterOffers(all []Offer, blocked []int64) OfferList {
+	return FilterOffersForModel(all, blocked, "")
+}
+
+func FilterOffersForModel(all []Offer, blocked []int64, model string) OfferList {
 	result := OfferList{}
 	reasons := make(map[string]int)
 	for _, offer := range all {
-		if failures := mismatches(offer, blocked); len(failures) > 0 {
+		if failures := mismatchesForModel(offer, blocked, model); len(failures) > 0 {
 			result.Nearest = append(result.Nearest, NearOffer{offer, failures})
 			reason := failures[0]
 			result.Rejected++
@@ -190,4 +210,29 @@ func FilterOffers(all []Offer, blocked []int64) OfferList {
 		return strings.Compare(a.Reason, b.Reason)
 	})
 	return result
+}
+
+func readableRejection(reason string) string {
+	switch reason {
+	case "GPU не равно 1":
+		return "Количество видеокарт: нужно ровно 1"
+	case "видеопамять < 24 ГБ":
+		return "Видеопамять: меньше 24 ГБ"
+	case "CPU < 16 потоков":
+		return "Процессор: меньше 16 потоков"
+	case "CUDA < 13.0":
+		return "Драйвер CUDA: версия ниже 13"
+	case "сеть < 300 Мбит/с":
+		return "Скорость сети: ниже 300 Мбит/с"
+	case "надёжность < 90 %":
+		return "Надёжность хоста: ниже 90 %"
+	default:
+		if strings.HasPrefix(reason, "RAM < ") {
+			return "Оперативная память: " + strings.TrimPrefix(reason, "RAM ")
+		}
+		if strings.HasPrefix(reason, "диск < ") {
+			return "Свободный диск: " + strings.TrimPrefix(reason, "диск ")
+		}
+		return reason
+	}
 }

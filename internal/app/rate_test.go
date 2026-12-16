@@ -72,10 +72,10 @@ func TestSelectionRefreshesRateAndMarksCache(t *testing.T) {
 			t.Fatalf("refresh %d: %+v, %v", i, d, err)
 		}
 		if i == 2 {
-			if d.RateError == "" || d.RateChecked != previous || !strings.Contains(d.RateSummary(), "сохранённый курс") {
+			if d.RateError == "" || d.RateChecked != previous {
 				t.Fatal("failed refresh does not identify its last known fallback")
 			}
-		} else if d.RateError != "" || !strings.Contains(d.RateSummary(), "проверен в") {
+		} else if d.RateError != "" || d.RateChecked.IsZero() {
 			t.Fatal("successful refresh is not distinguished from the cache")
 		}
 		previous = d.RateChecked

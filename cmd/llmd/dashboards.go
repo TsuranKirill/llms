@@ -227,14 +227,10 @@ func serverDashboards(identity string) map[string][]byte {
 		q{"round(sum by (finish) (increase(llm_finished_total[$__interval])))", "{{finish}}"})
 	m.lines("Черновики, %", 8, 8, look{unit: "percent", colors: map[string]string{
 		"принято из предложенных": "green", "доля ответа из черновиков": "blue",
-		"DFlash 2": "purple", "Suffix lookup": "orange", "MTP": "yellow",
 	},
-		desc: "Эффективность спекулятивного декодирования (в целом и отдельно по DFlash 2, Suffix lookup и MTP)"},
+		desc: "Эффективность спекулятивного декодирования (DFlash 2 / MTP)"},
 		q{share("llm_drafts_accepted_total", "llm_drafts_offered_total"), "принято из предложенных"},
-		q{share("llm_drafts_accepted_total", "llm_output_tokens_total"), "доля ответа из черновиков"},
-		q{share(`llm_drafts_by_kind_accepted_total{kind="dflash2"}`, `llm_drafts_by_kind_offered_total{kind="dflash2"}`), "DFlash 2"},
-		q{share(`llm_drafts_by_kind_accepted_total{kind="lookup"}`, `llm_drafts_by_kind_offered_total{kind="lookup"}`), "Suffix lookup"},
-		q{share(`llm_drafts_by_kind_accepted_total{kind="mtp"}`, `llm_drafts_by_kind_offered_total{kind="mtp"}`), "MTP"})
+		q{share("llm_drafts_accepted_total", "llm_output_tokens_total"), "доля ответа из черновиков"})
 	m.lines("Запрос взят из кэша, %", 16, 8, look{unit: "percent", colors: map[string]string{"из кэша за 10 мин": "green"},
 		desc: "Какая часть токенов запросов за 10 минут не читалась заново, а взялась из кэша диалога. Чем выше, тем быстрее начинается ответ"},
 		q{share("llm_reused_tokens_total", "llm_prompt_tokens_total"), "из кэша за 10 мин"})

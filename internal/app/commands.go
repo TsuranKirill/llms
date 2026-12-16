@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// CommandInfo describes a single action in the unified GUI/CLI command registry (modeled after PhotoCraft).
+// CommandInfo describes a single action in the unified Web/CLI command registry.
 type CommandInfo struct {
 	ID             string   `json:"id"`
 	Label          string   `json:"label"`
@@ -59,14 +59,6 @@ func (c *Core) UpEnabled() (bool, string) {
 		return false, "машина уже работает"
 	}
 	return true, ""
-}
-
-// UpDialogEnabled reports whether the interactive GUI machine selection dialog can be opened.
-func (c *Core) UpDialogEnabled(liveGUI bool) (bool, string) {
-	if !liveGUI || c.Choose == nil {
-		return false, "окно GUI не запущено"
-	}
-	return c.UpEnabled()
 }
 
 // DownEnabled reports whether the Down action is currently allowed and, if not, why.
@@ -181,70 +173,29 @@ func (c *Core) OpenLogsDir() (string, error) {
 	return logs, openSystemTarget(logs)
 }
 
-// ShowWindow brings the GUI window to the foreground (Tray "Открыть" / CLI "open").
-func (c *Core) ShowWindow() error {
-	if c.OnShow == nil {
-		return errors.New("окно GUI не запущено")
-	}
-	c.OnShow()
-	return nil
-}
-
-// HideWindow minimizes/hides the GUI window to the system tray (Window minimize / CLI "hide").
-func (c *Core) HideWindow() error {
-	if c.OnHide == nil {
-		return errors.New("окно GUI не запущено")
-	}
-	c.OnHide()
-	return nil
-}
-
-// CloseWindow requests the GUI window to close cleanly (Tray "Выход" / Window close / CLI "quit").
-func (c *Core) CloseWindow() error {
-	if c.OnClose == nil {
-		return errors.New("окно GUI не запущено")
-	}
-	c.OnClose()
-	return nil
-}
-
-// Commands returns the complete registry of GUI and CLI commands with their live enabled/disabled state.
-func (c *Core) Commands(liveGUI bool) []CommandInfo {
-	if !liveGUI {
+// Commands returns the complete registry of Web and CLI commands with their live enabled/disabled state.
+func (c *Core) Commands(live bool) []CommandInfo {
+	if !live {
 		_, _ = c.EnsureLoaded()
 	}
 	upOK, upWhy := c.UpEnabled()
-	dlgOK, dlgWhy := c.UpDialogEnabled(liveGUI)
 	downOK, downWhy := c.DownEnabled()
 	grafOK, grafWhy := c.GrafanaEnabled()
 	remOK, remWhy := c.RemoteEnabled()
-
-	guiWhy := ""
-	if !liveGUI {
-		guiWhy = "окно GUI не запущено"
-	}
 
 	list := []CommandInfo{
 		{
 			ID:             "cloud.up",
 			Label:          "Up · выбрать и запустить",
-			Menu:           []string{"Cloud", "Window", "Tray"},
+			Menu:           []string{"Cloud"},
 			Enabled:        upOK,
 			DisabledReason: disabledPtr(upWhy),
-			Params:         `{"offer_id":str?,"additional":bool=false,"cheapest":bool=false,"gpu":str?,"model":str?,"dialog":bool=false,"wait":bool=false}`,
-		},
-		{
-			ID:             "cloud.up.dialog",
-			Label:          "Up · диалог выбора машины",
-			Menu:           []string{"Cloud", "Window"},
-			Enabled:        dlgOK,
-			DisabledReason: disabledPtr(dlgWhy),
-			Params:         `{}`,
+			Params:         `{"offer_id":str?,"additional":bool=false,"cheapest":bool=false,"gpu":str?,"model":str?,"wait":bool=false}`,
 		},
 		{
 			ID:             "cloud.down",
 			Label:          "Удалить сервер",
-			Menu:           []string{"Cloud", "Window", "Tray"},
+			Menu:           []string{"Cloud"},
 			Enabled:        downOK,
 			DisabledReason: disabledPtr(downWhy),
 			Params:         `{"instance":str?,"all":bool=false,"reason":str="CLI"}`,
@@ -252,7 +203,7 @@ func (c *Core) Commands(liveGUI bool) []CommandInfo {
 		{
 			ID:             "open.grafana",
 			Label:          "Grafana · метрики",
-			Menu:           []string{"Cloud", "Window"},
+			Menu:           []string{"Cloud"},
 			Enabled:        grafOK,
 			DisabledReason: disabledPtr(grafWhy),
 			Params:         `{"open_browser":bool=true}`,
@@ -260,7 +211,7 @@ func (c *Core) Commands(liveGUI bool) []CommandInfo {
 		{
 			ID:             "clipboard.copyUrl",
 			Label:          "Копировать URL API",
-			Menu:           []string{"ZCode", "Window"},
+			Menu:           []string{"ZCode"},
 			Enabled:        true,
 			DisabledReason: nil,
 			Params:         `{}`,
@@ -268,7 +219,7 @@ func (c *Core) Commands(liveGUI bool) []CommandInfo {
 		{
 			ID:             "clipboard.copyModel",
 			Label:          "Копировать модель",
-			Menu:           []string{"ZCode", "Window"},
+			Menu:           []string{"ZCode"},
 			Enabled:        true,
 			DisabledReason: nil,
 			Params:         `{}`,
@@ -276,7 +227,7 @@ func (c *Core) Commands(liveGUI bool) []CommandInfo {
 		{
 			ID:             "open.dir",
 			Label:          "Папка программы",
-			Menu:           []string{"Logs", "Window"},
+			Menu:           []string{"Logs"},
 			Enabled:        true,
 			DisabledReason: nil,
 			Params:         `{}`,
@@ -284,33 +235,9 @@ func (c *Core) Commands(liveGUI bool) []CommandInfo {
 		{
 			ID:             "open.logs",
 			Label:          "Файлы логов",
-			Menu:           []string{"Logs", "Window"},
+			Menu:           []string{"Logs"},
 			Enabled:        true,
 			DisabledReason: nil,
-			Params:         `{}`,
-		},
-		{
-			ID:             "window.show",
-			Label:          "Открыть",
-			Menu:           []string{"Tray", "Window"},
-			Enabled:        true,
-			DisabledReason: nil,
-			Params:         `{}`,
-		},
-		{
-			ID:             "window.hide",
-			Label:          "Свернуть в трей",
-			Menu:           []string{"Tray", "Window"},
-			Enabled:        liveGUI,
-			DisabledReason: disabledPtr(guiWhy),
-			Params:         `{}`,
-		},
-		{
-			ID:             "window.close",
-			Label:          "Выход",
-			Menu:           []string{"Tray", "Window"},
-			Enabled:        liveGUI,
-			DisabledReason: disabledPtr(guiWhy),
 			Params:         `{}`,
 		},
 		{
@@ -412,7 +339,7 @@ func (c *Core) Commands(liveGUI bool) []CommandInfo {
 	}
 	if c.fleet != nil {
 		for _, cmd := range []struct{ id, label, params string }{
-			{"servers.refresh", "Обновить статусы", "{}"}, {"servers.select", "Выбрать сервер", "{instance}"}, {"servers.add", "+ Сервер", "{model, offer_id, cheapest, dialog, wait}"}, {"servers.reconnect", "Переподключить", "{instance}"}, {"servers.remove", "Удалить этот сервер", "{instance}"}, {"servers.removeAll", "Удалить все серверы этого облака", "{all:true}"}} {
+			{"servers.refresh", "Обновить статусы", "{}"}, {"servers.select", "Выбрать сервер", "{instance}"}, {"servers.add", "+ Сервер", "{model, offer_id, cheapest, wait}"}, {"servers.reconnect", "Переподключить", "{instance}"}, {"servers.remove", "Удалить этот сервер", "{instance}"}, {"servers.removeAll", "Удалить все серверы этого облака", "{all:true}"}} {
 			list = append(list, CommandInfo{ID: cmd.id, Label: cmd.label, Menu: []string{"Серверы"}, Enabled: true, Params: cmd.params})
 		}
 	}
@@ -420,7 +347,7 @@ func (c *Core) Commands(liveGUI bool) []CommandInfo {
 }
 
 // ExecuteCommand runs a command from the registry by ID and returns its structured result.
-func (c *Core) ExecuteCommand(ctx context.Context, liveGUI bool, pid int, id string, params map[string]any) (any, error) {
+func (c *Core) ExecuteCommand(ctx context.Context, live bool, pid int, id string, params map[string]any) (any, error) {
 	if params == nil {
 		params = map[string]any{}
 	}
@@ -467,14 +394,11 @@ func (c *Core) ExecuteCommand(ctx context.Context, liveGUI bool, pid int, id str
 			}
 			return nil, c.ReconnectServer(ctx, instance)
 		case "servers.add":
-			opts := UpOptions{Additional: true, Model: str(params["model"]), OfferID: str(params["offer_id"]), GPU: str(params["gpu"]), Cheapest: boolParam("cheapest", false), Dialog: boolParam("dialog", false), Wait: boolParam("wait", false)}
-			if opts.OfferID == "" && !opts.Cheapest && !opts.Dialog {
-				return nil, errors.New("укажите предложение, cheapest или dialog")
+			opts := UpOptions{Additional: true, Model: str(params["model"]), OfferID: str(params["offer_id"]), GPU: str(params["gpu"]), Cheapest: boolParam("cheapest", false), Wait: boolParam("wait", false)}
+			if opts.OfferID == "" && !opts.Cheapest {
+				return nil, errors.New("укажите offer_id или cheapest")
 			}
-			if opts.Dialog && c.Choose == nil {
-				return nil, errors.New("окно выбора не открыто")
-			}
-			if liveGUI && !opts.Wait {
+			if live && !opts.Wait {
 				c.Go("добавление", func() {
 					if err := c.UpWith(context.Background(), opts); err != nil {
 						c.Log(err.Error())
@@ -508,28 +432,15 @@ func (c *Core) ExecuteCommand(ctx context.Context, liveGUI bool, pid int, id str
 					return nil, err
 				}
 			}
-			return w.ExecuteCommand(ctx, liveGUI, pid, id, params)
+			return w.ExecuteCommand(ctx, live, pid, id, params)
 		}
 	}
 	switch id {
 	case "commands.list", "commands":
-		return c.Commands(liveGUI), nil
+		return c.Commands(live), nil
 
 	case "status.get", "status":
-		return c.StatusReport(ctx, liveGUI, pid), nil
-
-	case "cloud.up.dialog":
-		if !liveGUI || c.Choose == nil {
-			return nil, errors.New("диалог выбора машины доступен только при запущенном окне GUI")
-		}
-		if ok, why := c.UpEnabled(); !ok {
-			return nil, errors.New(why)
-		}
-		if c.OnShow != nil {
-			c.OnShow()
-		}
-		c.Go("Up", func() { _ = c.UpWith(context.Background(), UpOptions{Dialog: true}) })
-		return c.StatusReport(ctx, liveGUI, pid), nil
+		return c.StatusReport(ctx, live, pid), nil
 
 	case "cloud.up", "up":
 		opts := UpOptions{
@@ -538,35 +449,31 @@ func (c *Core) ExecuteCommand(ctx context.Context, liveGUI bool, pid int, id str
 			OfferID:    strings.TrimSpace(str(params["offer_id"])),
 			Cheapest:   boolParam("cheapest", false),
 			GPU:        strings.TrimSpace(str(params["gpu"])),
-			Dialog:     boolParam("dialog", false),
 			Wait:       boolParam("wait", false),
 		}
 		if err := opts.validateModel(); err != nil {
 			return nil, err
 		}
 		if opts.Additional && c.fleet != nil {
-			return c.ExecuteCommand(ctx, liveGUI, pid, "servers.add", params)
-		}
-		if opts.Dialog {
-			return c.ExecuteCommand(ctx, liveGUI, pid, "cloud.up.dialog", nil)
+			return c.ExecuteCommand(ctx, live, pid, "servers.add", params)
 		}
 		_, _ = c.EnsureLoaded()
 		if len(c.View().Machines) == 0 && opts.OfferID == "" && !opts.Cheapest {
-			return nil, errors.New("укажите offer_id, cheapest=true или dialog=true для запуска аренды")
+			return nil, errors.New("укажите offer_id или cheapest=true для запуска аренды")
 		}
-		if liveGUI && !opts.Wait {
+		if live && !opts.Wait {
 			c.Go("CLI Up", func() {
 				_ = c.UpWith(context.Background(), opts)
 			})
-			return c.StatusReport(ctx, liveGUI, pid), nil
+			return c.StatusReport(ctx, live, pid), nil
 		}
 		err := c.UpWith(ctx, opts)
-		return c.StatusReport(ctx, liveGUI, pid), err
+		return c.StatusReport(ctx, live, pid), err
 
 	case "cloud.down", "down":
 		reason := cmp.Or(strings.TrimSpace(str(params["reason"])), "CLI")
 		c.Down(reason)
-		rep := c.StatusReport(ctx, liveGUI, pid)
+		rep := c.StatusReport(ctx, live, pid)
 		if rep.Phase == "error" {
 			return rep, errors.New(rep.Message)
 		}
@@ -574,11 +481,11 @@ func (c *Core) ExecuteCommand(ctx context.Context, liveGUI bool, pid int, id str
 
 	case "cloud.startup", "startup":
 		c.Startup()
-		return c.StatusReport(ctx, liveGUI, pid), nil
+		return c.StatusReport(ctx, live, pid), nil
 
 	case "cloud.tick", "tick":
 		c.Tick()
-		return c.StatusReport(ctx, liveGUI, pid), nil
+		return c.StatusReport(ctx, live, pid), nil
 
 	case "rate.refresh", "rate":
 		_, _ = c.EnsureLoaded()
@@ -627,24 +534,6 @@ func (c *Core) ExecuteCommand(ctx context.Context, liveGUI bool, pid int, id str
 	case "clipboard.copyModel":
 		val, err := c.CopyModel()
 		return map[string]any{"field": "model", "copied": val}, err
-
-	case "window.show":
-		if err := c.ShowWindow(); err != nil {
-			return nil, err
-		}
-		return map[string]any{"shown": true, "pid": pid}, nil
-
-	case "window.hide":
-		if err := c.HideWindow(); err != nil {
-			return nil, err
-		}
-		return map[string]any{"hidden": true, "pid": pid}, nil
-
-	case "window.close":
-		if err := c.CloseWindow(); err != nil {
-			return nil, err
-		}
-		return map[string]any{"closing": true, "pid": pid}, nil
 
 	case "config.get":
 		return c.ConfigReport(), nil

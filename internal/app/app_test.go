@@ -553,11 +553,10 @@ func (rig *testRig) core() *Core {
 		if err != nil {
 			return Offer{}, false, err
 		}
-		rows := d.Rows(AllGPUs)
-		if len(rows) == 0 {
+		if len(d.List.Offers) == 0 {
 			return Offer{}, false, nil
 		}
-		return rows[0], true, nil
+		return d.List.Offers[0], true, nil
 	}
 	return c
 }

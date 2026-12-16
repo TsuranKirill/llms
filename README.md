@@ -1,6 +1,6 @@
 # LLMS
 
-Единая веб-панель (`llmsd.exe`), CLI (`llms-cli.exe`) и GPU-контейнер (`ghcr.io/tsurankirill/llms:latest`) на Go для аренды GPU в **Vast.ai** и **QuickPod** с официальным движком **Strata v0.2.30 (`0.1.79`)**, стеком мониторинга (Prometheus/Loki/Alloy/Grafana) и автосинхронизацией ZCode.
+Единая веб-панель (`llmsd.exe`), CLI (`llms-cli.exe`) и компактный multi-stage GPU-контейнер (`ghcr.io/tsurankirill/llms:latest`) на Go для аренды GPU в **Vast.ai** и **QuickPod** с официальным движком **Strata v0.2.33 (`0.1.83`)**, стеком мониторинга (Prometheus/Loki/Alloy/Grafana) и автосинхронизацией ZCode.
 
 ## Быстрый старт
 
@@ -13,8 +13,8 @@
 
 ## Поддерживаемые модели (контекст 262 144)
 
-1. `qwen4-gsq-rco-iq3xxs-uncensored` - Qwen4-35B-A3B GSQ-RCO IQ3_XXS + DFlash 2 + CPU Vision + uncensored control vector (~28.2 ГБ).
-2. `sc117-abliterated-iq3_xxs` - SC117 Qwen3.8-Flash-Next IQ3_XXS + MTP Q2_0 (~78 ГБ).
+1. `qwen4-gsq-rco-iq3xxs-uncensored` - Qwen4-35B-A3B GSQ-RCO IQ3_XXS + DFlash 2 + CPU Vision + uncensored control vector (~28.2 ГБ; от 30 ГБ RAM, от 90 ГБ диска на Vast / 150 ГБ на QuickPod).
+2. `sc117-abliterated-iq3_xxs` - SC117 Qwen3.8-Flash-Next IQ3_XXS + MTP Q2_0 (~78 ГБ; от 62 ГБ RAM, от 150 ГБ диска).
 
 ## Локальные порты
 

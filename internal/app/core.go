@@ -25,19 +25,15 @@ import (
 
 // Core owns the rented machines and the tunnel. Up, Down and the reconnect of Tick never run at the same time.
 type Core struct {
-	zcodePending    bool               // guarded by mu
-	fleet           *Fleet             // set only on the cloud controller
-	slot            *serverSlot        // set only on an isolated instance worker
-	Dir             string             // folder of the exe: config.json, state.json, ssh_key.pem, logs\
-	OnChange        func()             // something shown in the window changed
-	Choose          Choose             // interactive machine selection dialog
-	OnLog           func(string)       // a line for the window's journal
-	OnShow          func()             // request from CLI/tray to restore/show the window
-	OnHide          func()             // request from CLI/window to minimize/hide to the tray
-	OnClose         func()             // request from CLI/tray to close the window and exit
-	OnCopy          func(string) error // set system clipboard text
-	OnOpen          func(string) error // open target folder or URL in Explorer/browser
-	OnSyncAutostart func()             // synchronize Windows HKCU Run autostart entry
+	zcodePending bool               // guarded by mu
+	fleet        *Fleet             // set only on the cloud controller
+	slot         *serverSlot        // set only on an isolated instance worker
+	Dir          string             // folder of the profile: config.json, state.json, ssh_key.pem, logs\
+	OnChange     func()             // something shown in the panel changed
+	Choose       Choose             // machine selection callback
+	OnLog        func(string)       // a line for the panel's journal
+	OnCopy       func(string) error // set system clipboard text
+	OnOpen       func(string) error // open target folder or URL in Explorer/browser
 
 	cloud  Cloud
 	p      Provider
@@ -599,14 +595,14 @@ func (c *Core) Up() {
 	_ = c.UpWith(context.Background(), UpOptions{})
 }
 
-func (c *Core) upWith(ctx context.Context, choose Choose, onRented func()) error {
+func (c *Core) upWith(ctx context.Context, model string, choose Choose, onRented func()) error {
 	start := time.Now()
 	c.mu.Lock()
 	id := c.st.ID
 	c.mu.Unlock()
 	if id == "" {
 		var err error
-		id, err = c.rentSelectedWith(ctx, choose, onRented)
+		id, err = c.rentSelectedWith(ctx, model, choose, onRented)
 		if err != nil {
 			return err
 		}
@@ -733,7 +729,7 @@ func (c *Core) blockedLocked() []int64 {
 }
 
 // rentSelectedWith rents exactly the accepted offer, or resumes an existing pending machine.
-func (c *Core) rentSelectedWith(ctx context.Context, choose Choose, onRented func()) (string, error) {
+func (c *Core) rentSelectedWith(ctx context.Context, model string, choose Choose, onRented func()) (string, error) {
 	if c.signer == nil {
 		var err error
 		if c.signer, c.pub, err = loadKey(c.path("ssh_key.pem")); err != nil {
@@ -754,7 +750,7 @@ func (c *Core) rentSelectedWith(ctx context.Context, choose Choose, onRented fun
 		for {
 			c.set("selecting", "выберите машину или отмените аренду")
 			o, accepted, err := choose(ctx, func(ctx context.Context) (SelectionData, error) {
-				d, err := c.selection(ctx)
+				d, err := c.selectionForModel(ctx, model)
 				d.Notice = notice
 				return d, err
 			})

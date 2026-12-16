@@ -34,9 +34,8 @@ const (
 	defaultSamplingTemp = 0.6
 	defaultSamplingTopP = 0.95
 	defaultSamplingTopK = 20
-	// the experts (40 GiB) are pinned in RAM; with one request at 262144 the engine takes ~46 GiB, and a long prompt
-	// also needs the page cache for the PLE table read from disk
-	minRAMGiB = 58
+	// default container RAM floor for SC117 (per-model floor comes from profiles.Requirements)
+	defaultMinRAMGiB = 58
 	// the MTP draft vocabulary (Strata's terminal/data/draft_vocab_<name>.bin): English, code and Cyrillic
 	draftVocab = "cyrillic"
 	// RAM kept for the engine and the page cache before any goes to the conversation cache
@@ -263,7 +262,11 @@ func startMonitoring() {
 
 // bringUp: check the machine, download and verify the model, prepare it for the engine, start the engine.
 func bringUp(m Model) error {
-	if err := checkMachine("/proc/cpuinfo", cgroupDir, "/proc/meminfo"); err != nil {
+	reqRAM := profiles.Requirements(m.Name).ContainerMinRAMGiB
+	if reqRAM <= 0 {
+		reqRAM = defaultMinRAMGiB
+	}
+	if err := checkMachine("/proc/cpuinfo", cgroupDir, "/proc/meminfo", reqRAM); err != nil {
 		return err
 	}
 	files := m.files()
@@ -314,7 +317,12 @@ func bringUp(m Model) error {
 	setState("loading")
 	// the engine is restarted if it ever exits (CUDA error, out of memory, crash); the reason stays in strata.log
 	var crashes crashLoop
-	keep("strata", strataTerminalDir, []string{"STRATA_NO_LARGEPAGES=1"}, func() {
+	engineEnv := []string{"STRATA_NO_LARGEPAGES=1"}
+	if profiles.IsQwen4(m.Name) && rtx30ExactGPU() {
+		engineEnv = append(engineEnv, "STRATA_RTX30_Q4_EXACT=1")
+		log.Print("RTX 30 (sm_86, >=20 GiB): включён STRATA_RTX30_Q4_EXACT=1")
+	}
+	keep("strata", strataTerminalDir, engineEnv, func() {
 		engineRestarts.Add(1)
 		// an engine that cannot start (a flag it does not know, out of memory, a CUDA error) would be restarted forever
 		// while the machine is billed: after 5 exits in 10 minutes the app is told the machine failed
@@ -408,7 +416,7 @@ func conversationCacheArgs(memGiB, floorGiB float64) []string {
 func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 	workers := strconv.Itoa(max(1, cpus-1))
 	cfg := map[string]any{
-		"cwd": strataTerminalDir, "model_name": m.Name, "lib_dirs": []string{"/usr/local/cuda-13.0/lib64"},
+		"cwd": strataTerminalDir, "model_name": m.Name, "lib_dirs": []string{strataDir + "/lib", "/usr/local/cuda-13.0/lib64"},
 		"host": "127.0.0.1", "port": 8080, "open_browser": false, "log": logDir + "/engine.log",
 		// a client that asks for more answer than the context has left (ZCode: up to 131072 tokens beside a 131K-token
 		// prompt) gets the answer shortened to the room left instead of a 400 that stops its turn
@@ -480,8 +488,39 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 	return cfg
 }
 
+// rtx30ExactGPU reports whether the container sees exactly one NVIDIA sm_86 GPU with at least 20 GiB VRAM
+// (RTX 3090, 3090 Ti, RTX A5000/A6000), matching Strata v0.2.33's default STRATA_RTX30_Q4_EXACT=1 guard.
+func rtx30ExactGPU() bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "nvidia-smi", "--query-gpu=compute_cap,memory.total", "--format=csv,noheader,nounits").Output()
+	if err != nil {
+		return false
+	}
+	return parseRTX30ExactGPU(string(out))
+}
+
+func parseRTX30ExactGPU(csv string) bool {
+	var rows []string
+	for _, line := range strings.Split(strings.TrimSpace(csv), "\n") {
+		if s := strings.TrimSpace(line); s != "" {
+			rows = append(rows, s)
+		}
+	}
+	if len(rows) != 1 {
+		return false
+	}
+	parts := strings.Split(rows[0], ",")
+	if len(parts) < 2 {
+		return false
+	}
+	cc := strings.TrimSpace(parts[0])
+	mib, err := strconv.ParseFloat(strings.TrimSpace(parts[1]), 64)
+	return err == nil && cc == "8.6" && mib >= 20480
+}
+
 // checkMachine refuses hosts the engine cannot run on, so the app takes another one instead of waiting for a crash.
-func checkMachine(cpuinfo, cgroup, meminfo string) error {
+func checkMachine(cpuinfo, cgroup, meminfo string, minRAMGiB float64) error {
 	raw, err := os.ReadFile(cpuinfo)
 	if err != nil {
 		return err
@@ -491,7 +530,7 @@ func checkMachine(cpuinfo, cgroup, meminfo string) error {
 	}
 	limit := memoryLimit(cgroup, meminfo)
 	if gib := float64(limit) / (1 << 30); gib < minRAMGiB {
-		return fmt.Errorf("мало памяти: контейнеру доступно %.1f ГиБ, нужно %d", gib, minRAMGiB)
+		return fmt.Errorf("мало памяти: контейнеру доступно %.1f ГиБ, нужно %.0f", gib, minRAMGiB)
 	}
 	return nil
 }

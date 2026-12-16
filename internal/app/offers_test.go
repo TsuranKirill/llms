@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/TsuranKirill/llms/internal/profiles"
 )
 
 func goodOffer() Offer {
@@ -111,6 +113,45 @@ func TestQuickPodCUDAAndLimits(t *testing.T) {
 				t.Fatalf("CUDA %q = %v", version, o.CUDA)
 			}
 		})
+	}
+}
+
+func TestOfferRequirementsPerModel(t *testing.T) {
+	vastLight := goodOffer()
+	vastLight.Provider = "vast"
+	vastLight.ComputeCap = 860
+	vastLight.RAM = 32
+	vastLight.FreeDisk = 95
+
+	if r := rejectionForModel(vastLight, nil, profiles.GSQDFlash2); r != "" {
+		t.Fatalf("Qwen4 on Vast must accept 32 GB RAM / 95 GB disk, got %q", r)
+	}
+	if r := rejectionForModel(vastLight, nil, profiles.Default); !strings.Contains(r, "RAM < 62") {
+		t.Fatalf("SC117 must reject 32 GB RAM, got %q", r)
+	}
+
+	vastTooSmall := vastLight
+	vastTooSmall.RAM = 29
+	if r := rejectionForModel(vastTooSmall, nil, profiles.GSQDFlash2); !strings.Contains(r, "RAM < 30") {
+		t.Fatalf("Qwen4 must reject 29 GB RAM, got %q", r)
+	}
+	vastSmallDisk := vastLight
+	vastSmallDisk.FreeDisk = 89
+	if r := rejectionForModel(vastSmallDisk, nil, profiles.GSQDFlash2); !strings.Contains(r, "диск < 90") {
+		t.Fatalf("Qwen4 on Vast must reject 89 GB disk, got %q", r)
+	}
+
+	qpLight := goodOffer()
+	qpLight.Provider = "quickpod"
+	qpLight.RAM = 32
+	qpLight.FreeDisk = 150
+	if r := rejectionForModel(qpLight, nil, profiles.GSQDFlash2); r != "" {
+		t.Fatalf("Qwen4 on QuickPod must accept 32 GiB RAM with 150 GB disk, got %q", r)
+	}
+	qpSmallDisk := qpLight
+	qpSmallDisk.FreeDisk = 120
+	if r := rejectionForModel(qpSmallDisk, nil, profiles.GSQDFlash2); !strings.Contains(r, "диск < 150") {
+		t.Fatalf("QuickPod must keep 150 GB disk floor for template compatibility, got %q", r)
 	}
 }
 

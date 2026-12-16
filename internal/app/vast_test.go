@@ -38,7 +38,7 @@ func TestVastSearch(t *testing.T) {
 		}
 		var q map[string]any
 		json.NewDecoder(r.Body).Decode(&q)
-		if q["allocated_storage"] != float64(150) || num(q["limit"]) < 400 || num(object(q["reliability"])["gte"]) != .9 || q["type"] != "on-demand" {
+		if q["allocated_storage"] != float64(profiles.MinOfferDiskGB()) || num(q["limit"]) < 400 || num(object(q["reliability"])["gte"]) != .9 || q["type"] != "on-demand" {
 			t.Errorf("query %v", q)
 		}
 		for _, field := range []string{"num_gpus", "rentable", "rented", "disk_space", "gpu_ram", "cpu_ram", "cpu_cores_effective", "cuda_max_good", "compute_cap", "inet_down", "direct_port_count"} {
@@ -161,7 +161,7 @@ func TestVastRentRequestAndLostAnswer(t *testing.T) {
 					puts++
 					var b map[string]any
 					json.NewDecoder(r.Body).Decode(&b)
-					if r.Method != "PUT" || b["runtype"] != "ssh_direc ssh_proxy" || b["image"] != defaultImage || b["label"] != VastLabel || b["disk"] != float64(150) || b["args"] != nil {
+					if r.Method != "PUT" || b["runtype"] != "ssh_direc ssh_proxy" || b["image"] != defaultImage || b["label"] != VastLabel || b["disk"] != float64(profiles.Requirements(profiles.GSQDFlash2).DiskGB) || b["args"] != nil {
 						t.Errorf("rent %v", b)
 					}
 					if !strings.Contains(str(b["onstart"]), "echo '"+pub+"'") || !strings.Contains(str(b["onstart"]), "export LLMS_MODEL="+profiles.GSQDFlash2+";") || !strings.Contains(str(b["onstart"]), "nohup /usr/local/bin/llmd") || b["env"] != "-e PUBKEY_B64="+opts.PublicKeyB64+" -e LLMS_MODEL="+profiles.GSQDFlash2 {

@@ -140,11 +140,11 @@ func TestReadOnlyOperationsNeverCallRentOrDestroy(t *testing.T) {
 				t.Fatalf("unexpected selection data: %+v", d)
 			}
 			if cloud == CloudQuickPod {
-				if len(d.List.Offers) != 0 || d.List.Rejected != 1 || !strings.Contains(d.RejectionsText(), "Оперативная память: меньше 62 ГиБ") {
-					t.Fatalf("QuickPod rejection summary mismatch: %s", d.RejectionsText())
+				if len(d.List.Offers) != 0 || d.List.Rejected != 1 || len(d.List.Reasons) != 1 || !strings.Contains(d.List.Reasons[0].Reason, "RAM <") {
+					t.Fatalf("QuickPod rejection summary mismatch: %+v", d.List.Reasons)
 				}
 			} else {
-				if len(d.List.Offers) != 1 || len(d.Rows(AllGPUs)) != 1 {
+				if len(d.List.Offers) != 1 {
 					t.Fatalf("Vast offers mismatch: %+v", d.List)
 				}
 			}
@@ -278,12 +278,6 @@ func TestLiveCloudAPIsReadOnly(t *testing.T) {
 		for _, o := range filtered.Offers {
 			if r := rejection(o, nil); r != "" {
 				t.Fatalf("accepted Vast offer %s has rejection %q", o.ID, r)
-			}
-			if liveRate > 0 {
-				cells := OfferCells(o, liveRate)
-				if len(cells) != 12 || !strings.Contains(cells[9], "₽/ч") {
-					t.Fatalf("unexpected OfferCells for %s: %v", o.ID, cells)
-				}
 			}
 		}
 		for _, line := range logs {

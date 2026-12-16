@@ -79,59 +79,6 @@ func openSystemTarget(target string) error {
 	return exec.Command("explorer.exe", target).Start()
 }
 
-// LaunchGUI starts <cloud>.exe detached from any parent console or Job Object and waits
-// briefly for its loopback control bridge (<cloud>.control.json) to come online.
-func LaunchGUI(dir string, cloud Cloud, args ...string) (int, error) {
-	guiExe := filepath.Join(dir, string(cloud)+".exe")
-	if _, err := os.Stat(guiExe); err != nil {
-		return 0, fmt.Errorf("бинарник %s не найден в %s", string(cloud)+".exe", dir)
-	}
-
-	// 1. Prefer WMI Win32_Process.Create so the GUI runs in the interactive desktop session
-	// completely outside any nested Job Object (such as agent or terminal sandboxes with KILL_ON_JOB_CLOSE).
-	pid := 0
-	cmdLine := `"` + guiExe + `"`
-	if len(args) > 0 {
-		cmdLine += " " + strings.Join(args, " ")
-	}
-	psScript := fmt.Sprintf(
-		`$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='%s'; CurrentDirectory='%s'}; if ($r.ReturnValue -ne 0) { exit 1 }; Write-Output $r.ProcessId`,
-		strings.ReplaceAll(cmdLine, `'`, `''`),
-		strings.ReplaceAll(dir, `'`, `''`),
-	)
-	if out, wmiErr := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", psScript).Output(); wmiErr == nil {
-		_, _ = fmt.Sscanf(strings.TrimSpace(string(out)), "%d", &pid)
-	} else {
-		// 2. Fallback: direct process creation with breakaway flags.
-		cmd := exec.Command(guiExe, args...)
-		cmd.Dir = dir
-		cmd.SysProcAttr = &syscall.SysProcAttr{
-			CreationFlags: windows.CREATE_BREAKAWAY_FROM_JOB | windows.CREATE_NEW_PROCESS_GROUP,
-		}
-		if err := cmd.Start(); err != nil {
-			plain := exec.Command(guiExe, args...)
-			plain.Dir = dir
-			if err := plain.Start(); err != nil {
-				return 0, err
-			}
-			pid = plain.Process.Pid
-			_ = plain.Process.Release()
-		} else {
-			pid = cmd.Process.Pid
-			_ = cmd.Process.Release()
-		}
-	}
-
-	// Wait up to 3 seconds for the GUI's control server to initialize.
-	for range 30 {
-		if cc := ProbeControl(dir, cloud); cc != nil {
-			return cc.PID(), nil
-		}
-		time.Sleep(100 * time.Millisecond)
-	}
-	return pid, nil
-}
-
 // LaunchDaemon starts llmsd.exe detached from the current console/Job Object and waits briefly for llms.control.json.
 func LaunchDaemon(rootDir, addr string) (int, error) {
 	exe := filepath.Join(rootDir, "llmsd.exe")

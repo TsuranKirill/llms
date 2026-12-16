@@ -10,7 +10,7 @@
 >
 > **Перед каждым `git commit` и `git push` обязательно** проверить `git status --short` и `git diff --cached`, чтобы ни один секрет, ключ или личный файл не попал в публичную историю.
 
-Единый Go-проект (`https://github.com/TsuranKirill/llms`) для аренды GPU в облаках **Vast.ai** и **QuickPod**, запуска выбранной модели на официальном движке **Strata v0.2.30 (`0.1.79`)** с мониторингом (Prometheus/Loki/Alloy/Grafana) и пробросом OpenAI-совместимого API для ZCode.
+Единый Go-проект (`https://github.com/TsuranKirill/llms`) для аренды GPU в облаках **Vast.ai** и **QuickPod**, запуска выбранной модели на официальном движке **Strata v0.2.33 (`0.1.83`)** с мониторингом (Prometheus/Loki/Alloy/Grafana) и пробросом OpenAI-совместимого API для ZCode.
 
 Управление идёт через два лёгких Go-бинарника без Win32 GUI (`lxn/walk` удалён):
 - **`llmsd.exe`** (`cmd/llmsd`) — фоновый демон со встроенной через `go:embed` светлой веб-панелью на порту **`http://127.0.0.1:17840`** (SSE-стриминг, CSRF/Origin/Host защита, автозапуск через Планировщик Windows) и встроенным лёгким OpenAI-роутером для ZCode на порту **`http://127.0.0.1:17841/v1`** (`internal/router`, маршрутизация по полю `model`, least-inflight балансировка и KV-кэш липкость).
@@ -21,7 +21,7 @@
 ```
 LLMS\                         единый ПУБЛИЧНЫЙ репозиторий github.com/TsuranKirill/llms (Public — без секретов!)
   AGENTS.md, CLAUDE.md        правила (держать байт-в-байт синхронными)
-  README.md, TZ.md            документация и техническое задание
+  README.md                   документация
   go.mod, go.sum              module github.com/TsuranKirill/llms (только x/crypto и x/sys)
   cmd\
     llmsd\                    фоновый веб-демон (http://127.0.0.1:17840)
@@ -33,7 +33,7 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
     web\                      HTTP/SSE API, CSRF-защита и встроенный светлый SPA (static/*)
     cli\                      единый CLI (daemon.go + run.go)
     profiles\                 каталог моделей
-  image\                      Dockerfile (Niko1221/Strata v0.2.30), model.json, qwen4-gsq-dflash2.json, monitoring\
+  image\                      multi-stage Dockerfile (Niko1221/Strata v0.2.33), model.json, qwen4-gsq-dflash2.json, monitoring\
   scripts\                    start-llms.bat/.ps1, stop-llms.bat/.ps1, status-llms.bat/.ps1, start-hidden.vbs, install-autostart.ps1
   benchmarks\                 зафиксированные замеры GPU
   llmsd.exe, llms-cli.exe     собранные локальные бинарники (в .gitignore)
@@ -52,8 +52,8 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
 | Настройки и ключ Vast | `vast\vast.config.json` (секрет, в `.gitignore`) |
 | Настройки, ключ QuickPod и UUID шаблона | `quickpod\quickpod.config.json` (секрет, в `.gitignore`) |
 | Шаблон QuickPod | console.quickpod.io -> Templates; образ `ghcr.io/tsurankirill/llms:latest`, mode docker, `-p 22:22` |
-| Образ контейнера | `ghcr.io/tsurankirill/llms:latest`, собирается из `main` workflow `image.yml` (официальный `Niko1221/Strata v0.2.30`) |
-| Профили моделей и манифесты | `internal\profiles\profiles.go`, `image\model.json`, `image\qwen4-gsq-dflash2.json` |
+| Образ контейнера | `ghcr.io/tsurankirill/llms:latest`, собирается из `main` workflow `image.yml` (multi-stage `ubuntu:24.04`, официальный `Niko1221/Strata v0.2.33`) |
+| Профили моделей и пороги железа | `internal\profiles\profiles.go`, `image\model.json`, `image\qwen4-gsq-dflash2.json` (`Qwen4`: ≥30 ГБ RAM / ≥90 ГБ диск Vast; `SC117`: ≥62 ГБ RAM / ≥150 ГБ диск) |
 | Движок и сборка образа | `image\Dockerfile`, `cmd\llmd\main.go` |
 | Мониторинг (Prometheus/Loki/Alloy/Grafana) | `cmd\llmd\exporter.go`, `cmd\llmd\dashboards.go`, `cmd\llmd\testdata\strata-metrics*.json`, `image\monitoring\` |
 | Декларация облаков и провайдеров | `internal\app\cloud.go` (`CloudSpec`), `internal\app\provider.go` (`Provider`), `internal\app\hub.go` (`Hub`) |

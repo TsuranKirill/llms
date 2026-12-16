@@ -102,6 +102,8 @@ type ModelInfo struct {
 	Label       string   `json:"label"`
 	Context     int      `json:"context"`
 	DownloadGB  float64  `json:"download_gb"`
+	MinRAMGB    float64  `json:"min_ram_gb"`
+	DiskGB      int      `json:"disk_gb"`
 	Vision      bool     `json:"vision"`
 	Reasoning   []string `json:"reasoning"`
 	Description string   `json:"description"`
@@ -369,9 +371,6 @@ func (h *Hub) SetOnClose(fn func()) {
 	h.mu.Lock()
 	h.onCloseFn = fn
 	h.mu.Unlock()
-	for _, c := range h.panels {
-		c.OnClose = fn
-	}
 }
 
 func (h *Hub) Panel(cloud Cloud) (*Core, error) {
@@ -561,6 +560,8 @@ func modelCatalog() []ModelInfo {
 			Label:       p.Title,
 			Context:     262144,
 			DownloadGB:  p.DownloadGB,
+			MinRAMGB:    p.MinRAMGB,
+			DiskGB:      p.DiskGB,
 			Vision:      p.Images,
 			Reasoning:   p.Reasoning,
 			Description: desc,

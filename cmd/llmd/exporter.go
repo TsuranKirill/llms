@@ -191,17 +191,13 @@ type engineStats struct {
 		TokS *float64 `json:"tok_s"`
 	} `json:"hardware"`
 	Totals struct { // since the engine started
-		Requests     float64 `json:"requests"`
-		Prompt       float64 `json:"prompt_tokens"`
-		Reused       float64 `json:"reused"`
-		Output       float64 `json:"output_tokens"`
-		PromptMs     float64 `json:"prompt_ms"`
-		Offered      float64 `json:"drafts_offered"`
-		Accepted     float64 `json:"drafts_accepted"`
-		DraftsByKind map[string]struct {
-			Offered  float64 `json:"offered"`
-			Accepted float64 `json:"accepted"`
-		} `json:"drafts_by_kind"`
+		Requests float64 `json:"requests"`
+		Prompt   float64 `json:"prompt_tokens"`
+		Reused   float64 `json:"reused"`
+		Output   float64 `json:"output_tokens"`
+		PromptMs float64 `json:"prompt_ms"`
+		Offered  float64 `json:"drafts_offered"`
+		Accepted float64 `json:"drafts_accepted"`
 	} `json:"totals"`
 	Requests []finishedRequest `json:"requests"`
 }
@@ -420,21 +416,6 @@ func engineMetrics(b *strings.Builder, s engineStats, answers *requestLog) {
 	counterLine(b, "llm_prompt_seconds_total", s.Totals.PromptMs/1000)
 	counterLine(b, "llm_drafts_offered_total", s.Totals.Offered)
 	counterLine(b, "llm_drafts_accepted_total", s.Totals.Accepted)
-	if len(s.Totals.DraftsByKind) > 0 {
-		kinds := make([]string, 0, len(s.Totals.DraftsByKind))
-		for k := range s.Totals.DraftsByKind {
-			kinds = append(kinds, k)
-		}
-		sort.Strings(kinds)
-		b.WriteString("# TYPE llm_drafts_by_kind_offered_total counter\n")
-		for _, k := range kinds {
-			fmt.Fprintf(b, "llm_drafts_by_kind_offered_total{kind=%q} %g\n", k, s.Totals.DraftsByKind[k].Offered)
-		}
-		b.WriteString("# TYPE llm_drafts_by_kind_accepted_total counter\n")
-		for _, k := range kinds {
-			fmt.Fprintf(b, "llm_drafts_by_kind_accepted_total{kind=%q} %g\n", k, s.Totals.DraftsByKind[k].Accepted)
-		}
-	}
 
 	t := answers.add(s)
 	counterLine(b, "llm_request_seconds_total", t.seconds)

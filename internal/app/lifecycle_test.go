@@ -114,7 +114,7 @@ func TestBusyOfferRequiresAnotherSelection(t *testing.T) {
 		if choices == 2 && d.Notice == "" {
 			t.Error("busy notice missing")
 		}
-		return d.Rows(AllGPUs)[choices-1], true, nil
+		return d.List.Offers[choices-1], true, nil
 	}
 	c.Up()
 	if choices != 2 || len(rig.fake.rented) != 1 || rig.fake.rented[0]["offers_id"] != float64(101) {
@@ -218,7 +218,7 @@ func TestVastUpAndDownThroughSSH(t *testing.T) {
 			if err != nil {
 				return Offer{}, false, err
 			}
-			return d.Rows(AllGPUs)[0], true, nil
+			return d.List.Offers[0], true, nil
 		}
 		return c
 	}

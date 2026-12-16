@@ -392,22 +392,36 @@
   $("offerGPU").addEventListener("change", renderOffers);
   $("offerSort").addEventListener("change", renderOffers);
 
-  // Rent Modal (allows picking any model and staying on the market tab to launch multiple GPUs in parallel)
+  // Rent Modal (allows picking any compatible model and staying on the market tab to launch multiple GPUs in parallel)
   function openRentModal(offer) {
     const models = state.status?.models || [];
     const currentModel = $("offerModel").value;
-    state.pendingRent = { offer, model: currentModel };
-    const modelOptions = models.map((m) =>
-      `<option value="${esc(m.id)}" ${m.id === currentModel ? "selected" : ""}>${esc(m.label)} · ${esc(m.id)} (${m.download_gb} ГБ${m.vision ? ", Vision" : ""})</option>`
-    ).join("");
+    const isCompat = (m) => {
+      const minRam = m.min_ram_gb || 0;
+      const minDisk = offer.cloud === "quickpod" ? Math.max(m.disk_gb || 0, 150) : (m.disk_gb || 0);
+      if (minRam > 0 && offer.ram_gb < minRam) return `нужно ≥${minRam} ГБ RAM`;
+      if (minDisk > 0 && offer.free_disk_gb < minDisk) return `нужно ≥${minDisk} ГБ диска`;
+      return "";
+    };
+    let selectedModel = currentModel;
+    const currentInfo = models.find((m) => m.id === currentModel);
+    if (currentInfo && isCompat(currentInfo)) {
+      const firstOk = models.find((m) => !isCompat(m));
+      if (firstOk) selectedModel = firstOk.id;
+    }
+    state.pendingRent = { offer, model: selectedModel };
+    const modelOptions = models.map((m) => {
+      const why = isCompat(m);
+      return `<option value="${esc(m.id)}" ${m.id === selectedModel ? "selected" : ""} ${why ? "disabled" : ""}>${esc(m.label)} · ${esc(m.id)} (${m.download_gb} ГБ${m.vision ? ", Vision" : ""}${why ? " · " + esc(why) : ""})</option>`;
+    }).join("");
     $("rentModalBody").innerHTML = `
       <div>Облако: <span class="pill pill-${esc(offer.cloud)}">${esc(offer.cloud_name)}</span></div>
       <label class="field">
         <span>Модель для запуска на этом сервере</span>
-        <select id="rentModalModel">${modelOptions || `<option value="${esc(currentModel)}">${esc(currentModel)}</option>`}</select>
+        <select id="rentModalModel">${modelOptions || `<option value="${esc(selectedModel)}">${esc(selectedModel)}</option>`}</select>
       </label>
       <div>Сервер: <strong>${esc(offer.gpu)}</strong> (${esc(offer.geo)}, #${esc(offer.id)})</div>
-      <div>CPU / RAM: ${esc(offer.cpu)} · ${offer.threads} потоков · ${Math.round(offer.ram_gb)} ${esc(offer.ram_unit)}</div>
+      <div>CPU / RAM / Диск: ${esc(offer.cpu)} · ${offer.threads} потоков · ${Math.round(offer.ram_gb)} ${esc(offer.ram_unit)} · ${Math.round(offer.free_disk_gb)} ГБ</div>
       <div class="status-msg">
         Аренда: <strong class="mono">${fmtRUB1(offer.dph_rub)}/ч</strong> ·
         Скачивание: <strong class="mono">≈ ${fmtRUB(offer.download_rub)}</strong>

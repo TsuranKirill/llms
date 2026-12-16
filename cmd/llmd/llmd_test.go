@@ -87,15 +87,22 @@ func TestMachineChecks(t *testing.T) {
 	if n := cpuLimit(good); n != 15 {
 		t.Errorf("cpu quota 15.36 -> 15 CPUs, got %d", n)
 	}
-	if err := checkMachine(filepath.Join(good, "cpuinfo"), good, ""); err != nil {
+	if err := checkMachine(filepath.Join(good, "cpuinfo"), good, "", profiles.Requirements(profiles.Default).ContainerMinRAMGiB); err != nil {
 		t.Errorf("the tested host must pass: %v", err)
 	}
 	small := cgroup(t, map[string]string{"memory.max": "34359738368\n", "cpuinfo": "flags : avx avx2\n"})
-	if err := checkMachine(filepath.Join(small, "cpuinfo"), small, ""); err == nil || !strings.Contains(err.Error(), "мало памяти") {
-		t.Errorf("32 GiB must be refused, got %v", err)
+	if err := checkMachine(filepath.Join(small, "cpuinfo"), small, "", profiles.Requirements(profiles.Default).ContainerMinRAMGiB); err == nil || !strings.Contains(err.Error(), "мало памяти") {
+		t.Errorf("32 GiB must be refused for SC117, got %v", err)
+	}
+	if err := checkMachine(filepath.Join(small, "cpuinfo"), small, "", profiles.Requirements(profiles.GSQDFlash2).ContainerMinRAMGiB); err != nil {
+		t.Errorf("32 GiB must pass for Qwen4, got %v", err)
+	}
+	tiny := cgroup(t, map[string]string{"memory.max": "25769803776\n", "cpuinfo": "flags : avx avx2\n"})
+	if err := checkMachine(filepath.Join(tiny, "cpuinfo"), tiny, "", profiles.Requirements(profiles.GSQDFlash2).ContainerMinRAMGiB); err == nil || !strings.Contains(err.Error(), "мало памяти") {
+		t.Errorf("24 GiB must be refused for Qwen4, got %v", err)
 	}
 	host := cgroup(t, map[string]string{"memory.max": "max\n", "cpuinfo": "flags : fpu sse avx\n", "meminfo": "MemTotal:       131072000 kB\n"})
-	if err := checkMachine(filepath.Join(host, "cpuinfo"), host, filepath.Join(host, "meminfo")); err == nil || !strings.Contains(err.Error(), "AVX2") {
+	if err := checkMachine(filepath.Join(host, "cpuinfo"), host, filepath.Join(host, "meminfo"), profiles.Requirements(profiles.Default).ContainerMinRAMGiB); err == nil || !strings.Contains(err.Error(), "AVX2") {
 		t.Errorf("a CPU without AVX2 must be refused, got %v", err)
 	}
 	if got := memoryLimit(host, filepath.Join(host, "meminfo")); got != 131072000*1024 {
@@ -202,8 +209,31 @@ func TestEngineConfig(t *testing.T) {
 	}
 }
 
+func TestParseRTX30ExactGPU(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		csv  string
+		want bool
+	}{
+		{"RTX 3090 24 GiB", "8.6, 24576\n", true},
+		{"RTX A5000 24 GiB", "8.6, 24564\n", true},
+		{"RTX A6000 48 GiB", "8.6, 49140\n", true},
+		{"RTX 3060 12 GiB", "8.6, 12288\n", false},
+		{"RTX 4090 24 GiB", "8.9, 24564\n", false},
+		{"RTX 5090 32 GiB", "12.0, 32607\n", false},
+		{"two RTX 3090", "8.6, 24576\n8.6, 24576\n", false},
+		{"empty", "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := parseRTX30ExactGPU(tc.csv); got != tc.want {
+				t.Fatalf("parseRTX30ExactGPU(%q) = %v, want %v", tc.csv, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestMetrics(t *testing.T) {
-	raw, err := os.ReadFile("testdata/strata-metrics.json") // GET /metrics of engine 0.1.39, saved by the RTX 3090 test
+	raw, err := os.ReadFile("testdata/strata-metrics-0.1.83.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -227,13 +257,14 @@ func TestMetrics(t *testing.T) {
 		"llm_container_memory_limit_bytes 6.4647856128e+10\n", "llm_container_memory_programs_bytes 147\n", "llm_container_memory_file_cache_bytes 460\n",
 		"llm_container_oom_kills_total 2\n", "llm_container_cpu_seconds_total 2.5\n", "llm_container_cpu_limit_cores 15.36\n",
 		"llm_container_disk_read_bytes_total 105\n", "llm_container_disk_written_bytes_total 11\n",
-		"llm_context_tokens 262144\n", "llm_expert_cache_mib 15582\n", "llm_requests_processing 0\n", "llm_requests_total 1\n",
-		"llm_output_tokens_total 2\n", "llm_request_seconds_total 0.3\n", "llm_request_output_tokens_total 2\n", "llm_slots_total 1\n", "llm_drafts_accepted_total 3\n",
+		"llm_context_tokens 262144\n", "llm_expert_cache_mib 11548\n", "llm_requests_processing 0\n", "llm_requests_total 1\n",
+		"llm_output_tokens_total 412\n", "llm_request_seconds_total 2.2\n", "llm_request_output_tokens_total 412\n", "llm_slots_total 1\n", "llm_drafts_accepted_total 250\n",
 		"llm_finished_total{finish=\"stop\"} 1\n", "llm_finished_total{finish=\"length\"} 0\n",
 		"llm_live_tok_s 0\n", "llm_live_tok_s_per_request 0\n",
-		`llm_engine_info{model="sc117-abliterated-iq3_xxs",version="0.1.39",drafting="mtp",cvec="off"} 1` + "\n",
-		"llm_vision_enabled 0\n", "llm_cvec_enabled 0\n",
-		"llm_conversation_cache_bytes 0\n", "llm_conversation_cache_budget_bytes 0\n",
+		`llm_engine_info{model="qwen4-gsq-rco-iq3xxs-uncensored",version="0.1.83",drafting="dflash2",cvec="project:1-39"} 1` + "\n",
+		"llm_vision_enabled 1\n", "llm_cvec_enabled 1\n",
+		"llm_conversation_cache_bytes 1.073741824e+09\n", "llm_conversation_cache_parked 2\n",
+		"llm_last_request_decode_tok_s 221.5\n", "llm_last_request_first_token_seconds 0.275\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q", want)
@@ -268,44 +299,6 @@ func TestMetricsStrata0179(t *testing.T) {
 		"llm_last_request_draft_percent 50\n",
 		"llm_drafts_offered_total 490\n",
 		"llm_drafts_accepted_total 245\n",
-	} {
-		if !strings.Contains(out, want) {
-			t.Errorf("missing %q in:\n%s", want, out)
-		}
-	}
-}
-
-func TestMetricsStrata01752(t *testing.T) {
-	raw, err := os.ReadFile("testdata/strata-metrics-0.1.75.2.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var stats engineStats
-	if err := json.Unmarshal(raw, &stats); err != nil {
-		t.Fatal(err)
-	}
-	var finished requestLog
-	var b strings.Builder
-	engineMetrics(&b, stats, &finished)
-	out := b.String()
-	for _, want := range []string{
-		`llm_engine_info{model="qwen4-gsq-rco-iq3xxs-uncensored",version="0.1.75.2",drafting="dflash2",cvec="project:1-39"} 1` + "\n",
-		"llm_vision_enabled 1\n",
-		"llm_cvec_enabled 1\n",
-		"llm_expert_cache_mib 11548\n",
-		"llm_vram_free_mib 5667\n",
-		"llm_conversation_cache_bytes 5.59062268e+08\n",
-		"llm_conversation_cache_parked 4\n",
-		"llm_conversation_cache_parks_total 60\n",
-		"llm_conversation_cache_restores_total 2\n",
-		"llm_conversation_cache_evictions_total 54\n",
-		`llm_drafts_by_kind_offered_total{kind="dflash2"} 21510` + "\n",
-		`llm_drafts_by_kind_accepted_total{kind="dflash2"} 12191` + "\n",
-		`llm_drafts_by_kind_offered_total{kind="lookup"} 6417` + "\n",
-		`llm_drafts_by_kind_accepted_total{kind="lookup"} 3935` + "\n",
-		`llm_drafts_by_kind_offered_total{kind="mtp"} 0` + "\n",
-		`llm_finished_total{finish="stop"} 2` + "\n",
-		`llm_finished_total{finish="length"} 1` + "\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in:\n%s", want, out)
@@ -351,7 +344,7 @@ func TestDashboards(t *testing.T) {
 }
 
 // TestDashboardMetricsContract guarantees every llm_* metric queried in Grafana dashboards is emitted by exporter.go
-// (against both legacy Strata 0.1.39 and current Strata 0.1.75.2 fixtures) and that monitoring configs stay aligned.
+// (against official Strata 0.1.83 and 0.1.79 fixtures) and that monitoring configs stay aligned.
 func TestDashboardMetricsContract(t *testing.T) {
 	boards := dashboards()
 	metricRe := regexp.MustCompile(`\bllm_[a-z0-9_]+\b`)
@@ -386,18 +379,14 @@ func TestDashboardMetricsContract(t *testing.T) {
 		return b.String()
 	}
 
-	officialOut := renderAll("testdata/strata-metrics-0.1.79.json")
-	modernOut := renderAll("testdata/strata-metrics-0.1.75.2.json")
-	legacyOut := renderAll("testdata/strata-metrics.json")
+	currentOut := renderAll("testdata/strata-metrics-0.1.83.json")
+	prevOut := renderAll("testdata/strata-metrics-0.1.79.json")
 	for metric := range queried {
-		if !strings.Contains(modernOut, "# TYPE "+metric+" ") {
-			t.Errorf("dashboard queries %q, but exporter did not emit it for Strata 0.1.75.2", metric)
+		if !strings.Contains(currentOut, "# TYPE "+metric+" ") {
+			t.Errorf("dashboard queries %q, but exporter did not emit it for official Strata 0.1.83", metric)
 		}
-		if !strings.HasPrefix(metric, "llm_drafts_by_kind_") && !strings.Contains(officialOut, "# TYPE "+metric+" ") {
+		if !strings.Contains(prevOut, "# TYPE "+metric+" ") {
 			t.Errorf("dashboard queries %q, but exporter did not emit it for official Strata 0.1.79", metric)
-		}
-		if !strings.HasPrefix(metric, "llm_drafts_by_kind_") && !strings.Contains(legacyOut, "# TYPE "+metric+" ") {
-			t.Errorf("dashboard queries %q, but exporter broke backward compatibility on Strata 0.1.39", metric)
 		}
 	}
 
@@ -421,10 +410,10 @@ func TestDashboardMetricsContract(t *testing.T) {
 		}
 	}
 
-	// Verify Loki request panel filter matches Strata 0.1.75.2 engine.log format.
-	const sample01752Log = "strata serve: prompt 873 tokens = 0 reused + 873 read in 383 ms (2277.6 tok/s), 674 generated in 1077 ms (625.7 tok/s), drafts accepted 634 of 803, 1 checkpoints"
-	if !strings.Contains(string(boards["llm-logs.json"]), `strata serve: prompt`) || !strings.Contains(sample01752Log, "strata serve: prompt") {
-		t.Fatal("llm-logs.json request filter does not match Strata 0.1.75.2 engine.log format")
+	// Verify Loki request panel filter matches Strata engine.log format.
+	const sampleLog = "strata serve: prompt 873 tokens = 0 reused + 873 read in 383 ms (2277.6 tok/s), 674 generated in 1077 ms (625.7 tok/s), drafts accepted 634 of 803, 1 checkpoints"
+	if !strings.Contains(string(boards["llm-logs.json"]), `strata serve: prompt`) || !strings.Contains(sampleLog, "strata serve: prompt") {
+		t.Fatal("llm-logs.json request filter does not match Strata engine.log format")
 	}
 }
 
@@ -646,10 +635,15 @@ func TestDockerfileAndModelContract(t *testing.T) {
 	}
 	df := string(rawDocker)
 	for _, want := range []string{
+		"FROM nvidia/cuda:13.0.0-devel-ubuntu24.04 AS strata-build",
+		"FROM ubuntu:24.04 AS runtime",
+		"NVIDIA_VISIBLE_DEVICES=all",
+		"NVIDIA_DRIVER_CAPABILITIES=compute,utility",
 		"ARG STRATA_REPO=https://github.com/Niko1221/Strata",
-		"ARG STRATA_COMMIT=68d642db54d4e41054f74ff09d9d173dbcaa446d",
+		"ARG STRATA_COMMIT=4f07a6b1821ddb9f367ed113d68341d7761b1ceb",
 		"ARG CUDA_ARCHITECTURES=86;89;120",
-		"-r terminal/requirements.txt -r terminal/requirements-build.txt",
+		"-r terminal/requirements-build.txt",
+		"-r terminal/requirements.txt",
 		"cmake -G Ninja -S engine -B build",
 		"-DSTRATA_ENABLE_CUDA=ON",
 		"-DSTRATA_PORTABLE=ON",
@@ -657,9 +651,11 @@ func TestDockerfileAndModelContract(t *testing.T) {
 		"-DSTRATA_BUILD_INKLING=OFF",
 		"-DSTRATA_GEOMETRY=q4_lite -DSTRATA_WINDOW_MAX_T=64",
 		"-DSTRATA_VISION_CUDA=OFF",
+		"tools/packaging/collect_libs.py",
 		"/opt/strata/bin/strata",
 		"/opt/strata/bin/qwen4/strata",
 		"/opt/strata/bin/strata-vision",
+		"/opt/strata/lib",
 		"COPY image/model.json /opt/llm/model.json",
 		"CMD [\"/usr/local/bin/llmd\"]",
 	} {

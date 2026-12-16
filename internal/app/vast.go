@@ -16,6 +16,8 @@ import (
 	"time"
 
 	"golang.org/x/crypto/ssh"
+
+	"github.com/TsuranKirill/llms/internal/profiles"
 )
 
 const VastLabel = "llms-vast"
@@ -126,10 +128,12 @@ func (v *Vast) SSHAddress(p Pod) (string, error) {
 func (v *Vast) Offers(ctx context.Context) ([]Offer, error) {
 	gte := func(n any) map[string]any { return map[string]any{"gte": n} }
 	eq := func(n any) map[string]any { return map[string]any{"eq": n} }
+	minDisk := profiles.MinOfferDiskGB()
+	minRAMMB := int(profiles.MinOfferRAMGB() * 1000)
 	query := map[string]any{
-		"type": "on-demand", "limit": 500, "allocated_storage": diskGB, "order": [][]string{{"dph_total", "asc"}},
-		"num_gpus": eq(1), "rentable": eq(true), "rented": eq(false), "disk_space": gte(diskGB),
-		"gpu_ram": gte(24*1024 - 64), "cpu_ram": gte(64000), "cpu_cores_effective": gte(16), "cuda_max_good": gte(13),
+		"type": "on-demand", "limit": 500, "allocated_storage": minDisk, "order": [][]string{{"dph_total", "asc"}},
+		"num_gpus": eq(1), "rentable": eq(true), "rented": eq(false), "disk_space": gte(minDisk),
+		"gpu_ram": gte(24*1024 - 64), "cpu_ram": gte(minRAMMB), "cpu_cores_effective": gte(16), "cuda_max_good": gte(13),
 		"compute_cap": map[string]any{"in": []int{860, 870, 890, 1200}}, "inet_down": gte(300), "reliability": gte(.90), "direct_port_count": gte(1),
 	}
 	var r struct {
@@ -316,7 +320,7 @@ func (v *Vast) Rent(ctx context.Context, o Offer, opts RentOptions) (string, err
 	body := map[string]any{
 		"image":          defaultImage,
 		"label":          label,
-		"disk":           diskGB,
+		"disk":           profiles.Requirements(o.Model).DiskGB,
 		"runtype":        "ssh_direc ssh_proxy",
 		"env":            "-e PUBKEY_B64=" + opts.PublicKeyB64 + env,
 		"target_state":   "running",
