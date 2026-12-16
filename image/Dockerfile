@@ -15,10 +15,18 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /llmd ./cmd/llmd
 
 FROM nvidia/cuda:13.0.0-devel-ubuntu24.04 AS strata-build
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 LANG=C.UTF-8
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential ca-certificates curl git libatomic1 libgomp1 libnuma1 \
-        python3 python3-pip python3-venv \
-    && rm -rf /var/lib/apt/lists/*
+RUN set -eu; \
+    for attempt in 1 2 3; do \
+      rm -rf /var/lib/apt/lists/*; \
+      if apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends --fix-missing \
+          build-essential ca-certificates curl git libatomic1 libgomp1 libnuma1 \
+          python3 python3-pip python3-venv; then \
+        break; \
+      fi; \
+      [ "$attempt" -lt 3 ] || exit 1; \
+      sleep 10; \
+    done; \
+    rm -rf /var/lib/apt/lists/*
 
 # The engine is compiled here the way Strata's own Dockerfile.src does it: docker build has no GPU, so the CUDA
 # architectures are fixed (a fat binary with a cubin per arch: RTX 30 = 86, RTX 40 = 89, RTX 50 = 120).
@@ -73,9 +81,17 @@ RUN set -eu; \
 FROM ubuntu:24.04 AS runtime
 ENV DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 LANG=C.UTF-8 \
     NVIDIA_VISIBLE_DEVICES=all NVIDIA_DRIVER_CAPABILITIES=compute,utility
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates curl libatomic1 libgomp1 libnuma1 openssh-server procps python3 unzip zlib1g \
-    && rm -rf /var/lib/apt/lists/*
+RUN set -eu; \
+    for attempt in 1 2 3; do \
+      rm -rf /var/lib/apt/lists/*; \
+      if apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends --fix-missing \
+          ca-certificates curl libatomic1 libgomp1 libnuma1 openssh-server procps python3 unzip zlib1g; then \
+        break; \
+      fi; \
+      [ "$attempt" -lt 3 ] || exit 1; \
+      sleep 10; \
+    done; \
+    rm -rf /var/lib/apt/lists/*
 
 COPY --from=strata-build /opt/strata /opt/strata
 

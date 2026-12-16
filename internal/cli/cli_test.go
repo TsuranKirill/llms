@@ -179,8 +179,13 @@ func TestCLIDaemonBridgeAndCommands(t *testing.T) {
 	vastPanel.OnCopy = func(text string) error { copiedText = text; return nil }
 	vastPanel.OnOpen = func(target string) error { openedTarget = target; return nil }
 
-	closed := false
-	srv, err := web.NewServer(hub, "127.0.0.1:0", func() { closed = true })
+	closed := make(chan struct{}, 1)
+	srv, err := web.NewServer(hub, "127.0.0.1:0", func() {
+		select {
+		case closed <- struct{}{}:
+		default:
+		}
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -281,8 +286,9 @@ func TestCLIDaemonBridgeAndCommands(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("stop failed: code=%d err=%s", code, errStr)
 	}
-	time.Sleep(150 * time.Millisecond)
-	if !closed {
+	select {
+	case <-closed:
+	case <-time.After(3 * time.Second):
 		t.Fatal("expected stop command to trigger daemon shutdown")
 	}
 }
