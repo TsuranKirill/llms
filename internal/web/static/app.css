@@ -121,7 +121,7 @@ button.metric-chip:hover { border-color: var(--primary); background: #eff6ff; }
 .router-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .router-models { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
 
-.servers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+.servers-grid { display: flex; flex-direction: column; gap: 12px; }
 .server-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px;
   display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm);
