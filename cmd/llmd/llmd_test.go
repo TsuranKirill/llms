@@ -222,7 +222,7 @@ func TestEngineConfig(t *testing.T) {
 	if cfg24["exe"] != "/opt/strata/bin/strata-nemochonk" || cfg24["arch"] != "nemochonk" || cfg24["reasoning_effort"] != "high" {
 		t.Fatalf("unexpected Mistral 5 config: %#v", cfg24)
 	}
-	if filepath.ToSlash(fmt.Sprint(cfg24["tokenizer"])) != "/opt/llm/data/mistral5-nano-95b-ultra/tokenizer" {
+	if filepath.ToSlash(fmt.Sprint(cfg24["tokenizer"])) != "/opt/llm/data/mistral5-nano-95b-ultra/strata-tokenizer" {
 		t.Fatalf("unexpected Mistral 5 tokenizer dir: %v", cfg24["tokenizer"])
 	}
 	if cfg24["nemochonk_vision_device"] != "cpu" || filepath.ToSlash(fmt.Sprint(cfg24["nemochonk_vision"])) != "/opt/llm/data/model/NemoChonk-Nano-95B-A7B-Vision.strata" || cfg24["nemochonk_vision_ram_gib"] != 1.62 {
@@ -692,6 +692,13 @@ func TestManifestsAndEngine(t *testing.T) {
 				cfg := engineConfig(m, 16, 64)
 				if cfg["arch"] != "nemochonk" || cfg["exe"] != strataDir+"/bin/strata-nemochonk" || cfg["model_name"] != m.Name {
 					t.Fatalf("unexpected Mistral 5 engine config: %#v", cfg)
+				}
+				if cfg["tokenizer"] != m.strataTokenizerDir() || cfg["tokenizer"] == m.tokenizerDir() {
+					t.Fatalf("Mistral 5 cfg[tokenizer] must be separate strataTokenizerDir (not HF tokenizerDir): got %v", cfg["tokenizer"])
+				}
+				nSteps := filepath.ToSlash(fmt.Sprint(nemochonkPrep(m)))
+				if !strings.Contains(nSteps, "tools/nemochonk_tokenizer.py") || !strings.Contains(nSteps, filepath.ToSlash(m.strataTokenizerDir())) {
+					t.Fatalf("unexpected Mistral 5 prep steps: %s", nSteps)
 				}
 				sampling, ok := cfg["sampling"].(map[string]any)
 				if !ok || sampling["temperature"] != mistralSamplingTemp || sampling["top_p"] != mistralSamplingTopP || sampling["min_p"] != mistralSamplingMinP || sampling["top_k"] != nil {

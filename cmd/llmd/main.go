@@ -74,6 +74,12 @@ func (m Model) modelDataDir() string { return filepath.Join(dataDir, m.Name) }
 
 func (m Model) tokenizerDir() string { return filepath.Join(m.modelDataDir(), "tokenizer") }
 
+// strataTokenizerDir holds Strata's converted vocab.json/merges.txt/tokenizer.json.
+// Never shares the HF tokenizer/ folder because nemochonk_tokenizer refuses to overwrite HF tokenizer.json.
+func (m Model) strataTokenizerDir() string {
+	return filepath.Join(m.modelDataDir(), "strata-tokenizer")
+}
+
 func (m Model) destPath(f File) string {
 	if strings.HasPrefix(f.Name, "tokenizer/") {
 		return filepath.Join(m.tokenizerDir(), filepath.Base(f.Name))
@@ -387,8 +393,7 @@ func prepareModel(m Model) error {
 	case profiles.IsQwen4(m.Name):
 		steps = qwen4Prep(m)
 	case profiles.IsNemochonk(m.Name):
-		// .strata v3.1 packs are pre-packed and run directly by strata-nemochonk without conversion.
-		return os.WriteFile(marker, []byte(m.Revision), 0600)
+		steps = nemochonkPrep(m)
 	default:
 		return fmt.Errorf("неподдерживаемая модель %q", m.Name)
 	}
@@ -415,6 +420,13 @@ func qwen4Prep(m Model) [][]string {
 	}
 }
 
+func nemochonkPrep(m Model) [][]string {
+	const python = strataDir + "/.venv/bin/python"
+	return [][]string{
+		{python, "tools/nemochonk_tokenizer.py", "--dir", m.tokenizerDir(), "--out", m.strataTokenizerDir()},
+	}
+}
+
 func conversationCacheArgs(memGiB, floorGiB float64) []string {
 	if mib := min(16384, int(memGiB-floorGiB)*1024); mib >= 4096 { // less holds barely one long conversation
 		return []string{"--conversation-cache-mib", strconv.Itoa(mib), "--conversation-cache-slots", "4"}
@@ -436,7 +448,7 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 	case profiles.IsNemochonk(m.Name):
 		cfg["exe"] = strataDir + "/bin/strata-nemochonk"
 		cfg["arch"] = "nemochonk"
-		cfg["tokenizer"] = m.tokenizerDir()
+		cfg["tokenizer"] = m.strataTokenizerDir()
 		cfg["reasoning_effort"] = "high"
 		// Official Mistral 5 Nano sampling contract (verified best in A/B: 3/3 AtCoder Hard, no penalties allowed by ncx).
 		cfg["sampling"] = map[string]any{
