@@ -236,7 +236,6 @@
         const instKey = srv.id || `slot-${srv.number}`;
         const menuKey = `${cloudId}:${instKey}`;
         const grafURL = `http://127.0.0.1:${srv.grafana_port}/d/llm-metrics`;
-        const geo = srv.geo || mach.geo || "";
         const vram = srv.vram_gib || mach.vram_gib || 0;
         const ram = srv.ram_gb || mach.ram_gb || 0;
         const prog = srv.progress || null;
@@ -278,13 +277,7 @@
           bodyHtml = `<div class="status-msg">${esc(srv.message || "Остановка сервера…")}</div>`;
         }
 
-        const menuMeta = [
-          srv.id ? `ID: ${srv.id}` : "",
-          geo,
-          `слот #${srv.number}`,
-        ].filter(Boolean).join(" · ");
-
-        activeCards.push(`
+        const activeCard = `
           <div class="server-card">
             <div class="server-top">
               <div class="server-title">
@@ -304,12 +297,12 @@
                   <button type="button" class="menu-item" data-remote-cloud="${cloudId}" data-remote-inst="${esc(instKey)}">Логи / SSH</button>
                   <button type="button" class="menu-item" data-reconn-cloud="${cloudId}" data-reconn-inst="${esc(instKey)}">Переподключить</button>
                   <button type="button" class="menu-item" data-copy="${esc(modelID)}" data-copy-label="ID модели">Копировать ID модели</button>
-                  <div class="menu-meta mono">${esc(menuMeta)}</div>
                 </div>
               </details>
             </div>
           </div>
-        `);
+        `;
+        activeCards.push(activeCard);
       });
     });
 

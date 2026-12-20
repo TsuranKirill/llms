@@ -170,10 +170,6 @@ button.metric-chip:hover { border-color: var(--primary); background: #eff6ff; }
   cursor: pointer; text-decoration: none; display: block;
 }
 .menu-item:hover { background: #f1f5f9; }
-.menu-meta {
-  margin-top: 4px; padding: 6px 10px 4px; border-top: 1px solid var(--border);
-  font-size: 11px; color: var(--muted); word-break: break-all;
-}
 
 .status-msg {
   padding: 8px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
