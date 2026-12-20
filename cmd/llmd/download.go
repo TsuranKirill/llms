@@ -62,7 +62,7 @@ func download(ctx context.Context, client *http.Client, url, path string, f File
 		go func() {
 			defer wg.Done()
 			for off := range offsets {
-				if err := chunk(ctx, client, url, out, off, min(off+chunkSize, f.Size), got); err != nil {
+				if err := chunk(ctx, client, url, out, off, min(off+chunkSize, f.Size), f.Size, got); err != nil {
 					once.Do(func() { failed = err; cancel() })
 					return
 				}
@@ -87,7 +87,7 @@ func download(ctx context.Context, client *http.Client, url, path string, f File
 }
 
 // chunk downloads bytes [from, to) and retries a failed or stalled request from where it stopped.
-func chunk(ctx context.Context, client *http.Client, url string, out io.WriterAt, from, to int64, got *atomic.Int64) error {
+func chunk(ctx context.Context, client *http.Client, url string, out io.WriterAt, from, to, totalSize int64, got *atomic.Int64) error {
 	var last error
 	for try := 0; try < chunkTries && from < to; try++ {
 		if try > 0 {
@@ -111,7 +111,8 @@ func chunk(ctx context.Context, client *http.Client, url string, out io.WriterAt
 				return 0, err
 			}
 			defer resp.Body.Close()
-			if resp.StatusCode != http.StatusPartialContent {
+			fullOK := resp.StatusCode == http.StatusOK && from == 0 && to == totalSize
+			if resp.StatusCode != http.StatusPartialContent && !fullOK {
 				return 0, fmt.Errorf("HTTP %d на запрос диапазона", resp.StatusCode)
 			}
 			return io.Copy(io.NewOffsetWriter(out, from), io.TeeReader(io.LimitReader(resp.Body, to-from), counter{got}))

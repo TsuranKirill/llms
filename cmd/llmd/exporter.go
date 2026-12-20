@@ -143,18 +143,46 @@ func containerMetrics(b *strings.Builder, dir string) {
 	counterLine(b, "llm_container_disk_written_bytes_total", written)
 }
 
+// flexBool unmarshals JSON booleans, numeric flags (0/1 as emitted by strata-nemochonk's "images": 1),
+// and string booleans ("true"/"false"/"1"/"0") without failing the metrics scrape.
+type flexBool bool
+
+func (f *flexBool) UnmarshalJSON(b []byte) error {
+	s := strings.TrimSpace(string(b))
+	switch s {
+	case "", "null", "false", "0", `"false"`, `"0"`, `"off"`, `"none"`:
+		*f = false
+		return nil
+	case "true", "1", `"true"`, `"1"`, `"on"`:
+		*f = true
+		return nil
+	}
+	if n, err := strconv.ParseFloat(strings.Trim(s, `"`), 64); err == nil {
+		*f = n != 0
+		return nil
+	}
+	return fmt.Errorf("invalid flexBool: %s", s)
+}
+
 // engineStats is the part of Strata's GET /metrics (JSON) the dashboards use.
 type engineStats struct {
 	Engine struct {
-		Model      string  `json:"model"`
-		Version    string  `json:"version"`
-		Drafting   string  `json:"drafting"`
-		Images     bool    `json:"images"`
-		CVec       any     `json:"cvec"` // 0 on older engines, "project:1-39" on 0.1.75+
-		MTPMax     float64 `json:"mtp_max"`
-		MaxContext float64 `json:"max_context"`
-		CacheMiB   float64 `json:"expert_cache_mib"`
-		FreeMiB    float64 `json:"vram_free_mib"`
+		Model      string   `json:"model"`
+		Version    string   `json:"version"`
+		Drafting   string   `json:"drafting"`
+		Images     flexBool `json:"images"`
+		MTP        flexBool `json:"mtp"`
+		CVec       any      `json:"cvec"` // 0 on older engines, "project:1-39" on 0.1.75+
+		MTPMax     float64  `json:"mtp_max"`
+		MaxContext float64  `json:"max_context"`
+		CacheMiB   float64  `json:"expert_cache_mib"`
+		FreeMiB    float64  `json:"vram_free_mib"`
+		Nemochonk  *struct {
+			Images   *flexBool `json:"images"`
+			Drafting struct {
+				On flexBool `json:"on"`
+			} `json:"drafting"`
+		} `json:"nemochonk"`
 	} `json:"engine"`
 	ConversationCache struct {
 		Enabled   bool    `json:"enabled"`
@@ -316,18 +344,25 @@ func engineMetrics(b *strings.Builder, s engineStats, answers *requestLog) {
 		return *p
 	}
 	drafting := strings.TrimSpace(s.Engine.Drafting)
+	if s.Engine.Nemochonk != nil && bool(s.Engine.Nemochonk.Drafting.On) && (drafting == "" || drafting == "off" || drafting == "none") {
+		drafting = "dmtp5"
+	}
 	if drafting == "" {
-		if s.Engine.MTPMax > 0 {
+		if s.Engine.MTPMax > 0 || bool(s.Engine.MTP) {
 			drafting = "mtp"
 		} else {
 			drafting = "none"
 		}
 	}
+	visionOn := bool(s.Engine.Images)
+	if !visionOn && s.Engine.Nemochonk != nil && s.Engine.Nemochonk.Images != nil {
+		visionOn = bool(*s.Engine.Nemochonk.Images)
+	}
 	cvecLabel, cvecOn := cvecState(s.Engine.CVec)
 	b.WriteString("# TYPE llm_engine_info gauge\n")
 	fmt.Fprintf(b, "llm_engine_info{model=%q,version=%q,drafting=%q,cvec=%q} 1\n",
 		s.Engine.Model, s.Engine.Version, drafting, cvecLabel)
-	gauge(b, "llm_vision_enabled", b2f(s.Engine.Images))
+	gauge(b, "llm_vision_enabled", b2f(visionOn))
 	gauge(b, "llm_cvec_enabled", b2f(cvecOn))
 	gauge(b, "llm_context_tokens", s.Engine.MaxContext)
 	gauge(b, "llm_expert_cache_mib", s.Engine.CacheMiB)

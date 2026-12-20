@@ -1,0 +1,116 @@
+{
+  "engine": {
+    "model": "mistral5-nano-95b-ultra",
+    "max_context": 262144,
+    "images": 1,
+    "gen": 1,
+    "version": "ncx-serve-0",
+    "engine": "ncx-serve-0",
+    "arch": "nemochonk",
+    "backend": "cuda",
+    "gpus": 1,
+    "blocks": 44,
+    "vocab": 262144,
+    "chunk": 2048,
+    "vram_experts": "4120/14336",
+    "expert_slots": 4120,
+    "experts": 14336,
+    "expert_cache_mib": 0,
+    "mtp": 0,
+    "prefix_cache": 1,
+    "drafting": "off",
+    "drafting_note": "",
+    "nemochonk": {
+      "gpus": 1,
+      "experts": {
+        "vram": 4120,
+        "total": 14336,
+        "vram_share": 0.287
+      },
+      "drafting": {
+        "on": false,
+        "acceptance": null,
+        "tokens_per_verify": null,
+        "drafts_accepted_total": 0,
+        "drafts_offered_total": 0,
+        "acceptance_total": null
+      },
+      "images": true,
+      "last_request": {
+        "expert_hits": 3292406,
+        "expert_lookups": 3905693,
+        "expert_hit_rate": 0.843,
+        "decode_tok_s": null,
+        "prefill_tok_s": null,
+        "spec_accept": null,
+        "tokens_per_verify": null
+      }
+    }
+  },
+  "live": {
+    "state": "idle",
+    "queued": 0,
+    "phase": null,
+    "prompt_tokens": null,
+    "prompt_read": null,
+    "prompt_total": null,
+    "generated": null,
+    "max_tokens": null,
+    "elapsed_s": null,
+    "tok_s": null,
+    "tok_s_mean": null,
+    "prefill_tok_s_mean": null,
+    "reused": null,
+    "tok_s_window_s": null
+  },
+  "requests": [
+    {
+      "id": "155e6b42b562",
+      "projection": null,
+      "time": 1797790753.7,
+      "duration_s": 175.3,
+      "finish": "stop",
+      "gen": 1,
+      "prompt_tokens": 117,
+      "reused": 0,
+      "output_tokens": 13936,
+      "first_engine_token_s": 0.519,
+      "prompt_total": 117,
+      "prompt_read": null,
+      "reasoning_recoveries": 0,
+      "reasoning_repeat_coverage": 0.0,
+      "engine_generated": 13920,
+      "prompt_ms": 680.0,
+      "decode_ms": 174565.12,
+      "decode_tok_s": 79.7,
+      "hit_rate": 0.843,
+      "drafts_offered": 0,
+      "drafts_accepted": 0
+    }
+  ],
+  "conversation_cache": {
+    "enabled": false,
+    "budget_mib": 0,
+    "parked": 0,
+    "bytes": 0,
+    "evictions": 0,
+    "parks": 0,
+    "restores": 0
+  },
+  "requests_kept": 1,
+  "totals": {
+    "since": 1797790500.0,
+    "requests": 1,
+    "prompt_tokens": 117,
+    "reused": 0,
+    "output_tokens": 13936,
+    "prompt_ms": 680.0,
+    "decode_ms": 174565.12,
+    "drafts_offered": 0,
+    "drafts_accepted": 0
+  },
+  "hardware": {
+    "tok_s": 0.0
+  },
+  "time": 1797790930.0
+}

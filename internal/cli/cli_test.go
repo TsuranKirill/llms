@@ -112,7 +112,7 @@ func TestCLIDaemonBridgeAndCommands(t *testing.T) {
 
 	engine := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		io.WriteString(w, `{"object":"list","data":[{"id":"sc117-abliterated-iq3_xxs"}]}`)
+		io.WriteString(w, `{"object":"list","data":[{"id":"qwen4-gsq-rco-iq3xxs-uncensored"}]}`)
 	}))
 	defer engine.Close()
 

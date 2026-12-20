@@ -187,6 +187,7 @@ func TestZCodeMigratesToSingleProvider(t *testing.T) {
 				"providerModelRules": [
 					{"providerId": "llms-vast", "modelId": "sc117-abliterated-iq3_xxs", "config": {"enabled": true}},
 					{"providerId": "llms-quickpod-2", "modelId": "sc117-abliterated-iq3_xxs", "config": {"enabled": true}},
+					{"providerId": "llms", "modelId": "sc117-abliterated-iq3_xxs", "config": {"enabled": true}},
 					{"modelId": "qwen4-gsq-rco-iq3xxs-uncensored", "config": {"enabled": true}}
 				]
 			},
@@ -206,9 +207,9 @@ func TestZCodeMigratesToSingleProvider(t *testing.T) {
 		if err != nil || string(again) != string(b) {
 			t.Fatal("sync not idempotent", err)
 		}
-		for _, legacy := range []string{"llms-vast", "llms-vast-2", "llms-quickpod", "llms-quickpod-2"} {
+		for _, legacy := range []string{"llms-vast", "llms-vast-2", "llms-quickpod", "llms-quickpod-2", "sc117-abliterated-iq3_xxs"} {
 			if strings.Contains(string(b), `"`+legacy+`"`) {
-				t.Fatalf("legacy provider %s still present after migration", legacy)
+				t.Fatalf("legacy provider or removed model %s still present after migration", legacy)
 			}
 		}
 		var oldDoc, newDoc map[string]any
@@ -237,7 +238,7 @@ func TestZCodeMigratesToSingleProvider(t *testing.T) {
 
 		for model, levels := range map[string][]string{
 			"qwen4-gsq-rco-iq3xxs-uncensored": {"none", "low", "high", "xhigh"},
-			"sc117-abliterated-iq3_xxs":       {"none", "low", "medium", "high"},
+			"mistral5-nano-95b-ultra":         {"none", "low", "high", "max"},
 		} {
 			count := 0
 			for _, row := range modelRows {
@@ -248,7 +249,7 @@ func TestZCodeMigratesToSingleProvider(t *testing.T) {
 				count++
 				cfg := r["config"].(map[string]any)
 				props := cfg["properties"].(map[string]any)
-				if props["contextWindow"] != float64(262144) || props["supportsToolCall"] != true || props["inputFormat"].(map[string]any)["supportsImage"] != (model == "qwen4-gsq-rco-iq3xxs-uncensored") {
+				if props["contextWindow"] != float64(262144) || props["supportsToolCall"] != true || props["inputFormat"].(map[string]any)["supportsImage"] != true {
 					t.Fatal("capabilities", model)
 				}
 				opts := cfg["optionSpecs"].(map[string]any)["reasoningLevel"].(map[string]any)["values"].([]any)
@@ -353,7 +354,7 @@ func TestUnknownRentalBlocksNextPurchase(t *testing.T) {
 	}
 }
 func TestNearOffersListEveryMismatch(t *testing.T) {
-	bad := Offer{ID: "test", Machine: 1, Provider: "quickpod", GPU: "RTX 3090", GPUs: 1, VRAMMiB: 24576, RAM: 31, Threads: 24, CPU: "EPYC", CUDA: 13, Inet: 82.5, FreeDisk: 500, DirectPorts: 5, Reliability: 95, Dph: .3}
+	bad := Offer{ID: "test", Machine: 1, Provider: "quickpod", GPU: "RTX 3090", GPUs: 1, VRAMMiB: 24576, RAM: 24, Threads: 24, CPU: "EPYC", CUDA: 13, Inet: 82.5, FreeDisk: 500, DirectPorts: 5, Reliability: 95, Dph: .3}
 	result := FilterOffers([]Offer{bad}, nil)
 	if len(result.Offers) != 0 || len(result.Nearest) != 1 || len(result.Nearest[0].Reasons) != 2 || !slices.Contains(result.Nearest[0].Reasons, "сеть < 300 Мбит/с") {
 		t.Fatal(result)

@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"net/http"
 	"os"
 	"os/exec"
@@ -34,29 +35,29 @@ const (
 	defaultSamplingTemp = 0.6
 	defaultSamplingTopP = 0.95
 	defaultSamplingTopK = 20
-	// default container RAM floor for SC117 (per-model floor comes from profiles.Requirements)
-	defaultMinRAMGiB = 58
-	// the MTP draft vocabulary (Strata's terminal/data/draft_vocab_<name>.bin): English, code and Cyrillic
+	mistralSamplingTemp = 1.0
+	mistralSamplingTopP = 1.0
+	mistralSamplingMinP = 0.005
+	// the DFlash 2 / MTP draft vocabulary (Strata's terminal/data/draft_vocab_<name>.bin): English, code and Cyrillic
 	draftVocab = "cyrillic"
-	// RAM kept for the engine and the page cache before any goes to the conversation cache
-	conversationRAMFloorGiB      = 56
+	// RAM kept for the Qwen4 engine and page cache before any goes to the conversation cache
 	qwen4ConversationRAMFloorGiB = 36
 )
 
 // Model is a profile manifest in /opt/llm/*.json: pinned Hugging Face files and the API model name.
 type Model struct {
-	Name          string `json:"name"`
-	Repo          string `json:"repo"`
-	Revision      string `json:"revision"`
-	Context       int    `json:"context"`
-	Parallel      int    `json:"parallel"`       // requests decoded at once, each with the whole context; more wait in the queue
-	Weights       File   `json:"weights"`        // GGUF shard 1: iq_pack source, native projections
-	PLE           File   `json:"ple"`            // GGUF shard 2: the PLE lookup table
-	MTP           File   `json:"mtp"`            // MTP draft layer
-	DraftModel    File   `json:"draft_model"`    // DFlash 2 drafter pack
-	ControlVector File   `json:"control_vector"` // optional uncensored control vector GGUF
-	MMProj        File   `json:"mmproj"`         // optional CPU vision mmproj GGUF
-	ExpertProfile File   `json:"expert_profile"` // optional prebuilt expert-profile binary
+	Name           string `json:"name"`
+	Repo           string `json:"repo"`
+	Revision       string `json:"revision"`
+	Context        int    `json:"context"`
+	Parallel       int    `json:"parallel"`                  // requests decoded at once, each with the whole context; more wait in the queue
+	Weights        File   `json:"weights"`                   // main model weights (GGUF or .strata pack)
+	PLE            File   `json:"ple,omitempty"`             // optional Qwen4 n-gram / PLE GGUF shard
+	DraftModel     File   `json:"draft_model,omitempty"`     // DFlash 2 drafter pack (Qwen4)
+	ControlVector  File   `json:"control_vector,omitempty"`  // optional uncensored control vector GGUF
+	MMProj         File   `json:"mmproj,omitempty"`          // optional CPU vision projector (GGUF or .strata Vision shard)
+	ExpertProfile  File   `json:"expert_profile,omitempty"`  // optional prebuilt expert-profile binary
+	TokenizerFiles []File `json:"tokenizer_files,omitempty"` // optional tokenizer directory files (e.g. Tekken v15 for NemoChonk)
 }
 
 type File struct {
@@ -69,13 +70,30 @@ type File struct {
 
 func (m Model) path(f File) string { return filepath.Join(dataDir, "model", filepath.Base(f.Name)) }
 
+func (m Model) modelDataDir() string { return filepath.Join(dataDir, m.Name) }
+
+func (m Model) tokenizerDir() string { return filepath.Join(m.modelDataDir(), "tokenizer") }
+
+func (m Model) destPath(f File) string {
+	if strings.HasPrefix(f.Name, "tokenizer/") {
+		return filepath.Join(m.tokenizerDir(), filepath.Base(f.Name))
+	}
+	return m.path(f)
+}
+
 func (m Model) fileURL(f File) string {
 	return "https://huggingface.co/" + cmp.Or(f.Repo, m.Repo) + "/resolve/" + cmp.Or(f.Revision, m.Revision) + "/" + f.Name
 }
 
+// files returns every pinned file declared in the manifest (used by manifest and upstream metadata tests).
 func (m Model) files() []File {
 	var list []File
-	for _, f := range []File{m.Weights, m.PLE, m.MTP, m.DraftModel, m.ControlVector, m.MMProj, m.ExpertProfile} {
+	for _, f := range []File{m.Weights, m.PLE, m.DraftModel, m.ControlVector, m.MMProj, m.ExpertProfile} {
+		if f.Name != "" {
+			list = append(list, f)
+		}
+	}
+	for _, f := range m.TokenizerFiles {
 		if f.Name != "" {
 			list = append(list, f)
 		}
@@ -106,7 +124,7 @@ func main() {
 		err = json.Unmarshal(raw, &model)
 	}
 	if err != nil {
-		fail(fmt.Errorf("model.json: %w", err))
+		fail(fmt.Errorf("манифест %s: %w", p.Manifest, err))
 	}
 	if selected != model.Name {
 		fail(fmt.Errorf("неизвестная модель %q", selected))
@@ -263,9 +281,6 @@ func startMonitoring() {
 // bringUp: check the machine, download and verify the model, prepare it for the engine, start the engine.
 func bringUp(m Model) error {
 	reqRAM := profiles.Requirements(m.Name).ContainerMinRAMGiB
-	if reqRAM <= 0 {
-		reqRAM = defaultMinRAMGiB
-	}
 	if err := checkMachine("/proc/cpuinfo", cgroupDir, "/proc/meminfo", reqRAM); err != nil {
 		return err
 	}
@@ -291,7 +306,7 @@ func bringUp(m Model) error {
 		}
 	}()
 	for _, f := range files {
-		if err := download(context.Background(), http.DefaultClient, m.fileURL(f), m.path(f), f, &got); err != nil {
+		if err := download(context.Background(), http.DefaultClient, m.fileURL(f), m.destPath(f), f, &got); err != nil {
 			close(stop)
 			return fmt.Errorf("скачивание %s: %w", filepath.Base(f.Name), err)
 		}
@@ -360,21 +375,22 @@ func bringUp(m Model) error {
 func prepareModel(m Model) error {
 	// Separate cache markers for each model and weight revision. Only a completed
 	// preparation may be reused after a container restart.
+	if err := os.MkdirAll(dataDir, 0o755); err != nil {
+		return err
+	}
 	marker := filepath.Join(dataDir, m.Name+"-"+m.Revision+".ready")
 	if _, err := os.Stat(marker); err == nil {
 		return nil
 	}
 	var steps [][]string
-	if profiles.IsQwen4(m.Name) {
+	switch {
+	case profiles.IsQwen4(m.Name):
 		steps = qwen4Prep(m)
-	} else {
-		const mtp = dataDir + "/mtp/rt"
-		const python = strataDir + "/.venv/bin/python"
-		steps = [][]string{
-			{python, "tools/mtp_rt.py", "--gguf", m.path(m.MTP), "--out", mtp},
-			{python, "tools/iq_pack.py", "--gguf", m.path(m.Weights), "--out", dataDir + "/pack"},
-			{"cp", "data/draft_vocab_" + draftVocab + ".bin", mtp + "/draft_vocab.bin"},
-		}
+	case profiles.IsNemochonk(m.Name):
+		// .strata v3.1 packs are pre-packed and run directly by strata-nemochonk without conversion.
+		return os.WriteFile(marker, []byte(m.Revision), 0600)
+	default:
+		return fmt.Errorf("неподдерживаемая модель %q", m.Name)
 	}
 	for _, argv := range steps {
 		cmd := exec.Command(argv[0], argv[1:]...)
@@ -388,12 +404,8 @@ func prepareModel(m Model) error {
 	return os.WriteFile(marker, []byte(m.Revision), 0600)
 }
 
-func qwen4DataDir(m Model) string {
-	return filepath.Join(dataDir, m.Name)
-}
-
 func qwen4Prep(m Model) [][]string {
-	dir := qwen4DataDir(m)
+	dir := m.modelDataDir()
 	trunk := dir + "/qwen4-trunk.gguf"
 	const python = strataDir + "/.venv/bin/python"
 	return [][]string{
@@ -410,9 +422,7 @@ func conversationCacheArgs(memGiB, floorGiB float64) []string {
 	return nil
 }
 
-// engineConfig is the configuration measured on RTX 3090, with the engine's own defaults for the prompt cache and the
-// repeat guard. `cpus` is the container's quota capped at the physical cores (hyper-threads add nothing to the expert
-// pool); the engine's default counts the host's cores, which halves the speed on a machine with a quota.
+// engineConfig builds the Strata serve.server JSON config tuned per model family and hardware.
 func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 	workers := strconv.Itoa(max(1, cpus-1))
 	cfg := map[string]any{
@@ -421,15 +431,34 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 		// a client that asks for more answer than the context has left (ZCode: up to 131072 tokens beside a 131K-token
 		// prompt) gets the answer shortened to the room left instead of a 400 that stops its turn
 		"fit_max_tokens": true,
-		// precise-coding sampling defaults for clients that omit sampling params (explicit request params always win)
-		"sampling": map[string]any{
-			"temperature": defaultSamplingTemp,
-			"top_p":       defaultSamplingTopP,
-			"top_k":       defaultSamplingTopK,
-		},
 	}
-	if profiles.IsQwen4(m.Name) {
-		dir := qwen4DataDir(m)
+	switch {
+	case profiles.IsNemochonk(m.Name):
+		cfg["exe"] = strataDir + "/bin/strata-nemochonk"
+		cfg["arch"] = "nemochonk"
+		cfg["tokenizer"] = m.tokenizerDir()
+		cfg["reasoning_effort"] = "high"
+		// Official Mistral 5 Nano sampling contract (verified best in A/B: 3/3 AtCoder Hard, no penalties allowed by ncx).
+		cfg["sampling"] = map[string]any{
+			"temperature": mistralSamplingTemp,
+			"top_p":       mistralSamplingTopP,
+			"min_p":       mistralSamplingMinP,
+		}
+		// Only flags with values: ncx's parser takes the next token as the value of every flag it knows, and Strata's
+		// serve appends --vision/--vision-mode/--ram-gib after these. The prefix cache (12 checkpoints) is on by default.
+		// No DMTP-5: ncx drafts only greedy requests (temperature 0), the official sampling above never uses it.
+		cfg["args"] = []string{
+			"--model", m.path(m.Weights),
+			"--ctx", strconv.Itoa(m.Context),
+		}
+		if m.MMProj.Name != "" {
+			cfg["nemochonk_vision"] = m.path(m.MMProj)
+			cfg["nemochonk_vision_device"] = "cpu"
+			// the CPU picture reader's weights sit in RAM: Strata keeps them out of the pinned expert budget (--ram-gib)
+			cfg["nemochonk_vision_ram_gib"] = math.Round(float64(m.MMProj.Size)/(1<<30)*100) / 100
+		}
+	default:
+		dir := m.modelDataDir()
 		trunk := dir + "/qwen4-trunk.gguf"
 		ple := m.PLE
 		if ple.Name == "" {
@@ -442,6 +471,11 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 		cfg["exe"] = strataDir + "/bin/qwen4/strata"
 		cfg["arch"] = "qwen4exp_q4_lite"
 		cfg["tokenizer"] = dir + "/qwen4-pack/tokenizer"
+		cfg["sampling"] = map[string]any{
+			"temperature": defaultSamplingTemp,
+			"top_p":       defaultSamplingTopP,
+			"top_k":       defaultSamplingTopK,
+		}
 		args := []string{
 			"--pack", dir + "/qwen4-pack", "--native", trunk,
 			"--ple-gguf", m.path(ple), "--expert-profile", profilePath,
@@ -466,21 +500,6 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 		}
 		args = append(args, conversationCacheArgs(memGiB, qwen4ConversationRAMFloorGiB)...)
 		cfg["args"] = args
-	} else {
-		pack := dataDir + "/pack"
-		args := []string{
-			"--pack", pack, "--native", m.path(m.Weights), "--ple-gguf", m.path(m.PLE),
-			"--expert-profile", strataTerminalDir + "/data/expert-profile.bin", "--expert-cache", "auto", "--prefill", "auto",
-			"--spec", "4", "--spec-min-p", "0.5", "--mtp", dataDir + "/mtp/rt",
-			"--max-context", strconv.Itoa(m.Context), "--kv", "int8", "--kv-resident", "32768",
-			// 700 MiB as in the ~110 tok/s setup (2048 before): ~800 more experts fit in VRAM
-			"--pool-workers", workers, "--vram-reserve-mib", "700",
-		}
-		// the conversation cache parks whole conversations in RAM: an agent and its subagents take turns in the one slot.
-		args = append(args, conversationCacheArgs(memGiB, conversationRAMFloorGiB)...)
-		cfg["exe"] = strataDir + "/bin/strata"
-		cfg["tokenizer"] = pack + "/tokenizer"
-		cfg["args"] = args
 	}
 	if m.Parallel > 1 {
 		cfg["parallel"] = m.Parallel
@@ -489,7 +508,7 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 }
 
 // rtx30ExactGPU reports whether the container sees exactly one NVIDIA sm_86 GPU with at least 20 GiB VRAM
-// (RTX 3090, 3090 Ti, RTX A5000/A6000), matching Strata v0.2.33's default STRATA_RTX30_Q4_EXACT=1 guard.
+// (RTX 3090, 3090 Ti, RTX A5000/A6000), matching Strata's default STRATA_RTX30_Q4_EXACT=1 guard.
 func rtx30ExactGPU() bool {
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()

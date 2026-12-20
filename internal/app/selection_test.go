@@ -38,16 +38,19 @@ func TestSelectionCancelAndRefreshRentNothing(t *testing.T) {
 
 func TestSelectionBenchmark(t *testing.T) {
 	o := goodOffer()
-	if !strings.Contains(Benchmark(o), "похожей машине") {
-		t.Fatalf("unexpected default benchmark: %q", Benchmark(o))
+	if !strings.Contains(Benchmark(o), "307") {
+		t.Fatalf("unexpected default (Qwen4) benchmark: %q", Benchmark(o))
+	}
+	o.Model = profiles.Mistral5Nano
+	if !strings.Contains(Benchmark(o), "80–84") {
+		t.Fatalf("unexpected Mistral 5 benchmark: %q", Benchmark(o))
+	}
+	o.GPU = "RTX 5090"
+	if !strings.Contains(Benchmark(o), "214") {
+		t.Fatalf("unexpected Mistral 5 RTX 5090 benchmark: %q", Benchmark(o))
 	}
 	o.Model = profiles.GSQDFlash2
-	if !strings.Contains(Benchmark(o), "363") {
-		t.Fatalf("unexpected qwen4 benchmark: %q", Benchmark(o))
-	}
-	o.Model = ""
-	o.GPU = "RTX 5090"
-	if Benchmark(o) != "не мерили" {
-		t.Fatal("unknown GPU must not promise speed")
+	if !strings.Contains(Benchmark(o), "замера нет") {
+		t.Fatalf("unknown GPU/model combo must not promise speed: %q", Benchmark(o))
 	}
 }

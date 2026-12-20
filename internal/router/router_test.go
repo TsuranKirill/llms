@@ -106,7 +106,7 @@ func TestRoutesByModel(t *testing.T) {
 
 	src := &staticSource{ups: []Upstream{
 		{Key: "vast/1", Cloud: "vast", Slot: 1, Model: "qwen4", Port: serverPort(t, srvA), Ready: true, DphRUB: 20},
-		{Key: "quickpod/1", Cloud: "quickpod", Slot: 1, Model: "sc117", Port: serverPort(t, srvB), Ready: true, DphRUB: 25},
+		{Key: "quickpod/1", Cloud: "quickpod", Slot: 1, Model: "mistral5", Port: serverPort(t, srvB), Ready: true, DphRUB: 25},
 	}}
 	rt := startTestRouter(t, src, "secret-router-key", nil)
 
@@ -117,11 +117,11 @@ func TestRoutesByModel(t *testing.T) {
 		t.Fatalf("qwen4 got status=%d body=%s", respA.StatusCode, rawA)
 	}
 
-	respB := postChat(t, rt.BaseURL(), "secret-router-key", `{"model":"sc117","messages":[{"role":"user","content":"hi"}]}`)
+	respB := postChat(t, rt.BaseURL(), "secret-router-key", `{"model":"mistral5","messages":[{"role":"user","content":"hi"}]}`)
 	rawB, _ := io.ReadAll(respB.Body)
 	respB.Body.Close()
 	if respB.StatusCode != http.StatusOK || string(rawB) != `{"server":"B"}` {
-		t.Fatalf("sc117 got status=%d body=%s", respB.StatusCode, rawB)
+		t.Fatalf("mistral5 got status=%d body=%s", respB.StatusCode, rawB)
 	}
 }
 
@@ -274,9 +274,9 @@ func TestFailoverOnDeadUpstream(t *testing.T) {
 func TestModelNotRunningAndModelsAggregate(t *testing.T) {
 	src := &staticSource{ups: []Upstream{
 		{Key: "vast/1", Model: "qwen4", Port: 18080, Ready: true},
-		{Key: "vast/2", Model: "sc117", Port: 18082, Ready: false},
+		{Key: "vast/2", Model: "mistral5", Port: 18082, Ready: false},
 	}}
-	known := func(id string) bool { return id == "qwen4" || id == "sc117" }
+	known := func(id string) bool { return id == "qwen4" || id == "mistral5" }
 	rt := startTestRouter(t, src, "k", known)
 
 	// /v1/models only lists ready models.
@@ -296,7 +296,7 @@ func TestModelNotRunningAndModelsAggregate(t *testing.T) {
 	}
 
 	// Known but not ready -> 503 mentioning active model.
-	resp503 := postChat(t, rt.BaseURL(), "k", `{"model":"sc117"}`)
+	resp503 := postChat(t, rt.BaseURL(), "k", `{"model":"mistral5"}`)
 	raw503, _ := io.ReadAll(resp503.Body)
 	resp503.Body.Close()
 	if resp503.StatusCode != http.StatusServiceUnavailable || !strings.Contains(string(raw503), "qwen4") {

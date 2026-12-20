@@ -17,7 +17,7 @@ import (
 const (
 	// Label marks the machines rented by this program (the pod's altname at QuickPod).
 	Label = "vast-llm"
-	// Model is the default name the engine answers to when LLMS_MODEL is unset (image/model.json).
+	// Model is the default name the engine answers to when LLMS_MODEL is unset.
 	Model = profiles.Default
 	// defaultImage is the container image published from image/ on main.
 	defaultImage = "ghcr.io/tsurankirill/llms:latest"

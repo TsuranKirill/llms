@@ -15,14 +15,12 @@ import (
 	"github.com/TsuranKirill/llms/internal/profiles"
 )
 
-// What the engine and the model need from a machine (measured on RTX 3090: 21.9 GiB of VRAM, ~46 GiB of RAM for
-// the engine with one request, ~78 GB of model files plus the prepared pack).
+// Shared hardware minimums and QuickPod template disk size (per-model RAM/disk floors live in internal/profiles).
 const (
 	diskGB     = 150
-	minRAMGB   = 62 // the experts (40 GiB) are pinned in RAM; below this the engine falls back to the much slower SSD path
-	minThreads = 16 // 8 physical cores: below that the answer slows down (4 cores: -15%, 2 cores: -38%)
+	minThreads = 16 // 8 physical cores: below that the answer slows down
 	minInet    = 300
-	modelGB    = 78
+	modelGB    = 28.2
 )
 
 var errRentalUnconfirmed = errors.New("результат создания аренды не подтверждён")
@@ -77,7 +75,7 @@ type Offer struct {
 	Occupied                    bool
 }
 
-// forModel starts from a provider quote based on the original 78 GB download.
+// forModel scales a provider download cost quote from the default profile's download size to model.
 func (o Offer) forModel(model string) Offer {
 	o.Model = model
 	if p, ok := profiles.Lookup(model); ok {
@@ -87,8 +85,8 @@ func (o Offer) forModel(model string) Offer {
 }
 
 func modelEnvironment(model string) (string, error) {
-	if model == "" || model == Model {
-		return "", nil
+	if model == "" {
+		model = Model
 	}
 	if _, ok := profiles.Lookup(model); ok {
 		return " -e LLMS_MODEL=" + model, nil
@@ -97,8 +95,8 @@ func modelEnvironment(model string) (string, error) {
 }
 
 func modelShellExport(model string) string {
-	if model == "" || model == Model {
-		return ""
+	if model == "" {
+		model = Model
 	}
 	return " export LLMS_MODEL=" + model + ";"
 }

@@ -53,7 +53,7 @@ func TestVastSearch(t *testing.T) {
 		t.Fatalf("offers %v %v", all, err)
 	}
 	o := all[0]
-	if o.ID != "123" || o.RAM != 64 || o.Reliability != 90 || o.DownloadUSD != .312 || len(FilterOffers(all, nil).Offers) != 1 {
+	if o.ID != "123" || o.RAM != 64 || o.Reliability != 90 || o.DownloadUSD != modelGB*0.004 || len(FilterOffers(all, nil).Offers) != 1 {
 		t.Fatalf("normalized offer %+v", o)
 	}
 }

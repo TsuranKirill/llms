@@ -1,0 +1,59 @@
+{
+  "name": "mistral5-nano-95b-ultra",
+  "repo": "strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata",
+  "revision": "d0bfcb0caf0f74feb6537c84bc82a1efff98fb36",
+  "context": 262144,
+  "parallel": 1,
+  "weights": {
+    "name": "NemoChonk-Nano-95B-A7B-Ultra.strata",
+    "size": 50699124736,
+    "sha256": "ee07f145f15acf958082bae3028c328d13b88d1acc2140597dc1cffc2c84eb1c"
+  },
+  "mmproj": {
+    "name": "NemoChonk-Nano-95B-A7B-Vision.strata",
+    "size": 1742110720,
+    "sha256": "61441ddcea8bba6e78495407f3e85ce6b2d04b9c15a16012b664d32c4b7259bf"
+  },
+  "tokenizer_files": [
+    {
+      "name": "tokenizer/tekken.json",
+      "size": 33528416,
+      "sha256": "27aeaa4a09f008272de4fb4636d39e11822ac0fe6b6c7431344a191d8f1bb70c"
+    },
+    {
+      "name": "tokenizer/tokenizer.json",
+      "size": 22176222,
+      "sha256": "d1a79d6979bfe8037c6ef5cb42812ce9e0740261cdcdcd3e42e6e0d7d81547e3"
+    },
+    {
+      "name": "tokenizer/chat_template.jinja",
+      "size": 3117,
+      "sha256": "e4e23e1b23855c04f60e1b70371cf91e6d1f925e7e720b816a5df4ec5bcbf093"
+    },
+    {
+      "name": "tokenizer/generation_config.json",
+      "size": 168,
+      "sha256": "cb53cc295b30798eca63e152db641fd89ef51bc06908fb1d99327d1a90998906"
+    },
+    {
+      "name": "tokenizer/params.json",
+      "size": 3908,
+      "sha256": "71eac6d54e6636845b090254b840e7950992e0be5ff4a0fe0ef5e8fa03b4a297"
+    },
+    {
+      "name": "tokenizer/config.json",
+      "size": 3408,
+      "sha256": "3fd9a94bfee93cfed66adb442b2913a5d5e63e38f86b3abd17476aa395ce4ef6"
+    },
+    {
+      "name": "tokenizer/tokenizer_config.json",
+      "size": 237,
+      "sha256": "2d171e0b4de9e8064a80bd6a4e3b50e419d32dff0bc2b1a84581bfda941e9347"
+    },
+    {
+      "name": "tokenizer/preprocessor_config.json",
+      "size": 424,
+      "sha256": "68d5667bc45bbb31d39b02bd73f6a566e16876c082246c10c9dda89b66da125e"
+    }
+  ]
+}

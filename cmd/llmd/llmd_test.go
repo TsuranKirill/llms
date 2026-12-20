@@ -87,12 +87,12 @@ func TestMachineChecks(t *testing.T) {
 	if n := cpuLimit(good); n != 15 {
 		t.Errorf("cpu quota 15.36 -> 15 CPUs, got %d", n)
 	}
-	if err := checkMachine(filepath.Join(good, "cpuinfo"), good, "", profiles.Requirements(profiles.Default).ContainerMinRAMGiB); err != nil {
-		t.Errorf("the tested host must pass: %v", err)
+	if err := checkMachine(filepath.Join(good, "cpuinfo"), good, "", profiles.Requirements(profiles.Mistral5Nano).ContainerMinRAMGiB); err != nil {
+		t.Errorf("the tested host must pass for Mistral 5 Nano: %v", err)
 	}
 	small := cgroup(t, map[string]string{"memory.max": "34359738368\n", "cpuinfo": "flags : avx avx2\n"})
-	if err := checkMachine(filepath.Join(small, "cpuinfo"), small, "", profiles.Requirements(profiles.Default).ContainerMinRAMGiB); err == nil || !strings.Contains(err.Error(), "мало памяти") {
-		t.Errorf("32 GiB must be refused for SC117, got %v", err)
+	if err := checkMachine(filepath.Join(small, "cpuinfo"), small, "", profiles.Requirements(profiles.Mistral5Nano).ContainerMinRAMGiB); err == nil || !strings.Contains(err.Error(), "мало памяти") {
+		t.Errorf("32 GiB must be refused for Mistral 5 Nano, got %v", err)
 	}
 	if err := checkMachine(filepath.Join(small, "cpuinfo"), small, "", profiles.Requirements(profiles.GSQDFlash2).ContainerMinRAMGiB); err != nil {
 		t.Errorf("32 GiB must pass for Qwen4, got %v", err)
@@ -175,37 +175,84 @@ func TestPhysicalCores(t *testing.T) {
 }
 
 func TestEngineConfig(t *testing.T) {
-	m := Model{Name: "sc117", Context: 262144, Weights: File{Name: "IQ3_XXS/a-00001-of-00002.gguf"}, PLE: File{Name: "IQ3_XXS/a-00002-of-00002.gguf"}}
-	cfg := engineConfig(m, 15, 60.2)
+	q4 := Model{
+		Name:          profiles.GSQDFlash2,
+		Context:       262144,
+		Weights:       File{Name: "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"},
+		PLE:           File{Name: "ngram/Qwen4-35B-A3B-ngram-IQ4_NL.gguf"},
+		DraftModel:    File{Name: "dflash2-q4_0-sel4.pack"},
+		ControlVector: File{Name: "qwen4-35b-a3b-cvec-nht.gguf"},
+		MMProj:        File{Name: "mmproj-F16.gguf"},
+		ExpertProfile: File{Name: "expert-profile-40x256.bin"},
+	}
+	cfg := engineConfig(q4, 15, 60.2)
 	args := strings.Join(cfg["args"].([]string), " ")
-	for _, want := range []string{"--pool-workers 14", "--max-context 262144", "--native /opt/llm/data/model/a-00001-of-00002.gguf",
-		"--ple-gguf /opt/llm/data/model/a-00002-of-00002.gguf", "--expert-profile /opt/strata/terminal/data/expert-profile.bin",
-		"--vram-reserve-mib 700", "--kv-resident 32768"} {
+	for _, want := range []string{"--pool-workers 14", "--max-context 262144", "--ple-gguf /opt/llm/data/model/Qwen4-35B-A3B-ngram-IQ4_NL.gguf", "--vram-reserve-mib 128", "--draft dflash2", "--vision"} {
 		if !strings.Contains(filepath.ToSlash(args), want) {
 			t.Errorf("args lack %q: %s", want, args)
 		}
 	}
-	if cfg["exe"] != "/opt/strata/bin/strata" || cfg["cwd"] != "/opt/strata/terminal" {
+	if cfg["exe"] != "/opt/strata/bin/qwen4/strata" || cfg["cwd"] != "/opt/strata/terminal" {
 		t.Errorf("unexpected exe/cwd: exe=%v cwd=%v", cfg["exe"], cfg["cwd"])
 	}
-	if cfg["fit_max_tokens"] != true {
-		t.Errorf("prompt + max_tokens over the context must shorten the answer, not fail with 400: %v", cfg["fit_max_tokens"])
+	if cfg["fit_max_tokens"] != true || cfg["parallel"] != nil || cfg["host"] != "127.0.0.1" {
+		t.Errorf("unexpected base engine config: %v", cfg)
 	}
-	if cfg["parallel"] != nil {
-		t.Errorf("one request at a time is the engine's default: no \"parallel\" key, got %v", cfg["parallel"])
-	}
-	m.Parallel = 3
-	if got := engineConfig(m, 15, 60.2)["parallel"]; got != 3 {
+	q4.Parallel = 3
+	if got := engineConfig(q4, 15, 60.2)["parallel"]; got != 3 {
 		t.Errorf("three slots must reach the engine's config, got %v", got)
 	}
-	for mem, want := range map[float64]string{125: "--conversation-cache-mib 16384 --conversation-cache-slots 4", 62: "--conversation-cache-mib 6144", 58: ""} {
-		got := strings.Join(engineConfig(m, 15, mem)["args"].([]string), " ")
+	for mem, want := range map[float64]string{125: "--conversation-cache-mib 16384 --conversation-cache-slots 4", 42: "--conversation-cache-mib 6144", 38: ""} {
+		got := strings.Join(engineConfig(q4, 15, mem)["args"].([]string), " ")
 		if want == "" && strings.Contains(got, "--conversation-cache") || want != "" && !strings.Contains(got, want) {
-			t.Errorf("%.0f GiB of RAM: the conversation cache gets what the engine leaves (want %q): %s", mem, want, got)
+			t.Errorf("%.0f GiB of RAM: conversation cache mismatch (want %q): %s", mem, want, got)
 		}
 	}
-	if strings.Contains(args, "--prompt-cache") || cfg["repeat_stop_tokens"] != nil || cfg["host"] != "127.0.0.1" {
-		t.Errorf("prompt cache and repeat guard stay at the engine's defaults, the API stays on loopback: %v", cfg)
+
+	m5 := Model{
+		Name:    profiles.Mistral5Nano,
+		Context: 262144,
+		Weights: File{Name: "NemoChonk-Nano-95B-A7B-Ultra.strata"},
+		MMProj:  File{Name: "NemoChonk-Nano-95B-A7B-Vision.strata", Size: 1742110720},
+		TokenizerFiles: []File{
+			{Name: "tokenizer/tekken.json"},
+		},
+	}
+	cfg24 := engineConfig(m5, 16, 64)
+	if cfg24["exe"] != "/opt/strata/bin/strata-nemochonk" || cfg24["arch"] != "nemochonk" || cfg24["reasoning_effort"] != "high" {
+		t.Fatalf("unexpected Mistral 5 config: %#v", cfg24)
+	}
+	if filepath.ToSlash(fmt.Sprint(cfg24["tokenizer"])) != "/opt/llm/data/mistral5-nano-95b-ultra/tokenizer" {
+		t.Fatalf("unexpected Mistral 5 tokenizer dir: %v", cfg24["tokenizer"])
+	}
+	if cfg24["nemochonk_vision_device"] != "cpu" || filepath.ToSlash(fmt.Sprint(cfg24["nemochonk_vision"])) != "/opt/llm/data/model/NemoChonk-Nano-95B-A7B-Vision.strata" || cfg24["nemochonk_vision_ram_gib"] != 1.62 {
+		t.Fatalf("unexpected Mistral 5 CPU vision config: %#v", cfg24)
+	}
+	if cfg24["nemochonk_dmtp5"] != nil || cfg24["vram_reserve_mib"] != nil {
+		t.Fatalf("DMTP-5 never drafts sampled requests in ncx: it must not take VRAM: %#v", cfg24)
+	}
+	m5Samp, _ := cfg24["sampling"].(map[string]any)
+	if m5Samp["temperature"] != 1.0 || m5Samp["top_p"] != 1.0 || m5Samp["min_p"] != 0.005 || m5Samp["top_k"] != nil {
+		t.Fatalf("unexpected Mistral 5 official sampling: %#v", m5Samp)
+	}
+	m5Args := cfg24["args"].([]string)
+	if got := filepath.ToSlash(strings.Join(m5Args, " ")); got != "--model /opt/llm/data/model/NemoChonk-Nano-95B-A7B-Ultra.strata --ctx 262144" {
+		t.Fatalf("unexpected Mistral 5 args: %s", got)
+	}
+	assertNcxFlagValues(t, m5Args)
+}
+
+// ncx (engine/src/nemochonk/ncx/ncx_main.cu) reads the next token as the value of each of these flags, and Strata's
+// serve appends --vision/--vision-mode/--ram-gib after our args: a bare flag would swallow the next one silently.
+func assertNcxFlagValues(t *testing.T, args []string) {
+	t.Helper()
+	takesValue := map[string]bool{"--model": true, "--ctx": true, "--prefix-cache": true, "--max-ckpts": true, "--dmtp5": true,
+		"--vision": true, "--vision-mode": true, "--tmax": true, "--vram-gib": true, "--ram-gib": true, "--vram-reserve-mib": true,
+		"--spec": true, "--cpu-experts": true}
+	for i, a := range args {
+		if strings.HasPrefix(a, "--") && takesValue[a] && (i+1 >= len(args) || strings.HasPrefix(args[i+1], "--")) {
+			t.Fatalf("ncx flag %s has no value: %v", a, args)
+		}
 	}
 }
 
@@ -306,6 +353,40 @@ func TestMetricsStrata0179(t *testing.T) {
 	}
 }
 
+func TestMetricsNemochonk0185(t *testing.T) {
+	raw, err := os.ReadFile("testdata/strata-metrics-nemochonk-0.1.85.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stats engineStats
+	if err := json.Unmarshal(raw, &stats); err != nil {
+		t.Fatalf("nemochonk metrics with integer images=1 must unmarshal cleanly: %v", err)
+	}
+	var finished requestLog
+	var b strings.Builder
+	engineMetrics(&b, stats, &finished)
+	out := b.String()
+	for _, want := range []string{
+		`llm_engine_info{model="mistral5-nano-95b-ultra",version="ncx-serve-0",drafting="off",cvec="off"} 1` + "\n",
+		"llm_vision_enabled 1\n",
+		"llm_cvec_enabled 0\n",
+		"llm_context_tokens 262144\n",
+		"llm_last_request_decode_tok_s 79.7\n",
+		"llm_last_request_first_token_seconds 0.519\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+	// Verify DMTP-5 active flag upgrades drafting label from "off" to "dmtp5".
+	stats.Engine.Nemochonk.Drafting.On = true
+	b.Reset()
+	engineMetrics(&b, stats, &requestLog{})
+	if !strings.Contains(b.String(), `drafting="dmtp5"`) {
+		t.Errorf("expected drafting=\"dmtp5\" when nemochonk.drafting.on=true, got:\n%s", b.String())
+	}
+}
+
 func TestDashboards(t *testing.T) {
 	boards := dashboards()
 	for name, wantPanels := range map[string]int{"llm-metrics.json": 57, "llm-logs.json": 9} {
@@ -381,12 +462,16 @@ func TestDashboardMetricsContract(t *testing.T) {
 
 	currentOut := renderAll("testdata/strata-metrics-0.1.83.json")
 	prevOut := renderAll("testdata/strata-metrics-0.1.79.json")
+	nemoOut := renderAll("testdata/strata-metrics-nemochonk-0.1.85.json")
 	for metric := range queried {
 		if !strings.Contains(currentOut, "# TYPE "+metric+" ") {
 			t.Errorf("dashboard queries %q, but exporter did not emit it for official Strata 0.1.83", metric)
 		}
 		if !strings.Contains(prevOut, "# TYPE "+metric+" ") {
 			t.Errorf("dashboard queries %q, but exporter did not emit it for official Strata 0.1.79", metric)
+		}
+		if !strings.Contains(nemoOut, "# TYPE "+metric+" ") {
+			t.Errorf("dashboard queries %q, but exporter did not emit it for Strata 0.1.85 NemoChonk", metric)
 		}
 	}
 
@@ -417,12 +502,12 @@ func TestDashboardMetricsContract(t *testing.T) {
 	}
 }
 
-// Opt-in (LLMD_HF_TEST=1, ~0.9 GB of traffic): the smallest file of image/model.json from the real Hugging Face.
+// Opt-in (LLMD_HF_TEST=1): downloads a tiny pinned file from Hugging Face and verifies SHA256.
 func TestDownloadFromHuggingFace(t *testing.T) {
 	if os.Getenv("LLMD_HF_TEST") == "" {
 		t.Skip("set LLMD_HF_TEST=1 to download from Hugging Face")
 	}
-	raw, err := os.ReadFile("../../image/model.json")
+	raw, err := os.ReadFile("../../image/mistral5-nano-ultra.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -430,13 +515,13 @@ func TestDownloadFromHuggingFace(t *testing.T) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		t.Fatal(err)
 	}
+	f := m.TokenizerFiles[3] // tokenizer/generation_config.json (168 bytes)
 	var got atomic.Int64
 	start := time.Now()
-	url := "https://huggingface.co/" + m.Repo + "/resolve/" + m.Revision + "/" + m.MTP.Name
-	if err := download(context.Background(), http.DefaultClient, url, filepath.Join(t.TempDir(), "mtp.gguf"), m.MTP, &got); err != nil {
+	if err := download(context.Background(), http.DefaultClient, m.fileURL(f), filepath.Join(t.TempDir(), filepath.Base(f.Name)), f, &got); err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("%d bytes, SHA256 ok, %.0f MB/s", got.Load(), float64(got.Load())/1e6/time.Since(start).Seconds())
+	t.Logf("%d bytes, SHA256 ok, %.2f s", got.Load(), time.Since(start).Seconds())
 }
 
 // GET /metrics of the engine with "parallel": 3 while two requests run in slots (taken from the production machine):
@@ -528,11 +613,8 @@ func TestRequestLog(t *testing.T) {
 	}
 }
 
-func TestQwen4ManifestAndEngine(t *testing.T) {
+func TestManifestsAndEngine(t *testing.T) {
 	for _, id := range profiles.IDs() {
-		if id == profiles.Default {
-			continue
-		}
 		t.Run(id, func(t *testing.T) {
 			profile, ok := profiles.Lookup(id)
 			if !ok {
@@ -547,86 +629,95 @@ func TestQwen4ManifestAndEngine(t *testing.T) {
 				t.Fatal(err)
 			}
 			if m.Name != id || m.Context != 262144 || m.Parallel != 1 || len(m.Revision) != 40 {
-				t.Fatal("bad Qwen4 manifest")
-			}
-			ple := m.PLE
-			if ple.Name == "" {
-				ple = m.Weights
+				t.Fatalf("bad manifest metadata: %+v", m)
 			}
 			for _, f := range m.files() {
-				if len(f.SHA256) != 64 || f.Size <= 0 {
-					t.Fatalf("missing verified file metadata for %s", f.Name)
+				if f.Name == "" || len(f.SHA256) != 64 || f.Size <= 0 {
+					t.Fatalf("missing verified file metadata for %+v", f)
+				}
+				if _, err := hex.DecodeString(f.SHA256); err != nil {
+					t.Fatalf("invalid SHA256 hex for %s: %v", f.Name, err)
 				}
 			}
-			cfg := engineConfig(m, 8, 64)
-			if cfg["arch"] != "qwen4exp_q4_lite" || cfg["exe"] != strataDir+"/bin/qwen4/strata" || cfg["model_name"] != m.Name {
-				t.Fatal(cfg)
-			}
-			sampling, ok := cfg["sampling"].(map[string]any)
-			if !ok || sampling["temperature"] != defaultSamplingTemp || sampling["top_p"] != defaultSamplingTopP || sampling["top_k"] != defaultSamplingTopK {
-				t.Fatalf("unexpected default sampling: %#v", cfg["sampling"])
-			}
-			args := filepath.ToSlash(strings.Join(cfg["args"].([]string), " "))
-			for _, common := range []string{
-				"--ple-gguf " + filepath.ToSlash(m.path(ple)) + " ",
-				"--pool-workers 7",
-				"--conversation-cache-mib 16384 --conversation-cache-slots 4",
-			} {
-				if !strings.Contains(args, common) {
-					t.Fatalf("missing %q in %s", common, args)
+
+			switch {
+			case profiles.IsQwen4(id):
+				ple := m.PLE
+				if ple.Name == "" {
+					ple = m.Weights
 				}
-			}
-			steps := filepath.ToSlash(fmt.Sprint(qwen4Prep(m)))
-			if id != profiles.GSQDFlash2 {
-				t.Fatalf("unexpected Qwen4 profile %s", id)
-			}
-			for _, required := range []string{
-				"--expert-cache 10240", "--ple-io ram", "--prefill 512", "--vram-reserve-mib 128",
-				"--draft dflash2", "--draft-model " + filepath.ToSlash(m.path(m.DraftModel)),
-				"--draft-tap block-input", "--draft-conf 0.35",
-				"--mtp-draft-vocab " + strataTerminalDir + "/data/draft_vocab_cyrillic.bin",
-				"--spec 8", "--draft-cap 64", "--lookup-max-t 64", "--lookup-sizes 16,32,48,64",
-				"--control-vector-scaled " + filepath.ToSlash(m.path(m.ControlVector)) + ":1.0",
-				"--cvec-mode project", "--control-vector-layer-range 1 39", "--vision",
-			} {
-				if !strings.Contains(args, required) {
-					t.Fatalf("missing %q in %s", required, args)
+				cfg := engineConfig(m, 8, 64)
+				if cfg["arch"] != "qwen4exp_q4_lite" || cfg["exe"] != strataDir+"/bin/qwen4/strata" || cfg["model_name"] != m.Name {
+					t.Fatal(cfg)
 				}
-			}
-			vision, ok := cfg["vision"].(map[string]any)
-			if !ok || vision["exe"] != strataDir+"/bin/strata-vision" || vision["gpu"] != false || filepath.ToSlash(fmt.Sprint(vision["mmproj"])) != filepath.ToSlash(m.path(m.MMProj)) {
-				t.Fatalf("unexpected vision config: %#v", cfg["vision"])
-			}
-			if strings.Contains(steps, "mtp_rt.py") || strings.Contains(steps, "qwen4_neutral_profile.py") {
-				t.Fatalf("GSQ DFlash2 must not run redundant MTP or neutral profile prep: %s", steps)
+				sampling, ok := cfg["sampling"].(map[string]any)
+				if !ok || sampling["temperature"] != defaultSamplingTemp || sampling["top_p"] != defaultSamplingTopP || sampling["top_k"] != defaultSamplingTopK {
+					t.Fatalf("unexpected Qwen4 default sampling: %#v", cfg["sampling"])
+				}
+				args := filepath.ToSlash(strings.Join(cfg["args"].([]string), " "))
+				for _, required := range []string{
+					"--ple-gguf " + filepath.ToSlash(m.path(ple)) + " ",
+					"--pool-workers 7",
+					"--conversation-cache-mib 16384 --conversation-cache-slots 4",
+					"--expert-cache 10240", "--ple-io ram", "--prefill 512", "--vram-reserve-mib 128",
+					"--draft dflash2", "--draft-model " + filepath.ToSlash(m.path(m.DraftModel)),
+					"--draft-tap block-input", "--draft-conf 0.35",
+					"--mtp-draft-vocab " + strataTerminalDir + "/data/draft_vocab_cyrillic.bin",
+					"--spec 8", "--draft-cap 64", "--lookup-max-t 64", "--lookup-sizes 16,32,48,64",
+					"--control-vector-scaled " + filepath.ToSlash(m.path(m.ControlVector)) + ":1.0",
+					"--cvec-mode project", "--control-vector-layer-range 1 39", "--vision",
+				} {
+					if !strings.Contains(args, required) {
+						t.Fatalf("missing %q in %s", required, args)
+					}
+				}
+				vision, ok := cfg["vision"].(map[string]any)
+				if !ok || vision["exe"] != strataDir+"/bin/strata-vision" || vision["gpu"] != false || filepath.ToSlash(fmt.Sprint(vision["mmproj"])) != filepath.ToSlash(m.path(m.MMProj)) {
+					t.Fatalf("unexpected vision config: %#v", cfg["vision"])
+				}
+				steps := filepath.ToSlash(fmt.Sprint(qwen4Prep(m)))
+				if strings.Contains(steps, "mtp_rt.py") || strings.Contains(steps, "qwen4_neutral_profile.py") {
+					t.Fatalf("GSQ DFlash2 must not run redundant MTP or neutral profile prep: %s", steps)
+				}
+
+			case profiles.IsNemochonk(id):
+				if len(m.TokenizerFiles) < 4 {
+					t.Fatalf("Mistral 5 manifest missing tokenizer files: %d", len(m.TokenizerFiles))
+				}
+				for _, tf := range m.TokenizerFiles {
+					if !strings.HasPrefix(filepath.ToSlash(m.destPath(tf)), filepath.ToSlash(m.tokenizerDir())+"/") {
+						t.Fatalf("tokenizer file %s routed to wrong dir %s", tf.Name, m.destPath(tf))
+					}
+				}
+				cfg := engineConfig(m, 16, 64)
+				if cfg["arch"] != "nemochonk" || cfg["exe"] != strataDir+"/bin/strata-nemochonk" || cfg["model_name"] != m.Name {
+					t.Fatalf("unexpected Mistral 5 engine config: %#v", cfg)
+				}
+				sampling, ok := cfg["sampling"].(map[string]any)
+				if !ok || sampling["temperature"] != mistralSamplingTemp || sampling["top_p"] != mistralSamplingTopP || sampling["min_p"] != mistralSamplingMinP || sampling["top_k"] != nil {
+					t.Fatalf("unexpected Mistral 5 sampling: %#v", cfg["sampling"])
+				}
+				if cfg["nemochonk_vision_device"] != "cpu" || cfg["nemochonk_dmtp5"] != nil || m.DraftModel.Name != "" {
+					t.Fatalf("unexpected Mistral 5 vision/dmtp5 config: %#v", cfg)
+				}
+				assertNcxFlagValues(t, cfg["args"].([]string))
+			default:
+				t.Fatalf("unhandled profile %s", id)
 			}
 		})
 	}
 }
 
-func TestDockerfileAndModelContract(t *testing.T) {
-	rawModel, err := os.ReadFile("../../image/model.json")
+func TestDockerfileAndPatchContract(t *testing.T) {
+	if _, err := os.Stat("../../image/model.json"); !os.IsNotExist(err) {
+		t.Fatalf("legacy image/model.json must be removed")
+	}
+	patchRaw, err := os.ReadFile("../../image/patches/ncx-vision-expand.patch")
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("missing PR #10332 vision patch: %v", err)
 	}
-	var m Model
-	if err := json.Unmarshal(rawModel, &m); err != nil {
-		t.Fatal(err)
-	}
-	if m.Name != "sc117-abliterated-iq3_xxs" || m.Context != 262144 || len(m.Revision) != 40 {
-		t.Fatalf("unexpected model.json metadata: %+v", m)
-	}
-	scCfg := engineConfig(m, 16, 64)
-	if s, ok := scCfg["sampling"].(map[string]any); !ok || s["temperature"] != defaultSamplingTemp || s["top_p"] != defaultSamplingTopP || s["top_k"] != defaultSamplingTopK {
-		t.Fatalf("unexpected sc117 default sampling: %#v", scCfg["sampling"])
-	}
-	for name, f := range map[string]File{"weights": m.Weights, "ple": m.PLE, "mtp": m.MTP} {
-		if f.Name == "" || f.Size <= 0 || len(f.SHA256) != 64 {
-			t.Fatalf("invalid %s entry in model.json: %+v", name, f)
-		}
-		if _, err := hex.DecodeString(f.SHA256); err != nil {
-			t.Fatalf("invalid %s SHA256 hex: %v", name, err)
-		}
+	if !strings.Contains(string(patchRaw), "engine/src/nemochonk/ncx/ncx_serve.inc") || !strings.Contains(string(patchRaw), "ncx_vision_image_tokens") {
+		t.Fatalf("unexpected ncx-vision-expand.patch contents")
 	}
 
 	rawDocker, err := os.ReadFile("../../image/Dockerfile")
@@ -640,27 +731,38 @@ func TestDockerfileAndModelContract(t *testing.T) {
 		"NVIDIA_VISIBLE_DEVICES=all",
 		"NVIDIA_DRIVER_CAPABILITIES=compute,utility",
 		"ARG STRATA_REPO=https://github.com/Niko1221/Strata",
-		"ARG STRATA_COMMIT=4f07a6b1821ddb9f367ed113d68341d7761b1ceb",
+		"ARG STRATA_COMMIT=1503ce9f3b2b175c7b1feb74c1f2dd5cf58656e2",
 		"ARG CUDA_ARCHITECTURES=86;89;120",
+		"ARG NCX_CUDA_ARCHITECTURES=86;89;120a",
+		"COPY image/patches/ncx-vision-expand.patch /tmp/ncx-vision-expand.patch",
+		"git apply /tmp/ncx-vision-expand.patch",
 		"-r terminal/requirements-build.txt",
 		"-r terminal/requirements.txt",
-		"cmake -G Ninja -S engine -B build",
 		"-DSTRATA_ENABLE_CUDA=ON",
 		"-DSTRATA_PORTABLE=ON",
-		"-DSTRATA_BUILD_HY4=OFF",
-		"-DSTRATA_BUILD_INKLING=OFF",
 		"-DSTRATA_GEOMETRY=q4_lite -DSTRATA_WINDOW_MAX_T=64",
+		"cmake -G Ninja -S engine/src/nemochonk -B build-ncx",
+		"-DNCX_FLEET_RPATH=OFF",
+		"cmake --build build-ncx --target ncx",
 		"-DSTRATA_VISION_CUDA=OFF",
 		"tools/packaging/collect_libs.py",
-		"/opt/strata/bin/strata",
 		"/opt/strata/bin/qwen4/strata",
+		"/opt/strata/bin/strata-nemochonk",
 		"/opt/strata/bin/strata-vision",
 		"/opt/strata/lib",
-		"COPY image/model.json /opt/llm/model.json",
+		"COPY image/*.json /opt/llm/",
 		"CMD [\"/usr/local/bin/llmd\"]",
 	} {
 		if !strings.Contains(df, want) {
 			t.Errorf("Dockerfile missing %q", want)
+		}
+	}
+	for _, forbidden := range []string{
+		"/opt/strata/bin/strata ",
+		"COPY image/model.json",
+	} {
+		if strings.Contains(df, forbidden) {
+			t.Errorf("Dockerfile still contains legacy %q", forbidden)
 		}
 	}
 }
@@ -801,25 +903,30 @@ func TestLiveUpstreamsReadOnly(t *testing.T) {
 	})
 
 	t.Run("Strata_TargetPathsExist", func(t *testing.T) {
-		const targetCommit = "68d642db54d4e41054f74ff09d9d173dbcaa446d"
+		rawDocker, err := os.ReadFile("../../image/Dockerfile")
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := regexp.MustCompile(`ARG STRATA_COMMIT=([0-9a-f]{40})`).FindStringSubmatch(string(rawDocker))
+		if len(m) != 2 {
+			t.Fatal("Dockerfile missing pinned 40-hex STRATA_COMMIT")
+		}
+		targetCommit := m[1]
 		for _, path := range []string{
 			"engine/CMakeLists.txt",
-			"engine/cmake/strata_ggml.cmake",
-			"engine/cmake/strata_gpu_engine.cmake",
-			"engine/src/program/generate.cpp",
+			"engine/src/nemochonk/CMakeLists.txt",
+			"engine/src/nemochonk/ncx/ncx_main.cu",
+			"engine/src/nemochonk/ncx/ncx_serve.inc",
+			"engine/src/nemochonk/ncx/ncx_vision.hpp",
 			"terminal/requirements.txt",
 			"terminal/requirements-build.txt",
 			"terminal/serve/server.py",
-			"terminal/serve/server_parts/http_api.py",
-			"terminal/tools/_paths.py",
-			"terminal/tools/strata_gguf.py",
-			"terminal/tools/strata_tokenizer.py",
-			"terminal/tools/mtp_rt.py",
+			"terminal/serve/nemochonk_kind.py",
+			"terminal/serve/nemochonk_dialect.py",
 			"terminal/tools/qwen4_split_gguf.py",
 			"terminal/tools/iq_pack.py",
 			"terminal/tools/vision/CMakeLists.txt",
 			"terminal/data/draft_vocab_cyrillic.bin",
-			"terminal/data/expert-profile.bin",
 		} {
 			url := "https://raw.githubusercontent.com/Niko1221/Strata/" + targetCommit + "/" + path
 			req, err := http.NewRequestWithContext(ctx, http.MethodHead, url, nil)

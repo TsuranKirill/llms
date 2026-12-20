@@ -60,17 +60,26 @@ func (c *Core) selectionForModel(ctx context.Context, model string) (SelectionDa
 }
 
 func Benchmark(o Offer) string {
-	if o.Model != "" && o.Model != Model {
-		if strings.EqualFold(shortGPU(o.GPU), "RTX 3090") && o.Model == profiles.GSQDFlash2 {
-			return "RTX 3090: правки 498–625, код RU 363, текст RU 179 ток/с · Vision CPU"
+	gpu := strings.ToUpper(shortGPU(o.GPU))
+	model := o.Model
+	if model == "" {
+		model = Model
+	}
+	switch {
+	case profiles.IsNemochonk(model):
+		switch gpu {
+		case "RTX 3090", "RTX 3090 TI":
+			return "RTX 3090: ~80–84 ток/с · 256K KV 0.8 ГБ · Vision CPU"
+		case "RTX 5090":
+			return "RTX 5090: ~214 ток/с (замер Strata) · Vision CPU"
+		default:
+			return "для этого сочетания модели и GPU замера нет"
+		}
+	case profiles.IsQwen4(model):
+		if gpu == "RTX 3090" || gpu == "RTX 3090 TI" {
+			return "RTX 3090: ~307 ток/с (правки до 422) · DFlash 2 · Vision CPU"
 		}
 		return "для этого сочетания модели и GPU замера нет"
-	}
-	switch strings.ToUpper(shortGPU(o.GPU)) {
-	case "RTX 3090 TI":
-		return "замер на похожей машине: ~125 ток/с"
-	case "RTX 3090":
-		return "замер на похожей машине: ~117–118 ток/с"
 	default:
 		return "не мерили"
 	}

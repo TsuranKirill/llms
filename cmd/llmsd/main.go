@@ -17,7 +17,7 @@ import (
 	"github.com/TsuranKirill/llms/internal/web"
 )
 
-var version = "5.3.0"
+var version = "5.4.0"
 
 func defaultRootDir() string {
 	exe, err := os.Executable()

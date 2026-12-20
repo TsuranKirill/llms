@@ -28,9 +28,9 @@ func TestOfferRequirements(t *testing.T) {
 		{"VRAM tolerance boundary", func(o *Offer) { o.VRAMMiB -= 64 }, ""},
 		{"VRAM below tolerance", func(o *Offer) { o.VRAMMiB -= 65 }, "видеопамять"},
 		{"no tolerance for unknown nominal VRAM", func(o *Offer) { o.GPU = "RTX 6000 Ada"; o.VRAMMiB -= 1 }, "видеопамять"},
-		{"RAM QuickPod below", func(o *Offer) { o.RAM = 61 }, "RAM"},
-		{"RAM Vast boundary", func(o *Offer) { o.Provider = "vast"; o.RAM = 62; o.ComputeCap = 860 }, ""},
-		{"RAM Vast below", func(o *Offer) { o.Provider = "vast"; o.RAM = 61; o.ComputeCap = 860 }, "RAM"},
+		{"RAM QuickPod below", func(o *Offer) { o.RAM = 29 }, "RAM"},
+		{"RAM Vast boundary", func(o *Offer) { o.Provider = "vast"; o.RAM = 30; o.ComputeCap = 860 }, ""},
+		{"RAM Vast below", func(o *Offer) { o.Provider = "vast"; o.RAM = 29; o.ComputeCap = 860 }, "RAM"},
 		{"CPU below", func(o *Offer) { o.Threads = 15 }, "CPU"},
 		{"missing CPU", func(o *Offer) { o.CPU = "" }, "нет данных: CPU"},
 		{"AVX2 absent", func(o *Offer) { o.CPU = "Intel Xeon E5-2630 v2" }, "без AVX2"},
@@ -106,7 +106,7 @@ func TestQuickPodCUDAAndLimits(t *testing.T) {
 				t.Fatal(offers, err)
 			}
 			o := offers[0]
-			if o.ID != "101" || o.VRAMMiB != 24564 || o.FreeDisk != 149 || o.DirectPorts != 2 || o.DownloadUSD != .312 {
+			if o.ID != "101" || o.VRAMMiB != 24564 || o.FreeDisk != 149 || o.DirectPorts != 2 || math.Abs(o.DownloadUSD-modelGB*0.004) > 1e-9 {
 				t.Fatalf("%+v", o)
 			}
 			if version == "13.0\n" && o.CUDA != 13 || (version == "Version:" || version == "") && o.CUDA != 0 {
@@ -126,8 +126,19 @@ func TestOfferRequirementsPerModel(t *testing.T) {
 	if r := rejectionForModel(vastLight, nil, profiles.GSQDFlash2); r != "" {
 		t.Fatalf("Qwen4 on Vast must accept 32 GB RAM / 95 GB disk, got %q", r)
 	}
-	if r := rejectionForModel(vastLight, nil, profiles.Default); !strings.Contains(r, "RAM < 62") {
-		t.Fatalf("SC117 must reject 32 GB RAM, got %q", r)
+	if r := rejectionForModel(vastLight, nil, profiles.Mistral5Nano); !strings.Contains(r, "RAM < 60") {
+		t.Fatalf("Mistral 5 Nano must reject 32 GB RAM, got %q", r)
+	}
+	vastMistral := vastLight
+	vastMistral.RAM = 64
+	vastMistral.FreeDisk = 105
+	if r := rejectionForModel(vastMistral, nil, profiles.Mistral5Nano); r != "" {
+		t.Fatalf("Mistral 5 Nano on Vast must accept 64 GB RAM / 105 GB disk, got %q", r)
+	}
+	vastMistralSmallDisk := vastMistral
+	vastMistralSmallDisk.FreeDisk = 95
+	if r := rejectionForModel(vastMistralSmallDisk, nil, profiles.Mistral5Nano); !strings.Contains(r, "диск < 100") {
+		t.Fatalf("Mistral 5 Nano on Vast must reject 95 GB disk, got %q", r)
 	}
 
 	vastTooSmall := vastLight

@@ -104,7 +104,7 @@ func TestReadOnlyOperationsNeverCallRentOrDestroy(t *testing.T) {
 				case "/v0/bundles/":
 					io.WriteString(w, `{"offers":[{"id":101,"machine_id":1,"dph_total":0.22,"gpu_name":"RTX 3090","gpu_ram":24576,"cpu_ram":64000,"cpu_cores_effective":16,"cpu_name":"AMD EPYC","cuda_max_good":13.0,"compute_cap":860,"inet_down":500,"disk_space":150,"reliability":0.95,"direct_port_count":1,"num_gpus":1,"inet_down_cost":0.004}]}`)
 				case "/rentable":
-					io.WriteString(w, `[{"id":6302335,"machines_id":40,"gpu_type":"NVIDIA GeForce RTX 3090","hourly_cost":0.18,"gpu_vram":24576,"memory":31,"cpus":12,"num_gpus":1,"occupied":false,"_machines":{"cpu_name":"AMD Ryzen 9 5900X","inet_down":500,"avail_disk_space":500,"reliability":98,"max_cuda":"13.2","direct_port_count":4}}]`)
+					io.WriteString(w, `[{"id":6302335,"machines_id":40,"gpu_type":"NVIDIA GeForce RTX 3090","hourly_cost":0.18,"gpu_vram":24576,"memory":24,"cpus":12,"num_gpus":1,"occupied":false,"_machines":{"cpu_name":"AMD Ryzen 9 5900X","inet_down":500,"avail_disk_space":500,"reliability":98,"max_cuda":"13.2","direct_port_count":4}}]`)
 				default:
 					t.Fatalf("unexpected path %s %s", r.Method, r.URL.Path)
 				}

@@ -111,12 +111,19 @@ func updateZCodeRouter(raw []byte, routerBaseURL, apiKey string) ([]byte, error)
 	}
 	pr = filteredPR
 
-	filteredMR := make([]any, 0, len(mr)+len(profiles.IDs()))
+	validModels := profiles.IDs()
+	filteredMR := make([]any, 0, len(mr)+len(validModels))
 	for _, row := range mr {
 		m, _ := row.(map[string]any)
 		id, _ := m["providerId"].(string)
 		if isLegacyZCodeProvider(id) {
 			continue
+		}
+		if id == RouterProviderID {
+			mid, _ := m["modelId"].(string)
+			if !slices.Contains(validModels, mid) {
+				continue
+			}
 		}
 		filteredMR = append(filteredMR, row)
 	}
@@ -206,6 +213,11 @@ func updateZCodeRouter(raw []byte, routerBaseURL, apiKey string) ([]byte, error)
 	if sel, ok := cfg["defaultModelSelection"].(map[string]any); ok {
 		if pid, _ := sel["providerId"].(string); isLegacyZCodeProvider(pid) {
 			sel["providerId"] = RouterProviderID
+		}
+		if pid, _ := sel["providerId"].(string); pid == RouterProviderID {
+			if mid, _ := sel["modelId"].(string); mid != "" && !slices.Contains(validModels, mid) {
+				sel["modelId"] = profiles.Default
+			}
 		}
 	}
 	after, _ := json.Marshal(doc)

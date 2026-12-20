@@ -122,15 +122,24 @@ func TestFirstStartCreatesConfigAndKey(t *testing.T) {
 	}
 }
 
-// the app shows the model name that the image serves
+// every model in internal/profiles matches its image/*.json manifest
 func TestModelMatchesImage(t *testing.T) {
-	raw, err := os.ReadFile("../../image/model.json")
-	if err != nil {
-		t.Fatal(err)
+	for _, id := range profiles.IDs() {
+		p, ok := profiles.Lookup(id)
+		if !ok {
+			t.Fatalf("missing profile %q", id)
+		}
+		raw, err := os.ReadFile(filepath.Join("../../image", p.Manifest))
+		if err != nil {
+			t.Fatalf("read %s: %v", p.Manifest, err)
+		}
+		var m struct{ Name string }
+		if err := json.Unmarshal(raw, &m); err != nil || m.Name != p.ID {
+			t.Errorf("image/%s says %q (%v), profile says %q", p.Manifest, m.Name, err, p.ID)
+		}
 	}
-	var m struct{ Name string }
-	if err := json.Unmarshal(raw, &m); err != nil || m.Name != Model {
-		t.Errorf("image/model.json says %q (%v), the app says %q", m.Name, err, Model)
+	if Model != profiles.Default {
+		t.Errorf("app Model = %q, want %q", Model, profiles.Default)
 	}
 }
 
@@ -239,7 +248,7 @@ func TestRentRequest(t *testing.T) {
 		var body map[string]any
 		json.NewDecoder(r.Body).Decode(&body)
 		if r.Method != http.MethodPost || r.URL.Path != "/update/api/createpod" || body["offers_id"] != float64(7) || body["template_uuid"] != "tpl" ||
-			body["disk_size"] != strconv.Itoa(diskGB) || body["docker_options"] != "-p 22:22 -e PUBKEY_B64=cHVi" || body["altname"] != "vast-llm-ab12" {
+			body["disk_size"] != strconv.Itoa(diskGB) || body["docker_options"] != "-p 22:22 -e PUBKEY_B64=cHVi -e LLMS_MODEL="+Model || body["altname"] != "vast-llm-ab12" {
 			t.Errorf("%s %s %v", r.Method, r.URL.Path, body)
 		}
 		io.WriteString(w, `{"status":"success","pod_uuid":"9b1c-42"}`)
@@ -561,8 +570,12 @@ func (rig *testRig) core() *Core {
 	return c
 }
 
-func TestQwen4SelectionAndReconnect(t *testing.T) {
-	for _, id := range []string{profiles.GSQDFlash2} {
+func TestModelSelectionAndReconnect(t *testing.T) {
+	for _, id := range profiles.IDs() {
+		other := profiles.Mistral5Nano
+		if id == profiles.Mistral5Nano {
+			other = profiles.GSQDFlash2
+		}
 		t.Run(id, func(t *testing.T) {
 			rig := newRig(t, "", "ready")
 			c := rig.core()
@@ -583,7 +596,7 @@ func TestQwen4SelectionAndReconnect(t *testing.T) {
 			if v := again.View(); v.Model != id || v.Phase != "ready" || len(rig.fake.rented) != 1 {
 				t.Fatal(v.Phase, v.Model)
 			}
-			if err := again.UpWith(context.Background(), UpOptions{Model: Model}); err == nil {
+			if err := again.UpWith(context.Background(), UpOptions{Model: other}); err == nil {
 				t.Fatal("changed the model of an active rental")
 			}
 		})
@@ -625,7 +638,7 @@ func TestUpAndDown(t *testing.T) {
 	if len(rig.fake.rented) != 1 || rig.fake.rented[0]["offers_id"] != float64(103) {
 		t.Errorf("exactly one selected offer is rented: %v", rig.fake.rented)
 	}
-	wantOpts := "-p 22:22 -e PUBKEY_B64=" + base64.StdEncoding.EncodeToString([]byte(rig.pub))
+	wantOpts := "-p 22:22 -e PUBKEY_B64=" + base64.StdEncoding.EncodeToString([]byte(rig.pub)) + " -e LLMS_MODEL=" + Model
 	name, _ := rig.fake.rented[0]["altname"].(string)
 	if rig.fake.rented[0]["docker_options"] != wantOpts || rig.fake.rented[0]["template_uuid"] != "tpl-1" || !strings.HasPrefix(name, Label+"-") {
 		t.Errorf("rent body: %v; every rent has its own name", rig.fake.rented)

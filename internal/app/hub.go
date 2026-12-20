@@ -551,10 +551,6 @@ func modelCatalog() []ModelInfo {
 		if !ok {
 			continue
 		}
-		desc := "Qwen4 35B-A3B · GSQ-RCO IQ3_XXS · DFlash 2 + Vision + uncensored"
-		if id == profiles.Default {
-			desc = "SC117 Qwen3.8-Flash-Next · IQ3_XXS · MTP Q2_0 · abliterated"
-		}
 		out = append(out, ModelInfo{
 			ID:          p.ID,
 			Label:       p.Title,
@@ -564,7 +560,7 @@ func modelCatalog() []ModelInfo {
 			DiskGB:      p.DiskGB,
 			Vision:      p.Images,
 			Reasoning:   p.Reasoning,
-			Description: desc,
+			Description: p.Description,
 		})
 	}
 	return out
