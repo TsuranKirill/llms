@@ -18,8 +18,8 @@ import (
 	"github.com/TsuranKirill/llms/internal/router"
 )
 
-// DefaultWebAddr is the unpopular loopback address for llmsd's web UI and API.
-const DefaultWebAddr = "127.0.0.1:17840"
+// DefaultWebAddr is the dedicated loopback address for llmsd's web UI and API (project block 18010-18019).
+const DefaultWebAddr = "127.0.0.1:18010"
 
 const maxHubLogLines = 600
 

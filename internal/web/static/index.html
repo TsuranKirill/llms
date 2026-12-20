@@ -13,7 +13,7 @@
       <div class="brand-mark">L</div>
       <div>
         <div class="brand-title">LLMS <span id="appVersion" class="muted mono"></span></div>
-        <div class="brand-sub">Vast.ai &amp; QuickPod · Strata 0.1.79</div>
+        <div class="brand-sub">Vast.ai &amp; QuickPod · Strata 0.1.83</div>
       </div>
       <span id="sseBadge" class="pill pill-warn">Подключение…</span>
     </div>
@@ -31,6 +31,10 @@
         <span class="chip-label">QuickPod</span>
         <span id="balQuickpod" class="chip-val mono">—</span>
       </div>
+      <button id="zcodeChip" class="metric-chip" title="Статус единого роутера ZCode (нажмите, чтобы открыть настройки)">
+        <span class="chip-label">ZCode</span>
+        <span id="zcodeChipVal" class="chip-val">—</span>
+      </button>
     </div>
   </header>
 
@@ -50,12 +54,11 @@
       <div class="section-head">
         <h2>Активные серверы</h2>
         <div class="btn-row">
+          <button id="btnDownAll" class="btn btn-danger hidden">Погасить все</button>
           <button id="btnGoMarket" class="btn btn-primary">+ Арендовать GPU</button>
         </div>
       </div>
 
-      <div id="routerBar" class="router-bar"></div>
-      <div id="cloudBars" class="cloud-bars"></div>
       <div id="serversGrid" class="servers-grid"></div>
     </section>
 
@@ -150,6 +153,11 @@
     <!-- TAB 4: SETTINGS & DOCTOR -->
     <section id="tab-settings" class="panel">
       <div class="section-head">
+        <h2>Единый роутер ZCode</h2>
+      </div>
+      <div id="routerBar" class="router-bar"></div>
+
+      <div class="section-head mt-24">
         <h2>Диагностика (Doctor)</h2>
         <button id="btnRunDoctor" class="btn btn-primary">Запустить Doctor</button>
       </div>

@@ -53,7 +53,7 @@ func setupTestHub(t *testing.T) (string, *app.Hub, *web.Server) {
 
 func TestWebServerRejectsNonLoopback(t *testing.T) {
 	hub := app.NewHub(t.TempDir(), "test")
-	if _, err := web.NewServer(hub, "0.0.0.0:17840", nil); err == nil {
+	if _, err := web.NewServer(hub, "0.0.0.0:18010", nil); err == nil {
 		t.Fatal("expected non-loopback bind address to be refused")
 	}
 }
@@ -79,6 +79,18 @@ func TestWebServerSecurityAndStaticAssets(t *testing.T) {
 	if strings.Contains(string(body), "__LLMS_CSRF_TOKEN__") {
 		t.Fatal("index.html left placeholder token unreplaced")
 	}
+	if !strings.Contains(string(body), "Strata 0.1.83") {
+		t.Fatal("index.html should display updated Strata 0.1.83 subtitle")
+	}
+	if strings.Contains(string(body), `id="cloudBars"`) {
+		t.Fatal("index.html should not contain removed cloudBars on main servers tab")
+	}
+	// Router bar belongs in Settings tab, after tab-settings opens.
+	tabSettingsIdx := strings.Index(string(body), `id="tab-settings"`)
+	routerBarIdx := strings.Index(string(body), `id="routerBar"`)
+	if tabSettingsIdx < 0 || routerBarIdx < tabSettingsIdx {
+		t.Fatalf("routerBar must be placed inside tab-settings (tabSettings=%d, routerBar=%d)", tabSettingsIdx, routerBarIdx)
+	}
 
 	// 2. Embedded CSS & JS assets are served.
 	for _, asset := range []string{"/static/app.css", "/static/app.js"} {
@@ -94,7 +106,7 @@ func TestWebServerSecurityAndStaticAssets(t *testing.T) {
 
 	// 3. Invalid Host header is rejected (DNS rebinding protection).
 	req, _ := http.NewRequest(http.MethodGet, ts.URL+"/api/v1/health", nil)
-	req.Host = "evil.example:17840"
+	req.Host = "evil.example:18010"
 	resp, err = http.DefaultClient.Do(req)
 	if err != nil {
 		t.Fatal(err)

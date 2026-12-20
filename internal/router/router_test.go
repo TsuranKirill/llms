@@ -349,8 +349,8 @@ func TestSecurityChecksAndMaxBody(t *testing.T) {
 
 	// Invalid Host (DNS rebinding) -> 403.
 	rec := httptest.NewRecorder()
-	hreq := httptest.NewRequest(http.MethodGet, "http://evil.com:17841/v1/models", nil)
-	hreq.Host = "evil.com:17841"
+	hreq := httptest.NewRequest(http.MethodGet, "http://evil.com:18011/v1/models", nil)
+	hreq.Host = "evil.com:18011"
 	hreq.Header.Set("Authorization", "Bearer my-secret")
 	r.Handler().ServeHTTP(rec, hreq)
 	if rec.Code != http.StatusForbidden {
@@ -366,7 +366,7 @@ func TestSecurityChecksAndMaxBody(t *testing.T) {
 	}
 
 	// Non-loopback addr rejected at New().
-	if _, err := New(Config{Addr: "0.0.0.0:17841", APIKey: "k", Source: src}); err == nil {
+	if _, err := New(Config{Addr: "0.0.0.0:18011", APIKey: "k", Source: src}); err == nil {
 		t.Fatal("expected error for non-loopback router bind address")
 	}
 }

@@ -6,5 +6,5 @@ $action   = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$Vbs`"" 
 $trigger  = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
 
-Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Description "Starts LLMS web daemon (http://127.0.0.1:17840) on user logon" -Force | Out-Null
+Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Description "Starts LLMS web daemon (http://127.0.0.1:18010) on user logon" -Force | Out-Null
 Write-Output "Scheduled task '$taskName' registered for $env:USERNAME (AtLogOn, hidden via wscript.exe)."

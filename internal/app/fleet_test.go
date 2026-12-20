@@ -193,7 +193,7 @@ func TestZCodeMigratesToSingleProvider(t *testing.T) {
 			"defaultModelSelection": {"providerId": "private", "options": {"reasoningLevel": "high"}}
 		}
 	}`)
-	const baseURL = "http://127.0.0.1:17841/v1"
+	const baseURL = "http://127.0.0.1:18011/v1"
 	const apiKey = "llms-test-key-123"
 
 	check := func(input []byte) {
@@ -367,7 +367,7 @@ func TestZCodeDefersAndBacksUp(t *testing.T) {
 	if err := os.WriteFile(path, raw, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	const routerURL = "http://127.0.0.1:17841/v1"
+	const routerURL = "http://127.0.0.1:18011/v1"
 	const key = "llms-key-test"
 
 	open := true

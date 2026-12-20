@@ -17,7 +17,7 @@ import (
 	"github.com/TsuranKirill/llms/internal/web"
 )
 
-var version = "5.2.0"
+var version = "5.3.0"
 
 func defaultRootDir() string {
 	exe, err := os.Executable()
@@ -45,8 +45,8 @@ func main() {
 		defaultRouter = app.DefaultRouterAddr
 	}
 	flag.StringVar(&dir, "dir", defaultRootDir(), "корневая папка LLMS (с профилями vast/ и quickpod/)")
-	flag.StringVar(&addr, "addr", defaultAddr, "адрес веб-панели (по умолчанию 127.0.0.1:17840)")
-	flag.StringVar(&routerAddr, "router-addr", defaultRouter, "адрес локального OpenAI-роутера для ZCode (по умолчанию 127.0.0.1:17841)")
+	flag.StringVar(&addr, "addr", defaultAddr, "адрес веб-панели (по умолчанию 127.0.0.1:18010)")
+	flag.StringVar(&routerAddr, "router-addr", defaultRouter, "адрес локального OpenAI-роутера для ZCode (по умолчанию 127.0.0.1:18011)")
 	flag.BoolVar(&openBrowser, "open", false, "открыть веб-панель в браузере после запуска")
 	flag.BoolVar(&showVersion, "version", false, "показать версию и выйти")
 	flag.Parse()

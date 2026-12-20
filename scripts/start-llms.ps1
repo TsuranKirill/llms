@@ -1,7 +1,7 @@
 param(
     [switch]$FromScheduledTask,
     [switch]$Open,
-    [string]$Addr = "127.0.0.1:17840"
+    [string]$Addr = "127.0.0.1:18010"
 )
 
 $ErrorActionPreference = "Stop"

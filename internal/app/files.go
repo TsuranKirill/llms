@@ -54,6 +54,8 @@ type Rented struct {
 	ID      string    `json:"pod_uuid"`
 	Machine int64     `json:"machine"`
 	GPU     string    `json:"gpu"`
+	VRAMGiB float64   `json:"vram_gib,omitempty"`
+	RAMGB   float64   `json:"ram_gb,omitempty"`
 	Geo     string    `json:"geo"`
 	Dph     float64   `json:"usd_per_hour"`
 	Created time.Time `json:"created"`
@@ -71,6 +73,8 @@ type State struct {
 	ID          string    `json:"pod_uuid"`
 	Machine     int64     `json:"machine_id"`
 	GPU         string    `json:"gpu"`
+	VRAMGiB     float64   `json:"vram_gib,omitempty"`
+	RAMGB       float64   `json:"ram_gb,omitempty"`
 	Geo         string    `json:"geo"`
 	Dph         float64   `json:"usd_per_hour"`
 	Created     time.Time `json:"created"`

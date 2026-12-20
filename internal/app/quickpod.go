@@ -161,6 +161,8 @@ func podFrom(m map[string]any) Pod {
 		Machine:   int64(num(m["machines_id"])),
 		Offer:     int64(num(m["offers_id"])),
 		GPU:       shortGPU(str(offer["gpu_type"])),
+		VRAMGiB:   num(offer["gpu_vram"]) / 1024,
+		RAMGB:     num(cmp.Or(str(offer["memory"]), str(machine["memory"]))),
 		Geo:       str(machine["geolocation"]),
 		Dph:       num(m["hourly_cost"]),
 		Ports:     ports,

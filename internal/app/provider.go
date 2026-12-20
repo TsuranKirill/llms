@@ -126,6 +126,8 @@ type Pod struct {
 	Machine   int64
 	Offer     int64
 	GPU       string
+	VRAMGiB   float64
+	RAMGB     float64
 	Geo       string
 	Dph       float64
 	Ports     string // port mappings; sshPort extracts the external port mapped to container port 22

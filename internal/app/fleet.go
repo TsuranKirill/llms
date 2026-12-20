@@ -13,6 +13,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/TsuranKirill/llms/internal/profiles"
 )
 
 // Fleet owns the per-cloud inventory; a worker owns exactly one rental and SSH tunnel.
@@ -35,17 +37,23 @@ type serverSlot struct {
 	number, api, grafana int
 }
 type ServerInfo struct {
-	Number     int     `json:"number"`
-	ID         string  `json:"id,omitempty"`
-	Model      string  `json:"model"`
-	GPU        string  `json:"gpu,omitempty"`
-	Phase      string  `json:"phase"`
-	Message    string  `json:"message"`
-	API        int     `json:"api_port"`
-	Grafana    int     `json:"grafana_port"`
-	Dph        float64 `json:"usd_per_hour"`
-	ProviderID string  `json:"zcode_provider"`
-	RouterKey  string  `json:"router_key,omitempty"`
+	Number      int             `json:"number"`
+	ID          string          `json:"id,omitempty"`
+	Model       string          `json:"model"`
+	ModelLabel  string          `json:"model_label,omitempty"`
+	ModelVision bool            `json:"model_vision,omitempty"`
+	GPU         string          `json:"gpu,omitempty"`
+	VRAMGiB     float64         `json:"vram_gib,omitempty"`
+	RAMGB       float64         `json:"ram_gb,omitempty"`
+	Geo         string          `json:"geo,omitempty"`
+	Phase       string          `json:"phase"`
+	Message     string          `json:"message"`
+	Progress    *ServerProgress `json:"progress,omitempty"`
+	API         int             `json:"api_port"`
+	Grafana     int             `json:"grafana_port"`
+	Dph         float64         `json:"usd_per_hour"`
+	ProviderID  string          `json:"zcode_provider"`
+	RouterKey   string          `json:"router_key,omitempty"`
 }
 
 func NewPanel(dir string, cloud Cloud) *Core {
@@ -214,14 +222,21 @@ func (w *Core) serverInfo() ServerInfo {
 		ProviderID: RouterProviderID,
 		RouterKey:  fmt.Sprintf("%s/%d", w.cloud, slot.number),
 	}
+	if p, ok := profiles.Lookup(v.Model); ok {
+		r.ModelLabel = p.Title
+		r.ModelVision = p.Images
+	} else {
+		r.ModelLabel = v.Model
+	}
 	if len(v.Machines) > 0 {
 		m := v.Machines[0]
-		r.ID, r.GPU, r.Dph = m.ID, m.GPU, m.Dph
+		r.ID, r.GPU, r.VRAMGiB, r.RAMGB, r.Geo, r.Dph = m.ID, m.GPU, m.VRAMGiB, m.RAMGB, m.Geo, m.Dph
 		if r.Phase == "off" {
 			r.Phase = "booting"
 			r.Message = "обнаружена аренда, ожидается подключение"
 		}
 	}
+	r.Progress = ComputeProgress(r.Phase, r.Message)
 	return r
 }
 func (c *Core) Servers() []ServerInfo {
@@ -282,7 +297,7 @@ func portsFree(a, b int) bool {
 }
 
 func (c *Core) usedOtherCloudPorts() (map[int]bool, error) {
-	other := map[int]bool{17840: true, 17841: true}
+	other := map[int]bool{18010: true, 18011: true}
 	for _, cloud := range AllClouds() {
 		if cloud == c.cloud {
 			continue
@@ -473,7 +488,17 @@ func (f *Fleet) refresh(ctx context.Context) (resultErr error) {
 		}
 		dest.mu.Lock()
 		if dest.st.ID == "" && len(dest.st.Pending) == 0 {
-			dest.st.Pending = []Rented{{dest.st.Model, p.UUID, p.Machine, p.GPU, p.Geo, p.Dph, now()}}
+			dest.st.Pending = []Rented{{
+				Model:   dest.st.Model,
+				ID:      p.UUID,
+				Machine: p.Machine,
+				GPU:     p.GPU,
+				VRAMGiB: p.VRAMGiB,
+				RAMGB:   p.RAMGB,
+				Geo:     p.Geo,
+				Dph:     p.Dph,
+				Created: now(),
+			}}
 			err = dest.saveState()
 		}
 		dest.mu.Unlock()
@@ -490,7 +515,27 @@ func (f *Fleet) refresh(ctx context.Context) (resultErr error) {
 		if id == "" && len(w.st.Pending) > 0 {
 			id = w.st.Pending[0].ID
 		}
-		_, present := live[id]
+		livePod, present := live[id]
+		if present && id != "" {
+			if w.st.ID == id {
+				if w.st.VRAMGiB == 0 && livePod.VRAMGiB > 0 {
+					w.st.VRAMGiB = livePod.VRAMGiB
+				}
+				if w.st.RAMGB == 0 && livePod.RAMGB > 0 {
+					w.st.RAMGB = livePod.RAMGB
+				}
+			}
+			for i := range w.st.Pending {
+				if w.st.Pending[i].ID == id {
+					if w.st.Pending[i].VRAMGiB == 0 && livePod.VRAMGiB > 0 {
+						w.st.Pending[i].VRAMGiB = livePod.VRAMGiB
+					}
+					if w.st.Pending[i].RAMGB == 0 && livePod.RAMGB > 0 {
+						w.st.Pending[i].RAMGB = livePod.RAMGB
+					}
+				}
+			}
+		}
 		if id != "" && before[id] && !present {
 			w.st.ID, w.st.HostKey, w.st.Operation = "", "", ""
 			w.st.Pending = nil

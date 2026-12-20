@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	// DefaultRouterAddr is the dedicated loopback address for the local OpenAI-compatible router.
-	DefaultRouterAddr = "127.0.0.1:17841"
+	// DefaultRouterAddr is the dedicated loopback address for the local OpenAI-compatible router (project block 18010-18019).
+	DefaultRouterAddr = "127.0.0.1:18011"
 	// RouterProviderID is the single unified provider ID synced into ZCode's provider_config.json.
 	RouterProviderID = "llms"
 )

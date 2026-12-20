@@ -102,6 +102,20 @@
     document.querySelector('.tab[data-tab="market"]').click();
   });
 
+  $("zcodeChip").addEventListener("click", () => {
+    document.querySelector('.tab[data-tab="settings"]').click();
+  });
+
+  $("btnDownAll").addEventListener("click", () => {
+    openDownModal("all", "", true, "ВСЕ активные серверы во всех облаках");
+  });
+
+  document.addEventListener("click", (ev) => {
+    document.querySelectorAll("details.more-menu[open]").forEach((el) => {
+      if (!el.contains(ev.target)) el.removeAttribute("open");
+    });
+  });
+
   $("btnRefreshAll").addEventListener("click", async () => {
     try {
       const res = await api("/api/v1/refresh", { method: "POST", body: { cloud: "all" } });
@@ -144,12 +158,30 @@
       });
     }
 
-    // Router & ZCode unified endpoint bar
+    // Router & ZCode unified endpoint bar (lives in "Настройки и Doctor" tab) + compact topbar chip
     const rt = st.router || {};
-    const routerURL = rt.base_url || (st.router_addr ? `http://${st.router_addr}/v1` : "http://127.0.0.1:17841/v1");
+    const routerURL = rt.base_url || (st.router_addr ? `http://${st.router_addr}/v1` : "http://127.0.0.1:18011/v1");
     const activeModels = rt.active_models || [];
-    const upstreamsByKey = {};
-    (rt.upstreams || []).forEach((u) => { upstreamsByKey[u.key] = u; });
+
+    const zChipVal = $("zcodeChipVal");
+    const zChip = $("zcodeChip");
+    if (st.zcode_error) {
+      zChipVal.textContent = "ошибка";
+      zChipVal.className = "chip-val status-err";
+      zChip.title = `ZCode: ${st.zcode_error}`;
+    } else if (st.zcode_pending) {
+      zChipVal.textContent = "синк ждёт";
+      zChipVal.className = "chip-val status-warn";
+      zChip.title = "Закройте ZCode, чтобы применить настройки роутера";
+    } else if (rt.running) {
+      zChipVal.textContent = "OK";
+      zChipVal.className = "chip-val status-ok";
+      zChip.title = `Роутер ZCode работает: ${routerURL}`;
+    } else {
+      zChipVal.textContent = "выкл";
+      zChipVal.className = "chip-val muted";
+      zChip.title = `Роутер ZCode остановлен (${routerURL})`;
+    }
 
     const zBadge = st.zcode_error
       ? `<span class="pill pill-err" title="${esc(st.zcode_error)}">ZCode: ошибка</span>`
@@ -163,7 +195,6 @@
     $("routerBar").innerHTML = `
       <div class="router-info">
         <div class="router-title-row">
-          <strong>Единый роутер ZCode</strong>
           <span class="pill ${rt.running ? "pill-ok" : "pill-err"}">${rt.running ? "Работает" : "Остановлен"}</span>
           <code class="mono">${esc(routerURL)}</code>
           ${zBadge}
@@ -186,66 +217,96 @@
       } catch (e) { toast(e.message, "err"); }
     });
 
-    // Cloud summary bars
-    const barsEl = $("cloudBars");
-    barsEl.innerHTML = "";
-    const activeCards = [];
+    // Preserve currently open "Ещё" dropdown menus across SSE refreshes
+    const openMenus = new Set(
+      Array.from(document.querySelectorAll("details.more-menu[open]")).map((el) => el.dataset.menuKey)
+    );
 
+    const activeCards = [];
     (st.cloud_order || ["vast", "quickpod"]).forEach((cloudId) => {
       const rep = st.clouds?.[cloudId];
       if (!rep) return;
       const machines = rep.machines || [];
       const servers = (rep.servers || []).filter((srv) => srv.id || srv.phase !== "off");
 
-      const bar = document.createElement("div");
-      bar.className = "cloud-bar";
-      bar.innerHTML = `
-        <div>
-          <span class="pill pill-${cloudId}">${esc(rep.cloud || cloudId)}</span>
-          <span class="pill ${phaseClass(rep.phase)}">${esc(phaseLabel(rep.phase))}</span>
-          <div class="muted" style="margin-top:6px;font-size:12px;">
-            Баланс: <strong class="mono">${rep.credit_rub != null ? fmtRUB(rep.credit_rub) : "—"}</strong>
-            ${rep.credit_usd != null ? `($${rep.credit_usd.toFixed(2)})` : ""} ·
-            Машин: <strong class="mono">${machines.length}</strong>
-            ${rep.blocked_count ? ` · Заблокировано: ${rep.blocked_count}` : ""}
-          </div>
-        </div>
-        <div class="btn-row">
-          ${machines.length > 0 ? `<button class="btn btn-danger btn-sm" data-down-all="${cloudId}">Погасить все</button>` : ""}
-        </div>
-      `;
-      barsEl.appendChild(bar);
-
       servers.forEach((srv) => {
         const mach = machines.find((m) => m.pod_uuid === srv.id) || {};
-        const routerKey = srv.router_key || `${cloudId}/${srv.number}`;
-        const uStats = upstreamsByKey[routerKey] || {};
+        const modelID = srv.model || rep.model || "";
+        const modelTitle = srv.model_label || modelID || "Модель";
+        const instKey = srv.id || `slot-${srv.number}`;
+        const menuKey = `${cloudId}:${instKey}`;
         const grafURL = `http://127.0.0.1:${srv.grafana_port}/d/llm-metrics`;
-        const dphRub = st.usd_rub > 0 && srv.usd_per_hour > 0 ? `${(srv.usd_per_hour * st.usd_rub).toFixed(1)} ₽/ч ($${srv.usd_per_hour.toFixed(3)})` : "—";
-        const inflightText = `${uStats.inflight || 0} в работе · ${uStats.requests_total || 0} всего`;
+        const geo = srv.geo || mach.geo || "";
+        const vram = srv.vram_gib || mach.vram_gib || 0;
+        const ram = srv.ram_gb || mach.ram_gb || 0;
+        const prog = srv.progress || null;
+        const showProgress = Boolean(prog && prog.step > 0 && srv.phase !== "ready");
+
+        // Status pill: "Работает" when ready, "Шаг X из 5 · N%" during startup, fallback phase label otherwise
+        const pillText = srv.phase === "ready"
+          ? "Работает"
+          : showProgress
+            ? `Шаг ${prog.step} из ${prog.total_steps} · ${prog.percent}%`
+            : phaseLabel(srv.phase);
+
+        // Concise single-line hardware summary: GPU · VRAM · RAM · Cloud · ₽/ч
+        const specs = [];
+        specs.push(`<strong>${esc(srv.gpu || mach.gpu || "GPU")}</strong>`);
+        if (vram > 0) specs.push(`${Math.round(vram)} ГБ VRAM`);
+        if (ram > 0) specs.push(`${Math.round(ram)} ГБ RAM`);
+        specs.push(`<span class="cloud-inline cloud-inline-${cloudId}">${esc(rep.cloud || cloudId)}</span>`);
+        if (st.usd_rub > 0 && srv.usd_per_hour > 0) {
+          specs.push(`<span class="mono">${(srv.usd_per_hour * st.usd_rub).toFixed(1)} ₽/ч</span>`);
+        }
+
+        let bodyHtml = "";
+        if (showProgress) {
+          const pct = Math.max(0, Math.min(100, Number(prog.percent) || 0));
+          bodyHtml = `
+            <div class="progress-block">
+              <div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-fill" style="width:${pct}%"></div>
+              </div>
+              <div class="progress-caption">
+                <strong>${esc(prog.label)}</strong>${prog.detail ? ` <span class="muted">· ${esc(prog.detail)}</span>` : ""}
+              </div>
+            </div>
+          `;
+        } else if (srv.phase === "error" || srv.phase === "unverified") {
+          bodyHtml = `<div class="status-msg status-msg-err">${esc(srv.message || rep.message || "Ошибка")}</div>`;
+        } else if (srv.phase === "stopping") {
+          bodyHtml = `<div class="status-msg">${esc(srv.message || "Остановка сервера…")}</div>`;
+        }
+
+        const menuMeta = [
+          srv.id ? `ID: ${srv.id}` : "",
+          geo,
+          `слот #${srv.number}`,
+        ].filter(Boolean).join(" · ");
+
         activeCards.push(`
           <div class="server-card">
             <div class="server-top">
-              <div>
-                <span class="pill pill-${cloudId}">${esc(rep.cloud)} · #${srv.number}</span>
-                <strong class="mono" style="margin-left:6px;">${esc(srv.gpu || mach.gpu || "GPU")}</strong>
-                <span class="muted">${esc(mach.geo || "")}</span>
+              <div class="server-title">
+                <span class="model-name">${esc(modelTitle)}</span>
+                ${srv.model_vision ? `<span class="vision-tag">Vision</span>` : ""}
               </div>
-              <span class="pill ${phaseClass(srv.phase)}">${esc(phaseLabel(srv.phase))}</span>
+              <span class="pill ${phaseClass(srv.phase)}">${esc(pillText)}</span>
             </div>
-            <div class="status-msg">${esc(srv.message || rep.message || "—")}</div>
-            <div class="server-meta">
-              <div><div class="kv-k">Модель</div><div class="kv-v mono">${esc(srv.model || rep.model)}</div></div>
-              <div><div class="kv-k">Стоимость</div><div class="kv-v mono">${esc(dphRub)}</div></div>
-              <div><div class="kv-k">Роутер (${esc(routerKey)})</div><div class="kv-v mono">${esc(inflightText)}</div></div>
-              <div><div class="kv-k">ID машины</div><div class="kv-v mono">${esc(srv.id || "—")}</div></div>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-sm" data-copy="${esc(srv.model || rep.model)}" data-copy-label="Имя модели">Копировать модель</button>
-              <a class="btn btn-sm" href="${esc(grafURL)}" target="_blank" rel="noopener">Grafana :${srv.grafana_port}</a>
-              <button class="btn btn-sm" data-remote-cloud="${cloudId}" data-remote-inst="${esc(srv.id || `slot-${srv.number}`)}">Логи / SSH</button>
-              <button class="btn btn-sm" data-reconn-cloud="${cloudId}" data-reconn-inst="${esc(srv.id || `slot-${srv.number}`)}">Переподключить</button>
-              <button class="btn btn-danger btn-sm" data-down-cloud="${cloudId}" data-down-inst="${esc(srv.id || `slot-${srv.number}`)}" data-down-label="${esc(rep.cloud)} #${srv.number} (${esc(srv.gpu || srv.id)})">Погасить</button>
+            <div class="server-specs">${specs.join(`<span class="sep">·</span>`)}</div>
+            ${bodyHtml}
+            <div class="server-actions">
+              <button class="btn btn-danger btn-sm" data-down-cloud="${cloudId}" data-down-inst="${esc(instKey)}" data-down-label="${esc(modelTitle)} (${esc(srv.gpu || instKey)}, ${esc(rep.cloud || cloudId)})">Погасить</button>
+              <details class="more-menu" data-menu-key="${esc(menuKey)}" ${openMenus.has(menuKey) ? "open" : ""}>
+                <summary class="btn btn-ghost btn-sm">Ещё ▾</summary>
+                <div class="more-dropdown">
+                  <a class="menu-item" href="${esc(grafURL)}" target="_blank" rel="noopener">Grafana</a>
+                  <button type="button" class="menu-item" data-remote-cloud="${cloudId}" data-remote-inst="${esc(instKey)}">Логи / SSH</button>
+                  <button type="button" class="menu-item" data-reconn-cloud="${cloudId}" data-reconn-inst="${esc(instKey)}">Переподключить</button>
+                  <button type="button" class="menu-item" data-copy="${esc(modelID)}" data-copy-label="ID модели">Копировать ID модели</button>
+                  <div class="menu-meta mono">${esc(menuMeta)}</div>
+                </div>
+              </details>
             </div>
           </div>
         `);
@@ -253,6 +314,8 @@
     });
 
     $("serversCount").textContent = String(st.active_machines || activeCards.length);
+    $("btnDownAll").classList.toggle("hidden", activeCards.length < 2);
+
     const grid = $("serversGrid");
     if (activeCards.length === 0) {
       grid.innerHTML = `
@@ -266,15 +329,20 @@
       grid.innerHTML = activeCards.join("");
     }
 
-    // Wire dynamic buttons
-    barsEl.querySelectorAll("[data-down-all]").forEach((b) => {
-      b.addEventListener("click", () => openDownModal(b.dataset.downAll, "", true, `ВСЕ серверы в ${b.dataset.downAll}`));
-    });
+    // Wire dynamic buttons inside server cards and "Ещё" menus
+    const closeParentMenu = (el) => {
+      const details = el.closest("details.more-menu");
+      if (details) details.removeAttribute("open");
+    };
     grid.querySelectorAll("[data-copy]").forEach((b) => {
-      b.addEventListener("click", () => copyText(b.dataset.copy, b.dataset.copyLabel));
+      b.addEventListener("click", () => {
+        closeParentMenu(b);
+        copyText(b.dataset.copy, b.dataset.copyLabel);
+      });
     });
     grid.querySelectorAll("[data-reconn-cloud]").forEach((b) => {
       b.addEventListener("click", async () => {
+        closeParentMenu(b);
         try {
           await api("/api/v1/reconnect", { method: "POST", body: { cloud: b.dataset.reconnCloud, instance: b.dataset.reconnInst } });
           toast("Запущено переподключение туннеля");
@@ -285,7 +353,10 @@
       b.addEventListener("click", () => openDownModal(b.dataset.downCloud, b.dataset.downInst, false, b.dataset.downLabel));
     });
     grid.querySelectorAll("[data-remote-cloud]").forEach((b) => {
-      b.addEventListener("click", () => openRemoteModal(b.dataset.remoteCloud, b.dataset.remoteInst));
+      b.addEventListener("click", () => {
+        closeParentMenu(b);
+        openRemoteModal(b.dataset.remoteCloud, b.dataset.remoteInst);
+      });
     });
   }
 

@@ -65,7 +65,7 @@ func randomToken() (string, error) {
 	return hex.EncodeToString(buf[:]), nil
 }
 
-// NewServer constructs the web UI & control HTTP server bound to loopback (default 127.0.0.1:17840).
+// NewServer constructs the web UI & control HTTP server bound to loopback (default 127.0.0.1:18010).
 func NewServer(hub *app.Hub, addr string, onShutdown func()) (*Server, error) {
 	if addr == "" {
 		addr = app.DefaultWebAddr
@@ -440,6 +440,28 @@ func (s *Server) handleDown(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := readJSON(r, &req); err != nil {
 		writeErr(w, http.StatusBadRequest, "некорректный JSON: "+err.Error())
+		return
+	}
+	if strings.EqualFold(strings.TrimSpace(req.Cloud), "all") && req.All {
+		var errs []string
+		for _, cl := range app.AllClouds() {
+			p, err := s.hub.Panel(cl)
+			if err != nil || p.Config().Key == "" {
+				continue
+			}
+			if err := p.RemoveServer(r.Context(), "", true); err != nil {
+				errs = append(errs, fmt.Sprintf("%s: %v", cl.Name(), err))
+			}
+		}
+		if len(errs) > 0 {
+			writeJSON(w, http.StatusConflict, map[string]any{
+				"ok":     false,
+				"error":  strings.Join(errs, "; "),
+				"status": s.hub.Status(r.Context()),
+			})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "status": s.hub.Status(r.Context())})
 		return
 	}
 	cloud, err := app.ParseCloud(req.Cloud)

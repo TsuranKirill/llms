@@ -1011,7 +1011,15 @@ func printCloudStatusSummary(w io.Writer, rep app.StatusReport, _ string) {
 		if rk == "" {
 			rk = fmt.Sprintf("slot-%d", s.Number)
 		}
-		fmt.Fprintf(w, "  #%d %s | %s | %s | [%s] %s | роутер %s | Grafana :%d\n", s.Number, s.ID, s.Model, s.GPU, s.Phase, s.Message, rk, s.Grafana)
+		statusText := fmt.Sprintf("[%s] %s", s.Phase, s.Message)
+		if s.Progress != nil && s.Progress.Step > 0 && s.Phase != "ready" {
+			detail := s.Progress.Detail
+			if detail != "" {
+				detail = " · " + detail
+			}
+			statusText = fmt.Sprintf("[Шаг %d/%d · %d%%] %s%s", s.Progress.Step, s.Progress.TotalSteps, s.Progress.Percent, s.Progress.Label, detail)
+		}
+		fmt.Fprintf(w, "  #%d %s | %s | %s | %s | роутер %s | Grafana :%d\n", s.Number, s.ID, s.Model, s.GPU, statusText, rk, s.Grafana)
 	}
 }
 

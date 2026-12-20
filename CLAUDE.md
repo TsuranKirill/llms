@@ -13,7 +13,7 @@
 Единый Go-проект (`https://github.com/TsuranKirill/llms`) для аренды GPU в облаках **Vast.ai** и **QuickPod**, запуска выбранной модели на официальном движке **Strata v0.2.33 (`0.1.83`)** с мониторингом (Prometheus/Loki/Alloy/Grafana) и пробросом OpenAI-совместимого API для ZCode.
 
 Управление идёт через два лёгких Go-бинарника без Win32 GUI (`lxn/walk` удалён):
-- **`llmsd.exe`** (`cmd/llmsd`) — фоновый демон со встроенной через `go:embed` светлой веб-панелью на порту **`http://127.0.0.1:17840`** (SSE-стриминг, CSRF/Origin/Host защита, автозапуск через Планировщик Windows) и встроенным лёгким OpenAI-роутером для ZCode на порту **`http://127.0.0.1:17841/v1`** (`internal/router`, маршрутизация по полю `model`, least-inflight балансировка и KV-кэш липкость).
+- **`llmsd.exe`** (`cmd/llmsd`) — фоновый демон со встроенной через `go:embed` светлой веб-панелью на порту **`http://127.0.0.1:18010`** (SSE-стриминг, CSRF/Origin/Host защита, автозапуск через Планировщик Windows) и встроенным лёгким OpenAI-роутером для ZCode на порту **`http://127.0.0.1:18011/v1`** (`internal/router`, маршрутизация по полю `model`, least-inflight балансировка и KV-кэш липкость).
 - **`llms-cli.exe`** (`cmd/llms-cli`) — единая консольная утилита для агентов и терминала с 1:1 паритетом команд и автоматическим подключением к `llmsd.exe` через `llms.control.json`.
 
 ## Структура
@@ -24,12 +24,12 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
   README.md                   документация
   go.mod, go.sum              module github.com/TsuranKirill/llms (только x/crypto и x/sys)
   cmd\
-    llmsd\                    фоновый веб-демон (http://127.0.0.1:17840)
+    llmsd\                    фоновый веб-демон (http://127.0.0.1:18010)
     llms-cli\                 единый консольный CLI (Vast + QuickPod)
     llmd\                     управляющий демон внутри GPU-контейнера
   internal\
-    app\                      ядро: CloudSpec, Provider (vast.go, quickpod.go), Fleet, Hub, SSH-туннели, ZCode sync, команды, doctor
-    router\                   встроенный OpenAI-роутер (127.0.0.1:17841/v1) с маршрутизацией по model, least-inflight и KV-кэш липкостью
+    app\                      ядро: CloudSpec, Provider (vast.go, quickpod.go), Fleet, Hub, прогресс запуска, SSH-туннели, ZCode sync, команды, doctor
+    router\                   встроенный OpenAI-роутер (127.0.0.1:18011/v1) с маршрутизацией по model, least-inflight и KV-кэш липкостью
     web\                      HTTP/SSE API, CSRF-защита и встроенный светлый SPA (static/*)
     cli\                      единый CLI (daemon.go + run.go)
     profiles\                 каталог моделей
@@ -47,8 +47,8 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
 
 | Что | Где |
 |---|---|
-| Веб-панель (localhost only) | `http://127.0.0.1:17840` (`llmsd.exe`, автозапуск `LLMSWebPanel`) |
-| Единый OpenAI-роутер ZCode | `http://127.0.0.1:17841/v1` (`internal\router\router.go`, ключ в `llms.router.key` в `.gitignore`) |
+| Веб-панель (localhost only) | `http://127.0.0.1:18010` (`llmsd.exe`, автозапуск `LLMSWebPanel`, также `http://localhost/llm`) |
+| Единый OpenAI-роутер ZCode | `http://127.0.0.1:18011/v1` (`internal\router\router.go`, ключ в `llms.router.key` в `.gitignore`) |
 | Настройки и ключ Vast | `vast\vast.config.json` (секрет, в `.gitignore`) |
 | Настройки, ключ QuickPod и UUID шаблона | `quickpod\quickpod.config.json` (секрет, в `.gitignore`) |
 | Шаблон QuickPod | console.quickpod.io -> Templates; образ `ghcr.io/tsurankirill/llms:latest`, mode docker, `-p 22:22` |
@@ -61,16 +61,16 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
 | Единый реестр команд (Web <-> CLI) | `internal\app\commands.go` (`Commands`, `ExecuteCommand`) |
 | Мост Daemon <-> CLI | `llms.control.json` (`internal\app\hub.go`) и `internal\cli\daemon.go` |
 | Настройки ZCode | `%USERPROFILE%\.zcode\v2\provider_config.json` (копии: `provider_config.before-*.json`) |
-| Порты (Web UI / Роутер / внутренние слоты) | Web UI `17840`; Роутер ZCode `17841` (единый провайдер `llms`); внутренние туннели Vast `8080/8082+`, QuickPod `8081/8083+`; Grafana `3001/3003+` и `3002/3004+` |
+| Порты (Web UI / Роутер / внутренние слоты) | Web UI `18010`; Роутер ZCode `18011` (единый провайдер `llms`); внутренние туннели Vast `8080/8082+`, QuickPod `8081/8083+`; Grafana `3001/3003+` и `3002/3004+` |
 | Основные модели в ZCode | `qwen4-gsq-rco-iq3xxs-uncensored` (с `supportsImage: true`), `sc117-abliterated-iq3_xxs`, контекст `262144` |
 
 ## Работа с CLI (`llms-cli.exe`)
 
-Если запущен `llmsd.exe`, CLI автоматически общается с ним по `http://127.0.0.1:17840/api/v1/*` с Bearer-токеном из `llms.control.json`, поэтому веб-панель, SSH-туннели и CLI всегда синхронны.
+Если запущен `llmsd.exe`, CLI автоматически общается с ним по `http://127.0.0.1:18010/api/v1/*` с Bearer-токеном из `llms.control.json`, поэтому веб-панель, SSH-туннели и CLI всегда синхронны.
 
 - `.\llms-cli.exe start [--open]` / `stop [--force]` / `open` / `health [--json]` — управление веб-демоном.
 - `.\llms-cli.exe status [--cloud vast|quickpod|all] [--json]` — сводка по облакам, машинам, роутеру, балансам и курсу ЦБ.
-- `.\llms-cli.exe router [--json]` — статус единого роутера `127.0.0.1:17841/v1`, активные модели, `inflight` и счётчики запросов по машинам.
+- `.\llms-cli.exe router [--json]` — статус единого роутера `127.0.0.1:18011/v1`, активные модели, `inflight` и счётчики запросов по машинам.
 - `.\llms-cli.exe zcode sync [--json]` — синхронизация единого провайдера `llms` в ZCode (при закрытом ZCode, с резервной копией).
 - `.\llms-cli.exe offers [--cloud all|vast|quickpod] [--model <id>] [--gpu "RTX 3090"] [--rejected] [--json]` — живые GPU-предложения в ₽/ч.
 - `.\llms-cli.exe doctor [--cloud all|vast|quickpod] [--json]` — read-only проверка ключей, ЦБ, балансов, GHCR `:latest`, портов и ZCode.

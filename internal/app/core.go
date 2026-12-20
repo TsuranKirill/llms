@@ -105,7 +105,17 @@ func (c *Core) View() View {
 		parent.mu.Unlock()
 	}
 	if c.st.ID != "" {
-		v.Machines = append(v.Machines, Machine{Rented{c.st.Model, c.st.ID, c.st.Machine, c.st.GPU, c.st.Geo, c.st.Dph, c.st.Created}, true})
+		v.Machines = append(v.Machines, Machine{Rented{
+			Model:   c.st.Model,
+			ID:      c.st.ID,
+			Machine: c.st.Machine,
+			GPU:     c.st.GPU,
+			VRAMGiB: c.st.VRAMGiB,
+			RAMGB:   c.st.RAMGB,
+			Geo:     c.st.Geo,
+			Dph:     c.st.Dph,
+			Created: c.st.Created,
+		}, true})
 	}
 	for _, r := range c.st.Pending {
 		v.Machines = append(v.Machines, Machine{r, false})
@@ -822,7 +832,17 @@ func (c *Core) rentSelectedWith(ctx context.Context, model string, choose Choose
 				c.reconcileNow()
 				return "", err
 			}
-			r = Rented{o.Model, id, o.Machine, o.GPU, o.Geo, o.Dph, now()}
+			r = Rented{
+				Model:   o.Model,
+				ID:      id,
+				Machine: o.Machine,
+				GPU:     o.GPU,
+				VRAMGiB: o.VRAMMiB / 1024,
+				RAMGB:   o.RAM,
+				Geo:     o.Geo,
+				Dph:     o.Dph,
+				Created: now(),
+			}
 			c.mu.Lock()
 			c.st.Pending = append(c.st.Pending, r)
 			saveErr := c.saveState()
@@ -851,7 +871,7 @@ func (c *Core) rentSelectedWith(ctx context.Context, model string, choose Choose
 	}
 	c.mu.Lock()
 	c.st.Pending = without(c.st.Pending, r.ID)
-	c.st.Model, c.st.ID, c.st.Machine, c.st.GPU, c.st.Geo, c.st.Dph, c.st.Created = r.Model, r.ID, r.Machine, r.GPU, r.Geo, r.Dph, r.Created
+	c.st.Model, c.st.ID, c.st.Machine, c.st.GPU, c.st.VRAMGiB, c.st.RAMGB, c.st.Geo, c.st.Dph, c.st.Created = r.Model, r.ID, r.Machine, r.GPU, r.VRAMGiB, r.RAMGB, r.Geo, r.Dph, r.Created
 	c.st.HostKey = hostKey
 	c.saveState()
 	c.mu.Unlock()
@@ -1143,7 +1163,17 @@ func (c *Core) reconcileNow() {
 			known = known || r.ID == p.UUID
 		}
 		if !known {
-			c.st.Pending = append(c.st.Pending, Rented{c.st.Model, p.UUID, p.Machine, p.GPU, p.Geo, p.Dph, now()})
+			c.st.Pending = append(c.st.Pending, Rented{
+				Model:   c.st.Model,
+				ID:      p.UUID,
+				Machine: p.Machine,
+				GPU:     p.GPU,
+				VRAMGiB: p.VRAMGiB,
+				RAMGB:   p.RAMGB,
+				Geo:     p.Geo,
+				Dph:     p.Dph,
+				Created: now(),
+			})
 			found = append(found, p.UUID)
 		}
 	}
@@ -1300,7 +1330,16 @@ func (c *Core) Startup() {
 	}
 	for id, i := range rented { // rented by this program but missing from state.json: adopt, never lose track
 		if !known[id] {
-			pending = append(pending, Rented{"", id, i.Machine, i.GPU, i.Geo, i.Dph, now()})
+			pending = append(pending, Rented{
+				ID:      id,
+				Machine: i.Machine,
+				GPU:     i.GPU,
+				VRAMGiB: i.VRAMGiB,
+				RAMGB:   i.RAMGB,
+				Geo:     i.Geo,
+				Dph:     i.Dph,
+				Created: now(),
+			})
 		}
 	}
 	c.st.Pending = pending

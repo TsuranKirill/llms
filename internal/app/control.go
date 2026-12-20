@@ -398,7 +398,16 @@ func (c *Core) StatusReport(ctx context.Context, live bool, pid int) StatusRepor
 				}
 				for id, p := range rented {
 					if id != c.st.ID && !slices.ContainsFunc(pending, func(r Rented) bool { return r.ID == id }) {
-						pending = append(pending, Rented{"", id, p.Machine, p.GPU, p.Geo, p.Dph, now()})
+						pending = append(pending, Rented{
+							ID:      id,
+							Machine: p.Machine,
+							GPU:     p.GPU,
+							VRAMGiB: p.VRAMGiB,
+							RAMGB:   p.RAMGB,
+							Geo:     p.Geo,
+							Dph:     p.Dph,
+							Created: now(),
+						})
 					}
 				}
 				c.st.Pending = pending

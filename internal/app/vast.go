@@ -206,6 +206,8 @@ func (v *Vast) Pods(ctx context.Context) ([]Pod, error) {
 				IP:        str(m["public_ipaddr"]),
 				Machine:   int64(num(m["machine_id"])),
 				GPU:       shortGPU(str(m["gpu_name"])),
+				VRAMGiB:   num(m["gpu_ram"]) / 1024,
+				RAMGB:     num(m["cpu_ram"]) / 1000,
 				Geo:       str(m["geolocation"]),
 				Dph:       num(m["dph_total"]),
 				Ports:     str(m["ports"]),
