@@ -29,7 +29,7 @@ var catalog = [...]Profile{
 		DiskGB:             90,
 		Images:             true,
 		Reasoning:          []string{"high", "low", "xhigh", "none"},
-		Title:              "Qwen GSQ",
+		Title:              "Qwen4 35B-A3B Uncensored",
 	},
 	{
 		ID:                 Default,
@@ -40,7 +40,7 @@ var catalog = [...]Profile{
 		DiskGB:             150,
 		Images:             false,
 		Reasoning:          []string{"medium", "low", "high", "none"},
-		Title:              "SC117",
+		Title:              "Qwen3.8-Flash-Next 125B (SC117 Abliterated)",
 	},
 }
 

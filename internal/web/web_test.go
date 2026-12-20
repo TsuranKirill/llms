@@ -201,6 +201,9 @@ func TestWebServerAPIRedactionCommandsAndSSE(t *testing.T) {
 	if len(st.Clouds) != 2 || len(st.Models) != 2 {
 		t.Fatalf("expected 2 clouds and 2 models, got clouds=%d models=%d", len(st.Clouds), len(st.Models))
 	}
+	if st.Models[0].Label != "Qwen4 35B-A3B Uncensored" || st.Models[1].Label != "Qwen3.8-Flash-Next 125B (SC117 Abliterated)" {
+		t.Fatalf("expected full human-readable model titles in status, got %q and %q", st.Models[0].Label, st.Models[1].Label)
+	}
 
 	// Commands endpoint exposes unified registry for both clouds.
 	resp, err = http.Get(ts.URL + "/api/v1/commands?cloud=all")

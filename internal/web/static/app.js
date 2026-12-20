@@ -153,7 +153,7 @@
       st.models.forEach((m) => {
         const opt = document.createElement("option");
         opt.value = m.id;
-        opt.textContent = `${m.label} · ${m.id} (${m.download_gb} ГБ${m.vision ? ", Vision" : ""})`;
+        opt.textContent = `${m.label} (${m.download_gb} ГБ${m.vision ? ", Vision" : ""})`;
         modelSel.appendChild(opt);
       });
     }

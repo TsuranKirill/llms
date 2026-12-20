@@ -280,7 +280,7 @@ func TestServerInfoPopulatesProgressAndHardwareMetadata(t *testing.T) {
 	w.mu.Unlock()
 
 	info := w.serverInfo()
-	if info.ModelLabel != "Qwen GSQ" || !info.ModelVision {
+	if info.ModelLabel != "Qwen4 35B-A3B Uncensored" || !info.ModelVision {
 		t.Fatalf("unexpected model metadata: label=%q vision=%v", info.ModelLabel, info.ModelVision)
 	}
 	if info.Geo != "Germany, DE" || info.VRAMGiB != 24 || info.RAMGB != 64 {
