@@ -409,15 +409,28 @@ func (s *Server) handleUp(w http.ResponseWriter, r *http.Request) {
 		Wait:       req.Wait,
 	}
 	if req.Wait {
-		if err := panel.UpWith(r.Context(), opts); err != nil {
-			writeJSON(w, http.StatusConflict, map[string]any{
-				"ok":     false,
-				"error":  err.Error(),
-				"status": s.hub.Status(r.Context()),
-			})
-			return
+		// Detach the boot context from the HTTP request so a client timeout never orphans a renting VM mid-download.
+		done := make(chan error, 1)
+		panel.Go("аренда", func() {
+			err := panel.UpWith(context.Background(), opts)
+			if err != nil {
+				panel.Log("ошибка аренды: " + err.Error())
+			}
+			done <- err
+		})
+		select {
+		case err := <-done:
+			if err != nil {
+				writeJSON(w, http.StatusConflict, map[string]any{
+					"ok":     false,
+					"error":  err.Error(),
+					"status": s.hub.Status(r.Context()),
+				})
+				return
+			}
+			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "status": s.hub.Status(r.Context())})
+		case <-r.Context().Done():
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "status": s.hub.Status(r.Context())})
 		return
 	}
 	panel.Go("аренда", func() {

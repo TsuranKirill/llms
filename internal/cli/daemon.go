@@ -33,7 +33,7 @@ func DialDaemon(rootDir string) *DaemonClient {
 	}
 	return &DaemonClient{
 		info:   *info,
-		client: &http.Client{Timeout: 10 * time.Minute},
+		client: &http.Client{Timeout: 30 * time.Minute},
 	}
 }
 

@@ -349,10 +349,11 @@ func engineMetrics(b *strings.Builder, s engineStats, answers *requestLog) {
 	if s.Engine.Nemochonk != nil && bool(s.Engine.Nemochonk.Drafting.On) && (drafting == "" || drafting == "off" || drafting == "none") {
 		drafting = "dmtp5"
 	}
+	if s.Engine.Arch == "muse-glimmer" && bool(s.Engine.MTP) && (drafting == "" || drafting == "off" || drafting == "none") {
+		drafting = "dflash2"
+	}
 	if drafting == "" {
-		if s.Engine.Arch == "muse-glimmer" && bool(s.Engine.MTP) {
-			drafting = "dflash2"
-		} else if s.Engine.MTPMax > 0 || bool(s.Engine.MTP) {
+		if s.Engine.MTPMax > 0 || bool(s.Engine.MTP) {
 			drafting = "mtp"
 		} else {
 			drafting = "none"

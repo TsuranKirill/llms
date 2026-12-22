@@ -13,6 +13,8 @@
     "mtp": 1,
     "images": 1,
     "prefix_cache": 1,
+    "drafting": "off",
+    "drafting_note": "",
     "expert_cache_mib": 0,
     "vram_free_mib": 2980
   },
