@@ -38,6 +38,9 @@ const (
 	mistralSamplingTemp = 1.0
 	mistralSamplingTopP = 1.0
 	mistralSamplingMinP = 0.005
+	museSamplingTemp    = 1.0
+	museSamplingTopP    = 0.95
+	museSamplingTopK    = 64
 	// the DFlash 2 / MTP draft vocabulary (Strata's terminal/data/draft_vocab_<name>.bin): English, code and Cyrillic
 	draftVocab = "cyrillic"
 	// RAM kept for the Qwen4 engine and page cache before any goes to the conversation cache
@@ -384,7 +387,8 @@ func prepareModel(m Model) error {
 	if err := os.MkdirAll(dataDir, 0o755); err != nil {
 		return err
 	}
-	marker := filepath.Join(dataDir, m.Name+"-"+m.Revision+".ready")
+	markerRev := cmp.Or(m.Weights.Revision, m.Revision)
+	marker := filepath.Join(dataDir, m.Name+"-"+markerRev+".ready")
 	if _, err := os.Stat(marker); err == nil {
 		return nil
 	}
@@ -394,19 +398,23 @@ func prepareModel(m Model) error {
 		steps = qwen4Prep(m)
 	case profiles.IsNemochonk(m.Name):
 		steps = nemochonkPrep(m)
+	case profiles.IsGlimmer(m.Name):
+		steps = glimmerPrep(m)
 	default:
 		return fmt.Errorf("неподдерживаемая модель %q", m.Name)
 	}
+	prepEnv := append(os.Environ(), "LD_LIBRARY_PATH="+strataDir+"/lib:/usr/local/cuda-13.0/lib64")
 	for _, argv := range steps {
 		cmd := exec.Command(argv[0], argv[1:]...)
 		cmd.Dir = strataTerminalDir
+		cmd.Env = prepEnv
 		out, err := cmd.CombinedOutput()
 		os.WriteFile(filepath.Join(logDir, "prepare.log"), out, 0644)
 		if err != nil {
 			return fmt.Errorf("подготовка весов (%s): %w: %s", filepath.Base(argv[1]), err, lastLine(out))
 		}
 	}
-	return os.WriteFile(marker, []byte(m.Revision), 0600)
+	return os.WriteFile(marker, []byte(markerRev), 0600)
 }
 
 func qwen4Prep(m Model) [][]string {
@@ -424,6 +432,12 @@ func nemochonkPrep(m Model) [][]string {
 	const python = strataDir + "/.venv/bin/python"
 	return [][]string{
 		{python, "tools/nemochonk_tokenizer.py", "--dir", m.tokenizerDir(), "--out", m.strataTokenizerDir()},
+	}
+}
+
+func glimmerPrep(m Model) [][]string {
+	return [][]string{
+		{strataDir + "/bin/strata-glimmer", "--export-tokenizer", m.path(m.Weights), m.strataTokenizerDir()},
 	}
 }
 
@@ -449,7 +463,7 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 		cfg["exe"] = strataDir + "/bin/strata-nemochonk"
 		cfg["arch"] = "nemochonk"
 		cfg["tokenizer"] = m.strataTokenizerDir()
-		cfg["reasoning_effort"] = "high"
+		cfg["reasoning_effort"] = "max"
 		// Official Mistral 5 Nano sampling contract (verified best in A/B: 3/3 AtCoder Hard, no penalties allowed by ncx).
 		cfg["sampling"] = map[string]any{
 			"temperature": mistralSamplingTemp,
@@ -469,6 +483,33 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 			// the CPU picture reader's weights sit in RAM: Strata keeps them out of the pinned expert budget (--ram-gib)
 			cfg["nemochonk_vision_ram_gib"] = math.Round(float64(m.MMProj.Size)/(1<<30)*100) / 100
 		}
+	case profiles.IsGlimmer(m.Name):
+		cfg["exe"] = strataDir + "/bin/strata-glimmer"
+		cfg["arch"] = "muse-glimmer"
+		cfg["tokenizer"] = m.strataTokenizerDir()
+		cfg["reasoning_effort"] = "xhigh"
+		// Official Meta Muse-Glimmer 1.5 model-card sampling (strata_control/glimmer_family.py SAMPLING_DEFAULTS).
+		cfg["sampling"] = map[string]any{
+			"temperature": museSamplingTemp,
+			"top_p":       museSamplingTopP,
+			"top_k":       museSamplingTopK,
+		}
+		// Explicit --kv q8_0 keeps 256K global KV at 1.73 GiB instead of auto-dropping to 4-bit q4_1 at ctx>=131K,
+		// while --vision-mode cpu keeps ViT (1.91 GiB) in host RAM so 24 GiB cards stay 100% GPU-resident with chunk=1024.
+		args := []string{
+			"--model", m.path(m.Weights),
+			"--ctx", strconv.Itoa(m.Context),
+			"--parallel", strconv.Itoa(max(1, m.Parallel)),
+			"--kv", "q8_0",
+			"--kv-swa", "auto",
+		}
+		if m.DraftModel.Name != "" {
+			args = append(args, "--draft", m.path(m.DraftModel))
+		}
+		if m.MMProj.Name != "" {
+			args = append(args, "--mmproj", m.path(m.MMProj), "--vision-mode", "cpu")
+		}
+		cfg["args"] = args
 	default:
 		dir := m.modelDataDir()
 		trunk := dir + "/qwen4-trunk.gguf"
@@ -483,6 +524,7 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 		cfg["exe"] = strataDir + "/bin/qwen4/strata"
 		cfg["arch"] = "qwen4exp_q4_lite"
 		cfg["tokenizer"] = dir + "/qwen4-pack/tokenizer"
+		cfg["reasoning_effort"] = "xhigh"
 		cfg["sampling"] = map[string]any{
 			"temperature": defaultSamplingTemp,
 			"top_p":       defaultSamplingTopP,

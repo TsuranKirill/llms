@@ -42,10 +42,18 @@ func TestSelectionBenchmark(t *testing.T) {
 		t.Fatalf("unexpected default (Qwen4) benchmark: %q", Benchmark(o))
 	}
 	o.Model = profiles.Mistral5Nano
-	if !strings.Contains(Benchmark(o), "80–84") {
+	if !strings.Contains(Benchmark(o), "80-87") {
 		t.Fatalf("unexpected Mistral 5 benchmark: %q", Benchmark(o))
 	}
+	o.Model = profiles.MuseGlimmer
+	if !strings.Contains(Benchmark(o), "93 ток/с") || !strings.Contains(Benchmark(o), "DFlash 2") {
+		t.Fatalf("unexpected Muse Glimmer RTX 3090 benchmark: %q", Benchmark(o))
+	}
 	o.GPU = "RTX 5090"
+	if !strings.Contains(Benchmark(o), "210") {
+		t.Fatalf("unexpected Muse Glimmer RTX 5090 benchmark: %q", Benchmark(o))
+	}
+	o.Model = profiles.Mistral5Nano
 	if !strings.Contains(Benchmark(o), "214") {
 		t.Fatalf("unexpected Mistral 5 RTX 5090 benchmark: %q", Benchmark(o))
 	}

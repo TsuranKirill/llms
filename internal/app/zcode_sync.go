@@ -201,10 +201,9 @@ func updateZCodeRouter(raw []byte, routerBaseURL, apiKey string) ([]byte, error)
 		if _, exists := opts["maxOutputTokens"]; !exists {
 			opts["maxOutputTokens"] = map[string]any{"max": 131072}
 		}
-		opts["reasoningLevel"] = map[string]any{
-			"values": p.Reasoning,
-			"map":    "{ \"reasoning_effort\": reasoningLevel }",
-		}
+		// Maximum reasoning effort is hardcoded in each model's Strata config (xhigh / max),
+		// so hide ZCode's reasoning slider to avoid sending lower levels.
+		delete(opts, "reasoningLevel")
 	}
 
 	providers["providerRules"] = pr
@@ -217,6 +216,12 @@ func updateZCodeRouter(raw []byte, routerBaseURL, apiKey string) ([]byte, error)
 		if pid, _ := sel["providerId"].(string); pid == RouterProviderID {
 			if mid, _ := sel["modelId"].(string); mid != "" && !slices.Contains(validModels, mid) {
 				sel["modelId"] = profiles.Default
+			}
+			if selOpts, ok := sel["options"].(map[string]any); ok {
+				delete(selOpts, "reasoningLevel")
+				if len(selOpts) == 0 {
+					delete(sel, "options")
+				}
 			}
 		}
 	}

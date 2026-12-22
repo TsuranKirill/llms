@@ -169,6 +169,8 @@ type engineStats struct {
 	Engine struct {
 		Model      string   `json:"model"`
 		Version    string   `json:"version"`
+		EngineName string   `json:"engine"`
+		Arch       string   `json:"arch"`
 		Drafting   string   `json:"drafting"`
 		Images     flexBool `json:"images"`
 		MTP        flexBool `json:"mtp"`
@@ -348,11 +350,17 @@ func engineMetrics(b *strings.Builder, s engineStats, answers *requestLog) {
 		drafting = "dmtp5"
 	}
 	if drafting == "" {
-		if s.Engine.MTPMax > 0 || bool(s.Engine.MTP) {
+		if s.Engine.Arch == "muse-glimmer" && bool(s.Engine.MTP) {
+			drafting = "dflash2"
+		} else if s.Engine.MTPMax > 0 || bool(s.Engine.MTP) {
 			drafting = "mtp"
 		} else {
 			drafting = "none"
 		}
+	}
+	version := strings.TrimSpace(s.Engine.Version)
+	if version == "" {
+		version = strings.TrimSpace(s.Engine.EngineName)
 	}
 	visionOn := bool(s.Engine.Images)
 	if !visionOn && s.Engine.Nemochonk != nil && s.Engine.Nemochonk.Images != nil {
@@ -361,7 +369,7 @@ func engineMetrics(b *strings.Builder, s engineStats, answers *requestLog) {
 	cvecLabel, cvecOn := cvecState(s.Engine.CVec)
 	b.WriteString("# TYPE llm_engine_info gauge\n")
 	fmt.Fprintf(b, "llm_engine_info{model=%q,version=%q,drafting=%q,cvec=%q} 1\n",
-		s.Engine.Model, s.Engine.Version, drafting, cvecLabel)
+		s.Engine.Model, version, drafting, cvecLabel)
 	gauge(b, "llm_vision_enabled", b2f(visionOn))
 	gauge(b, "llm_cvec_enabled", b2f(cvecOn))
 	gauge(b, "llm_context_tokens", s.Engine.MaxContext)

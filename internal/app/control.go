@@ -917,7 +917,8 @@ func (c *Core) Doctor(ctx context.Context) DoctorReport {
 					price = fmt.Sprintf("%.1f ₽/ч", best.Dph*rate)
 				}
 				mistral := FilterOffersForModel(all, blocked, profiles.Mistral5Nano)
-				add("offers", true, fmt.Sprintf("подходящих: Qwen4 %d / Mistral 5 %d из %d, от %s (%s)", len(filtered.Offers), len(mistral.Offers), len(all), price, best.GPU))
+				muse := FilterOffersForModel(all, blocked, profiles.MuseGlimmer)
+				add("offers", true, fmt.Sprintf("подходящих: Qwen4 %d / Muse 1.5 %d / Mistral 5 %d из %d, от %s (%s)", len(filtered.Offers), len(muse.Offers), len(mistral.Offers), len(all), price, best.GPU))
 			}
 		}
 	}

@@ -101,6 +101,9 @@ func TestMachineChecks(t *testing.T) {
 	if err := checkMachine(filepath.Join(tiny, "cpuinfo"), tiny, "", profiles.Requirements(profiles.GSQDFlash2).ContainerMinRAMGiB); err == nil || !strings.Contains(err.Error(), "мало памяти") {
 		t.Errorf("24 GiB must be refused for Qwen4, got %v", err)
 	}
+	if err := checkMachine(filepath.Join(tiny, "cpuinfo"), tiny, "", profiles.Requirements(profiles.MuseGlimmer).ContainerMinRAMGiB); err != nil {
+		t.Errorf("24 GiB must pass for Muse Glimmer, got %v", err)
+	}
 	host := cgroup(t, map[string]string{"memory.max": "max\n", "cpuinfo": "flags : fpu sse avx\n", "meminfo": "MemTotal:       131072000 kB\n"})
 	if err := checkMachine(filepath.Join(host, "cpuinfo"), host, filepath.Join(host, "meminfo"), profiles.Requirements(profiles.Default).ContainerMinRAMGiB); err == nil || !strings.Contains(err.Error(), "AVX2") {
 		t.Errorf("a CPU without AVX2 must be refused, got %v", err)
@@ -192,8 +195,8 @@ func TestEngineConfig(t *testing.T) {
 			t.Errorf("args lack %q: %s", want, args)
 		}
 	}
-	if cfg["exe"] != "/opt/strata/bin/qwen4/strata" || cfg["cwd"] != "/opt/strata/terminal" {
-		t.Errorf("unexpected exe/cwd: exe=%v cwd=%v", cfg["exe"], cfg["cwd"])
+	if cfg["exe"] != "/opt/strata/bin/qwen4/strata" || cfg["cwd"] != "/opt/strata/terminal" || cfg["reasoning_effort"] != "xhigh" {
+		t.Errorf("unexpected exe/cwd/reasoning: exe=%v cwd=%v reasoning=%v", cfg["exe"], cfg["cwd"], cfg["reasoning_effort"])
 	}
 	if cfg["fit_max_tokens"] != true || cfg["parallel"] != nil || cfg["host"] != "127.0.0.1" {
 		t.Errorf("unexpected base engine config: %v", cfg)
@@ -219,7 +222,7 @@ func TestEngineConfig(t *testing.T) {
 		},
 	}
 	cfg24 := engineConfig(m5, 16, 64)
-	if cfg24["exe"] != "/opt/strata/bin/strata-nemochonk" || cfg24["arch"] != "nemochonk" || cfg24["reasoning_effort"] != "high" {
+	if cfg24["exe"] != "/opt/strata/bin/strata-nemochonk" || cfg24["arch"] != "nemochonk" || cfg24["reasoning_effort"] != "max" {
 		t.Fatalf("unexpected Mistral 5 config: %#v", cfg24)
 	}
 	if filepath.ToSlash(fmt.Sprint(cfg24["tokenizer"])) != "/opt/llm/data/mistral5-nano-95b-ultra/strata-tokenizer" {
@@ -240,6 +243,31 @@ func TestEngineConfig(t *testing.T) {
 		t.Fatalf("unexpected Mistral 5 args: %s", got)
 	}
 	assertNcxFlagValues(t, m5Args)
+
+	mg := Model{
+		Name:       profiles.MuseGlimmer,
+		Context:    262144,
+		Parallel:   1,
+		Weights:    File{Name: "Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf"},
+		DraftModel: File{Name: "dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf"},
+		MMProj:     File{Name: "mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf"},
+	}
+	cfgMG := engineConfig(mg, 12, 32)
+	if cfgMG["exe"] != "/opt/strata/bin/strata-glimmer" || cfgMG["arch"] != "muse-glimmer" || cfgMG["reasoning_effort"] != "xhigh" {
+		t.Fatalf("unexpected Muse Glimmer config: %#v", cfgMG)
+	}
+	if filepath.ToSlash(fmt.Sprint(cfgMG["tokenizer"])) != "/opt/llm/data/muse-glimmer-1.5-30b-uncensored/strata-tokenizer" {
+		t.Fatalf("unexpected Muse Glimmer tokenizer dir: %v", cfgMG["tokenizer"])
+	}
+	mgSamp, _ := cfgMG["sampling"].(map[string]any)
+	if mgSamp["temperature"] != 1.0 || mgSamp["top_p"] != 0.95 || mgSamp["top_k"] != 64 {
+		t.Fatalf("unexpected Muse Glimmer official sampling: %#v", mgSamp)
+	}
+	mgArgs := filepath.ToSlash(strings.Join(cfgMG["args"].([]string), " "))
+	wantMG := "--model /opt/llm/data/model/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf --ctx 262144 --parallel 1 --kv q8_0 --kv-swa auto --draft /opt/llm/data/model/dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf --mmproj /opt/llm/data/model/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf --vision-mode cpu"
+	if mgArgs != wantMG {
+		t.Fatalf("unexpected Muse Glimmer args:\ngot:  %s\nwant: %s", mgArgs, wantMG)
+	}
 }
 
 // ncx (engine/src/nemochonk/ncx/ncx_main.cu) reads the next token as the value of each of these flags, and Strata's
@@ -387,6 +415,35 @@ func TestMetricsNemochonk0185(t *testing.T) {
 	}
 }
 
+func TestMetricsGlimmer0190(t *testing.T) {
+	raw, err := os.ReadFile("testdata/strata-metrics-glimmer-0.1.90.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stats engineStats
+	if err := json.Unmarshal(raw, &stats); err != nil {
+		t.Fatalf("glimmer metrics must unmarshal cleanly: %v", err)
+	}
+	var finished requestLog
+	var b strings.Builder
+	engineMetrics(&b, stats, &finished)
+	out := b.String()
+	for _, want := range []string{
+		`llm_engine_info{model="muse-glimmer-1.5-30b-uncensored",version="0.1.90",drafting="dflash2",cvec="off"} 1` + "\n",
+		"llm_vision_enabled 1\n",
+		"llm_cvec_enabled 0\n",
+		"llm_context_tokens 262144\n",
+		"llm_last_request_decode_tok_s 97.4\n",
+		"llm_last_request_first_token_seconds 0.145\n",
+		"llm_last_request_draft_percent 60\n",
+		"llm_last_request_reasoning_tokens 210\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+}
+
 func TestDashboards(t *testing.T) {
 	boards := dashboards()
 	for name, wantPanels := range map[string]int{"llm-metrics.json": 57, "llm-logs.json": 9} {
@@ -463,6 +520,7 @@ func TestDashboardMetricsContract(t *testing.T) {
 	currentOut := renderAll("testdata/strata-metrics-0.1.83.json")
 	prevOut := renderAll("testdata/strata-metrics-0.1.79.json")
 	nemoOut := renderAll("testdata/strata-metrics-nemochonk-0.1.85.json")
+	glimmerOut := renderAll("testdata/strata-metrics-glimmer-0.1.90.json")
 	for metric := range queried {
 		if !strings.Contains(currentOut, "# TYPE "+metric+" ") {
 			t.Errorf("dashboard queries %q, but exporter did not emit it for official Strata 0.1.83", metric)
@@ -472,6 +530,9 @@ func TestDashboardMetricsContract(t *testing.T) {
 		}
 		if !strings.Contains(nemoOut, "# TYPE "+metric+" ") {
 			t.Errorf("dashboard queries %q, but exporter did not emit it for Strata 0.1.85 NemoChonk", metric)
+		}
+		if !strings.Contains(glimmerOut, "# TYPE "+metric+" ") {
+			t.Errorf("dashboard queries %q, but exporter did not emit it for Strata 0.1.90 Glimmer", metric)
 		}
 	}
 
@@ -647,7 +708,7 @@ func TestManifestsAndEngine(t *testing.T) {
 					ple = m.Weights
 				}
 				cfg := engineConfig(m, 8, 64)
-				if cfg["arch"] != "qwen4exp_q4_lite" || cfg["exe"] != strataDir+"/bin/qwen4/strata" || cfg["model_name"] != m.Name {
+				if cfg["arch"] != "qwen4exp_q4_lite" || cfg["exe"] != strataDir+"/bin/qwen4/strata" || cfg["model_name"] != m.Name || cfg["reasoning_effort"] != "xhigh" {
 					t.Fatal(cfg)
 				}
 				sampling, ok := cfg["sampling"].(map[string]any)
@@ -690,7 +751,7 @@ func TestManifestsAndEngine(t *testing.T) {
 					}
 				}
 				cfg := engineConfig(m, 16, 64)
-				if cfg["arch"] != "nemochonk" || cfg["exe"] != strataDir+"/bin/strata-nemochonk" || cfg["model_name"] != m.Name {
+				if cfg["arch"] != "nemochonk" || cfg["exe"] != strataDir+"/bin/strata-nemochonk" || cfg["model_name"] != m.Name || cfg["reasoning_effort"] != "max" {
 					t.Fatalf("unexpected Mistral 5 engine config: %#v", cfg)
 				}
 				if cfg["tokenizer"] != m.strataTokenizerDir() || cfg["tokenizer"] == m.tokenizerDir() {
@@ -708,6 +769,40 @@ func TestManifestsAndEngine(t *testing.T) {
 					t.Fatalf("unexpected Mistral 5 vision/dmtp5 config: %#v", cfg)
 				}
 				assertNcxFlagValues(t, cfg["args"].([]string))
+			case profiles.IsGlimmer(id):
+				if m.DraftModel.Name == "" || m.MMProj.Name == "" {
+					t.Fatalf("Muse Glimmer manifest missing DFlash-2 or mmproj: %+v", m)
+				}
+				cfg := engineConfig(m, 12, 32)
+				if cfg["arch"] != "muse-glimmer" || cfg["exe"] != strataDir+"/bin/strata-glimmer" || cfg["model_name"] != m.Name || cfg["reasoning_effort"] != "xhigh" {
+					t.Fatalf("unexpected Muse Glimmer engine config: %#v", cfg)
+				}
+				if cfg["tokenizer"] != m.strataTokenizerDir() {
+					t.Fatalf("unexpected Muse Glimmer tokenizer dir: %v", cfg["tokenizer"])
+				}
+				gSteps := filepath.ToSlash(fmt.Sprint(glimmerPrep(m)))
+				if !strings.Contains(gSteps, "/opt/strata/bin/strata-glimmer --export-tokenizer") || !strings.Contains(gSteps, filepath.ToSlash(m.strataTokenizerDir())) {
+					t.Fatalf("unexpected Muse Glimmer prep steps: %s", gSteps)
+				}
+				sampling, ok := cfg["sampling"].(map[string]any)
+				if !ok || sampling["temperature"] != museSamplingTemp || sampling["top_p"] != museSamplingTopP || sampling["top_k"] != museSamplingTopK {
+					t.Fatalf("unexpected Muse Glimmer sampling: %#v", cfg["sampling"])
+				}
+				args := filepath.ToSlash(strings.Join(cfg["args"].([]string), " "))
+				for _, required := range []string{
+					"--model " + filepath.ToSlash(m.path(m.Weights)),
+					"--ctx 262144",
+					"--parallel 1",
+					"--kv q8_0",
+					"--kv-swa auto",
+					"--draft " + filepath.ToSlash(m.path(m.DraftModel)),
+					"--mmproj " + filepath.ToSlash(m.path(m.MMProj)),
+					"--vision-mode cpu",
+				} {
+					if !strings.Contains(args, required) {
+						t.Fatalf("Muse Glimmer args missing %q: %s", required, args)
+					}
+				}
 			default:
 				t.Fatalf("unhandled profile %s", id)
 			}
@@ -719,12 +814,8 @@ func TestDockerfileAndPatchContract(t *testing.T) {
 	if _, err := os.Stat("../../image/model.json"); !os.IsNotExist(err) {
 		t.Fatalf("legacy image/model.json must be removed")
 	}
-	patchRaw, err := os.ReadFile("../../image/patches/ncx-vision-expand.patch")
-	if err != nil {
-		t.Fatalf("missing PR #10332 vision patch: %v", err)
-	}
-	if !strings.Contains(string(patchRaw), "engine/src/nemochonk/ncx/ncx_serve.inc") || !strings.Contains(string(patchRaw), "ncx_vision_image_tokens") {
-		t.Fatalf("unexpected ncx-vision-expand.patch contents")
+	if _, err := os.Stat("../../image/patches/ncx-vision-expand.patch"); !os.IsNotExist(err) {
+		t.Fatalf("obsolete image/patches/ncx-vision-expand.patch must be removed (fixed upstream in Strata v0.2.36+)")
 	}
 
 	rawDocker, err := os.ReadFile("../../image/Dockerfile")
@@ -738,11 +829,9 @@ func TestDockerfileAndPatchContract(t *testing.T) {
 		"NVIDIA_VISIBLE_DEVICES=all",
 		"NVIDIA_DRIVER_CAPABILITIES=compute,utility",
 		"ARG STRATA_REPO=https://github.com/Niko1221/Strata",
-		"ARG STRATA_COMMIT=1503ce9f3b2b175c7b1feb74c1f2dd5cf58656e2",
+		"ARG STRATA_COMMIT=91eb3c22e7e3986030e2304a5d6c77d7672c3494",
 		"ARG CUDA_ARCHITECTURES=86;89;120",
 		"ARG NCX_CUDA_ARCHITECTURES=86;89;120a",
-		"COPY image/patches/ncx-vision-expand.patch /tmp/ncx-vision-expand.patch",
-		"git apply /tmp/ncx-vision-expand.patch",
 		"-r terminal/requirements-build.txt",
 		"-r terminal/requirements.txt",
 		"-DSTRATA_ENABLE_CUDA=ON",
@@ -751,11 +840,17 @@ func TestDockerfileAndPatchContract(t *testing.T) {
 		"cmake -G Ninja -S engine/src/nemochonk -B build-ncx",
 		"-DNCX_FLEET_RPATH=OFF",
 		"cmake --build build-ncx --target ncx",
+		"cmake -G Ninja -S engine/src/glimmer -B build-glimmer",
+		"cmake --build build-glimmer --target strata-glimmer",
 		"-DSTRATA_VISION_CUDA=OFF",
 		"tools/packaging/collect_libs.py",
 		"/opt/strata/bin/qwen4/strata",
 		"/opt/strata/bin/strata-nemochonk",
+		"/opt/strata/bin/strata-glimmer",
 		"/opt/strata/bin/strata-vision",
+		"serve.glimmer_kind",
+		"serve.muse_dialect",
+		"serve.nemochonk_images",
 		"/opt/strata/lib",
 		"COPY image/*.json /opt/llm/",
 		"CMD [\"/usr/local/bin/llmd\"]",
@@ -767,6 +862,7 @@ func TestDockerfileAndPatchContract(t *testing.T) {
 	for _, forbidden := range []string{
 		"/opt/strata/bin/strata ",
 		"COPY image/model.json",
+		"ncx-vision-expand.patch",
 	} {
 		if strings.Contains(df, forbidden) {
 			t.Errorf("Dockerfile still contains legacy %q", forbidden)
@@ -925,11 +1021,17 @@ func TestLiveUpstreamsReadOnly(t *testing.T) {
 			"engine/src/nemochonk/ncx/ncx_main.cu",
 			"engine/src/nemochonk/ncx/ncx_serve.inc",
 			"engine/src/nemochonk/ncx/ncx_vision.hpp",
+			"engine/src/glimmer/CMakeLists.txt",
+			"engine/src/glimmer/glimmer_main.cpp",
 			"terminal/requirements.txt",
 			"terminal/requirements-build.txt",
 			"terminal/serve/server.py",
 			"terminal/serve/nemochonk_kind.py",
 			"terminal/serve/nemochonk_dialect.py",
+			"terminal/serve/nemochonk_images.py",
+			"terminal/serve/glimmer_kind.py",
+			"terminal/serve/muse_kind.py",
+			"terminal/serve/muse_dialect.py",
 			"terminal/tools/qwen4_split_gguf.py",
 			"terminal/tools/iq_pack.py",
 			"terminal/tools/vision/CMakeLists.txt",

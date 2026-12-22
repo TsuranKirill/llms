@@ -706,12 +706,15 @@ func (s *Server) handleUnblock(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	p, _ := s.hub.Panel(cl)
 	target := req.MachineID
 	if req.All {
 		target = 0
 	}
-	removed := p.ClearBlocks(target)
+	removed, err := s.hub.ClearBlocks(cl, target)
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "removed": removed, "blocked": s.hub.Blocked(cl)})
 }
 

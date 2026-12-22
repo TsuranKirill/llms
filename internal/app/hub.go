@@ -791,19 +791,49 @@ func (h *Hub) Blocked(cloud Cloud) []Block {
 	if err != nil {
 		return nil
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
 	nowT := now()
+	seen := map[int64]bool{}
 	var active []Block
-	for _, b := range c.st.Blocked {
-		if b.Until.After(nowT) {
-			active = append(active, b)
+	collect := func(core *Core) {
+		core.mu.Lock()
+		defer core.mu.Unlock()
+		for _, b := range core.st.Blocked {
+			if (b.Until.IsZero() || b.Until.After(nowT)) && !seen[b.Machine] {
+				seen[b.Machine] = true
+				active = append(active, b)
+			}
+		}
+	}
+	collect(c)
+	if c.fleet != nil {
+		for _, w := range c.fleet.snapshot() {
+			if w != c {
+				collect(w)
+			}
 		}
 	}
 	if active == nil {
 		active = []Block{}
 	}
 	return slices.Clone(active)
+}
+
+// ClearBlocks removes temporary and permanent host blocks across the cloud panel and all Fleet workers.
+func (h *Hub) ClearBlocks(cloud Cloud, machineID int64) (int, error) {
+	c, err := h.Panel(cloud)
+	if err != nil {
+		return 0, err
+	}
+	removed := c.ClearBlocks(machineID)
+	if c.fleet != nil {
+		for _, w := range c.fleet.snapshot() {
+			if w != c {
+				removed += w.ClearBlocks(machineID)
+			}
+		}
+	}
+	h.broadcast(HubEvent{Type: "status", Cloud: string(cloud)})
+	return removed, nil
 }
 
 // OpenTarget opens a URL or directory in the OS default handler.

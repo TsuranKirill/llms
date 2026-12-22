@@ -69,9 +69,20 @@ func Benchmark(o Offer) string {
 	case profiles.IsNemochonk(model):
 		switch gpu {
 		case "RTX 3090", "RTX 3090 TI":
-			return "RTX 3090: ~80–84 ток/с · 256K KV 0.8 ГБ · Vision CPU"
+			return "RTX 3090: ~80-87 ток/с · 256K KV 0.8 ГБ · Vision CPU"
 		case "RTX 5090":
 			return "RTX 5090: ~214 ток/с (замер Strata) · Vision CPU"
+		default:
+			return "для этого сочетания модели и GPU замера нет"
+		}
+	case profiles.IsGlimmer(model):
+		switch gpu {
+		case "RTX 3090", "RTX 3090 TI":
+			return "RTX 3090: ~93 ток/с (правки до 405) · DFlash 2 · 256K Q8_0 · Vision CPU"
+		case "RTX 4090":
+			return "RTX 4090: ~137 ток/с (замер Strata) · DFlash 2 · Vision CPU"
+		case "RTX 5090":
+			return "RTX 5090: ~210 ток/с (замер Strata) · DFlash 2 · Vision CPU"
 		default:
 			return "для этого сочетания модели и GPU замера нет"
 		}

@@ -7,11 +7,13 @@ type EngineKind string
 const (
 	EngineQwen4     EngineKind = "qwen4"
 	EngineNemochonk EngineKind = "nemochonk"
+	EngineGlimmer   EngineKind = "glimmer"
 )
 
 const (
 	GSQDFlash2   = "qwen4-gsq-rco-iq3xxs-uncensored"
 	Mistral5Nano = "mistral5-nano-95b-ultra"
+	MuseGlimmer  = "muse-glimmer-1.5-30b-uncensored"
 	Default      = GSQDFlash2
 )
 
@@ -40,7 +42,7 @@ var catalog = [...]Profile{
 		ContainerMinRAMGiB: 28,
 		DiskGB:             90,
 		Images:             true,
-		Reasoning:          []string{"high", "low", "xhigh", "none"},
+		Reasoning:          []string{"xhigh"},
 		Title:              "Qwen4 35B-A3B Uncensored",
 		Description:        "Qwen4 35B-A3B · GSQ-RCO IQ3_XXS · DFlash 2 + Vision CPU + uncensored",
 	},
@@ -48,14 +50,27 @@ var catalog = [...]Profile{
 		ID:                 Mistral5Nano,
 		Engine:             EngineNemochonk,
 		Manifest:           "mistral5-nano-ultra.json",
-		DownloadGB:         52.5, // Ultra.strata 50.70 + Vision.strata 1.74 + tokenizer 0.06
+		DownloadGB:         52.5, // Derisked Ultra.strata 50.70 + Vision.strata 1.74 + tokenizer 0.06
 		MinRAMGB:           60,
 		ContainerMinRAMGiB: 54,
 		DiskGB:             100,
 		Images:             true,
-		Reasoning:          []string{"high", "low", "max", "none"},
+		Reasoning:          []string{"max"},
 		Title:              "Mistral 5 Nano Ultra 95B",
-		Description:        "Mistral 5 Nano 95B-A7B · Ultra.strata (4.26 bpw) · 256K KV 0.8 ГБ + Vision CPU",
+		Description:        "Mistral 5 Nano 95B-A7B · Derisked Ultra.strata (4.26 bpw) · 256K KV 0.8 ГБ + Vision CPU + uncensored",
+	},
+	{
+		ID:                 MuseGlimmer,
+		Engine:             EngineGlimmer,
+		Manifest:           "muse-glimmer-1.5-30b.json",
+		DownloadGB:         20.7, // AtomicChat Q4_K_M 16.94 + DFlash-2 Q4_K 1.65 + mmproj Q8_0 2.06
+		MinRAMGB:           30,
+		ContainerMinRAMGiB: 20,
+		DiskGB:             90,
+		Images:             true,
+		Reasoning:          []string{"xhigh"},
+		Title:              "Muse Glimmer 1.5 30B Uncensored",
+		Description:        "Muse Glimmer 1.5 30B · AtomicChat Q4_K_M · DFlash 2 + 256K Q8_0 KV + Vision CPU + uncensored",
 	},
 }
 
@@ -116,4 +131,9 @@ func IsQwen4(id string) bool {
 func IsNemochonk(id string) bool {
 	p, ok := Lookup(id)
 	return ok && p.Engine == EngineNemochonk
+}
+
+func IsGlimmer(id string) bool {
+	p, ok := Lookup(id)
+	return ok && p.Engine == EngineGlimmer
 }

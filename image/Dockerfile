@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Multi-stage slim runtime image:
 #   1. llmd         - static Go supervisor binary
-#   2. strata-build - compiles Strata v0.2.35 engines (Qwen4 q4_lite + CPU strata-vision + Mistral 5 Nano ncx)
+#   2. strata-build - compiles Strata v0.2.38 engines (Qwen4 q4_lite + CPU strata-vision + Mistral 5 Nano ncx + Muse Glimmer 1.5 strata-glimmer)
 #   3. runtime      - minimal ubuntu:24.04 with binaries, CUDA .so libs, Python runtime venv, llmd and monitoring stack
 # Build context is the repository root: docker build -f image/Dockerfile .
 # Model weights are NOT in the image: llmd downloads the pinned revision from the selected manifest with SHA256 checks.
@@ -30,17 +30,14 @@ RUN set -eu; \
 
 # The engines are compiled for fixed CUDA architectures because docker build has no GPU:
 #   RTX 30 = 86 (Ampere), RTX 40 = 89 (Ada), RTX 50 = 120 / 120a (Blackwell).
-# Official Niko1221/Strata v0.2.35 (engine 0.1.85: native NemoChonk ncx runtime with Ampere/Ada/Blackwell INT8 kernels,
-# RTX 3090 bit-exact Qwen4 kernels, forced tool_choice fix, VRAM reserve fix).
+# Official Niko1221/Strata v0.2.38 (engine 0.1.90: native Muse Glimmer 1.5 strata-glimmer with DFlash-2 + Vision CPU/GPU,
+# Qwen4 sm_86 prefill/decode optimizations & thinking-to-code fix, NemoChonk ncx speedups & upstream Vision expansion).
 ARG STRATA_REPO=https://github.com/Niko1221/Strata
-ARG STRATA_COMMIT=1503ce9f3b2b175c7b1feb74c1f2dd5cf58656e2
+ARG STRATA_COMMIT=91eb3c22e7e3986030e2304a5d6c77d7672c3494
 ARG CUDA_ARCHITECTURES=86;89;120
 ARG NCX_CUDA_ARCHITECTURES=86;89;120a
 WORKDIR /src/strata
-COPY image/patches/ncx-vision-expand.patch /tmp/ncx-vision-expand.patch
 RUN git init -q . && git fetch -q --depth 1 "$STRATA_REPO" "$STRATA_COMMIT" && git checkout -q FETCH_HEAD \
-    && git apply --check /tmp/ncx-vision-expand.patch && git apply /tmp/ncx-vision-expand.patch \
-    && rm -f /tmp/ncx-vision-expand.patch \
     && python3 -m venv /tmp/build-venv && /tmp/build-venv/bin/pip install --no-cache-dir -r terminal/requirements-build.txt \
     && python3 -m venv /opt/strata/.venv && /opt/strata/.venv/bin/pip install --no-cache-dir -r terminal/requirements.txt
 
@@ -65,6 +62,12 @@ RUN set -eu; \
     cmake --build build-ncx --target ncx -j "$(nproc)"; \
     install -D build-ncx/ncx /opt/strata/bin/strata-nemochonk; \
     rm -rf build-ncx; \
+    cmake -G Ninja -S engine/src/glimmer -B build-glimmer -DCMAKE_BUILD_TYPE=Release \
+        -DSTRATA_ENABLE_CUDA=ON -DSTRATA_ENABLE_HIP=OFF -DSTRATA_ENABLE_SYCL=OFF -DSTRATA_BUILD_TESTS=OFF \
+        "-DCMAKE_CUDA_ARCHITECTURES=${NCX_CUDA_ARCHITECTURES}"; \
+    cmake --build build-glimmer --target strata-glimmer -j "$(nproc)"; \
+    install -D build-glimmer/strata-glimmer /opt/strata/bin/strata-glimmer; \
+    rm -rf build-glimmer; \
     cmake -G Ninja -S terminal/tools/vision -B build-vision -DCMAKE_BUILD_TYPE=Release \
         -DSTRATA_VISION_CUDA=OFF -DSTRATA_PORTABLE=ON; \
     cmake --build build-vision --target strata-vision -j "$(nproc)"; \
@@ -73,6 +76,7 @@ RUN set -eu; \
     mkdir -p /opt/strata/lib; \
     python3 tools/packaging/collect_libs.py --binary /opt/strata/bin/qwen4/strata --search /usr/local/cuda/lib64 --out /opt/strata/lib --also 'libcublasLt.so*'; \
     python3 tools/packaging/collect_libs.py --binary /opt/strata/bin/strata-nemochonk --search /usr/local/cuda/lib64 --out /opt/strata/lib --also 'libcublasLt.so*'; \
+    python3 tools/packaging/collect_libs.py --binary /opt/strata/bin/strata-glimmer --search /usr/local/cuda/lib64 --out /opt/strata/lib --also 'libcublasLt.so*'; \
     cp -a terminal /opt/strata/terminal; \
     if [ -d engine/third_party/strata-gguf-py ]; then \
       mkdir -p /opt/strata/terminal/third_party; \
@@ -99,11 +103,11 @@ COPY --from=strata-build /opt/strata /opt/strata
 
 # Verify every compiled binary resolves all non-driver shared libs and the Python runtime imports cleanly inside ubuntu:24.04.
 RUN set -eu; \
-    for bin in /opt/strata/bin/qwen4/strata /opt/strata/bin/strata-nemochonk /opt/strata/bin/strata-vision; do \
+    for bin in /opt/strata/bin/qwen4/strata /opt/strata/bin/strata-nemochonk /opt/strata/bin/strata-glimmer /opt/strata/bin/strata-vision; do \
       miss=$(LD_LIBRARY_PATH=/opt/strata/lib ldd "$bin" 2>/dev/null | grep 'not found' | grep -v -E 'libcuda\.so|libnvidia|libnvcuvid' || true); \
       if [ -n "$miss" ]; then echo "MISSING LIBRARIES in $bin: $miss"; exit 1; fi; \
     done; \
-    /opt/strata/.venv/bin/python -c "import sys; sys.path.insert(0, '/opt/strata/terminal'); import serve.server, serve.nemochonk_kind, serve.nemochonk_dialect, numpy, jinja2, PIL, zstandard; print('strata runtime ok')"
+    /opt/strata/.venv/bin/python -c "import sys; sys.path.insert(0, '/opt/strata/terminal'); import serve.server, serve.nemochonk_kind, serve.nemochonk_dialect, serve.nemochonk_images, serve.glimmer_kind, serve.muse_kind, serve.muse_dialect, numpy, jinja2, PIL, zstandard; print('strata runtime ok')"
 
 # Monitoring stack, all on 127.0.0.1; Grafana is reached through the app's SSH tunnel
 ARG PROM=3.16.0

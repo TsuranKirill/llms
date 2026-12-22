@@ -5,9 +5,11 @@
   "context": 262144,
   "parallel": 1,
   "weights": {
-    "name": "NemoChonk-Nano-95B-A7B-Ultra.strata",
+    "repo": "CreeJee/Concise-NemoChonk-Nano-95B-A7B-Derisked-Strata",
+    "revision": "54277d525d4613a9f7004645455addf9659962ae",
+    "name": "Concise-NemoChonk-Nano-95B-A7B-Derisked-Ultra.strata",
     "size": 50699124736,
-    "sha256": "ee07f145f15acf958082bae3028c328d13b88d1acc2140597dc1cffc2c84eb1c"
+    "sha256": "e9073832e02219c7fce959e75cb63060ebbaec553a0975bb6c7038eb7d18878a"
   },
   "mmproj": {
     "name": "NemoChonk-Nano-95B-A7B-Vision.strata",

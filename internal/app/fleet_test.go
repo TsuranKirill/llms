@@ -188,6 +188,7 @@ func TestZCodeMigratesToSingleProvider(t *testing.T) {
 					{"providerId": "llms-vast", "modelId": "sc117-abliterated-iq3_xxs", "config": {"enabled": true}},
 					{"providerId": "llms-quickpod-2", "modelId": "sc117-abliterated-iq3_xxs", "config": {"enabled": true}},
 					{"providerId": "llms", "modelId": "sc117-abliterated-iq3_xxs", "config": {"enabled": true}},
+					{"providerId": "llms", "modelId": "qwen4-gsq-rco-iq3xxs-uncensored", "config": {"enabled": true, "optionSpecs": {"reasoningLevel": {"values": ["low", "high"], "map": "{ \"reasoning_effort\": reasoningLevel }"}}}},
 					{"modelId": "qwen4-gsq-rco-iq3xxs-uncensored", "config": {"enabled": true}}
 				]
 			},
@@ -236,9 +237,10 @@ func TestZCodeMigratesToSingleProvider(t *testing.T) {
 			t.Fatalf("expected 1 llms provider, got %d", llmsCount)
 		}
 
-		for model, levels := range map[string][]string{
-			"qwen4-gsq-rco-iq3xxs-uncensored": {"none", "low", "high", "xhigh"},
-			"mistral5-nano-95b-ultra":         {"none", "low", "high", "max"},
+		for _, model := range []string{
+			"qwen4-gsq-rco-iq3xxs-uncensored",
+			"mistral5-nano-95b-ultra",
+			"muse-glimmer-1.5-30b-uncensored",
 		} {
 			count := 0
 			for _, row := range modelRows {
@@ -252,14 +254,9 @@ func TestZCodeMigratesToSingleProvider(t *testing.T) {
 				if props["contextWindow"] != float64(262144) || props["supportsToolCall"] != true || props["inputFormat"].(map[string]any)["supportsImage"] != true {
 					t.Fatal("capabilities", model)
 				}
-				opts := cfg["optionSpecs"].(map[string]any)["reasoningLevel"].(map[string]any)["values"].([]any)
-				for _, level := range levels {
-					if !slices.Contains(opts, any(level)) {
-						t.Fatal(model, level)
-					}
-				}
-				if len(opts) != len(levels) {
-					t.Fatal(model, opts)
+				opts := cfg["optionSpecs"].(map[string]any)
+				if _, hasSlider := opts["reasoningLevel"]; hasSlider {
+					t.Fatalf("%s must not expose reasoningLevel slider in ZCode: %#v", model, opts)
 				}
 			}
 			if count != 1 {
