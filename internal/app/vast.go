@@ -126,15 +126,33 @@ func (v *Vast) SSHAddress(p Pod) (string, error) {
 }
 
 func (v *Vast) Offers(ctx context.Context) ([]Offer, error) {
+	return v.OffersForModel(ctx, "")
+}
+
+func (v *Vast) OffersForModel(ctx context.Context, model string) ([]Offer, error) {
 	gte := func(n any) map[string]any { return map[string]any{"gte": n} }
 	eq := func(n any) map[string]any { return map[string]any{"eq": n} }
 	minDisk := profiles.MinOfferDiskGB()
 	minRAMMB := int(profiles.MinOfferRAMGB() * 1000)
+	inetFloor := minInet
+	diskBWFloor := 0.0
+	if model != "" {
+		req := profiles.Requirements(model)
+		minDisk = req.DiskGB
+		minRAMMB = int(req.MinRAMGB * 1000)
+		if int(req.MinInetMbps) > inetFloor {
+			inetFloor = int(req.MinInetMbps)
+		}
+		diskBWFloor = req.MinDiskBWMBs
+	}
 	query := map[string]any{
 		"type": "on-demand", "limit": 500, "allocated_storage": minDisk, "order": [][]string{{"dph_total", "asc"}},
 		"num_gpus": eq(1), "rentable": eq(true), "rented": eq(false), "disk_space": gte(minDisk),
 		"gpu_ram": gte(24*1024 - 64), "cpu_ram": gte(minRAMMB), "cpu_cores_effective": gte(16), "cuda_max_good": gte(13),
-		"compute_cap": map[string]any{"in": []int{860, 870, 890, 1200}}, "inet_down": gte(300), "reliability": gte(.90), "direct_port_count": gte(1),
+		"compute_cap": map[string]any{"in": []int{860, 870, 890, 1200}}, "inet_down": gte(inetFloor), "reliability": gte(.90), "direct_port_count": gte(1),
+	}
+	if diskBWFloor > 0 {
+		query["disk_bw"] = gte(diskBWFloor)
 	}
 	var r struct {
 		Offers []map[string]any `json:"offers"`
@@ -165,6 +183,7 @@ func (v *Vast) Offers(ctx context.Context) ([]Offer, error) {
 			Inet:        num(m["inet_down"]),
 			Reliability: num(m["reliability"]) * 100,
 			FreeDisk:    num(m["disk_space"]),
+			DiskBW:      num(m["disk_bw"]),
 			DirectPorts: int(num(m["direct_port_count"])),
 			Geo:         str(m["geolocation"]),
 			GPUs:        int(num(m["num_gpus"])),
@@ -385,6 +404,7 @@ func (v *Vast) Destroy(ctx context.Context, id string) error {
 
 var (
 	_ Provider                 = (*Vast)(nil)
+	_ ModelOfferProvider       = (*Vast)(nil)
 	_ SSHKeyRegistrar          = (*Vast)(nil)
 	_ TestEndpointConfigurable = (*Vast)(nil)
 )

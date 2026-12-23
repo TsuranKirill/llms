@@ -1,0 +1,58 @@
+{
+  "name": "deepseek-v4.1-flash-1214-uncensored",
+  "repo": "AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF",
+  "revision": "53ad6e0c5b747e9e882e6855289c1d16af5b6812",
+  "context": 262144,
+  "parallel": 1,
+  "weights": {
+    "name": "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00001-of-00007.gguf",
+    "size": 5779232,
+    "sha256": "30c77997638e5dcff515f7653ea112e469901ee284594a60ca10a05bc6335e5c"
+  },
+  "weight_shards": [
+    {
+      "name": "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00002-of-00007.gguf",
+      "size": 455086304,
+      "sha256": "88b0e2a33ccf45dc836aeeba101f00b66af255c675dcece7e72c59fad96d0c84"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00003-of-00007.gguf",
+      "size": 110595290592,
+      "sha256": "b3540b5769fe93263ecaad4d231cfc66cc68bc777b9f333193ba228578530b93"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00004-of-00007.gguf",
+      "size": 32985007296,
+      "sha256": "faf348fcb2dda1b101a780c2278fb1297585b3439a881180a0870598a3204b06"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00005-of-00007.gguf",
+      "size": 32221841856,
+      "sha256": "eb027d6e37d6fd3a5b3e519f4dc8e2de710e69e04b1017f5503a963df105f953"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00006-of-00007.gguf",
+      "size": 32085238592,
+      "sha256": "0843c487f980fb6c8a5e8ddb983c652ad231a5ea4791d198a847292b065eaef1"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00007-of-00007.gguf",
+      "size": 23125526112,
+      "sha256": "0f7983dccf0135fa46d888d04777cd3a1b4739da66f5de981eafa60370eecf5e"
+    }
+  ],
+  "draft_model": {
+    "repo": "ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF",
+    "revision": "02631ea947c2548e52b520d72a8fe63d43804bf5",
+    "name": "dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf",
+    "size": 8506280032,
+    "sha256": "f8ce47f0f921eadd18993bfbbefb90d8382b47fc18e2379a487473035adb9bdd"
+  },
+  "mmproj": {
+    "repo": "ISTA-DASLab/DeepSeek-V4.1-Flash-1214-GSQ-RCO-GGUF",
+    "revision": "02631ea947c2548e52b520d72a8fe63d43804bf5",
+    "name": "mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf",
+    "size": 518043616,
+    "sha256": "56150486a6f469ffc780d11fe75a2f6b506e632889c1b46176823ba7bcf3091d"
+  }
+}

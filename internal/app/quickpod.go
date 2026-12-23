@@ -15,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/TsuranKirill/llms/internal/profiles"
 )
 
 // QuickPod is the api.quickpod.org client implementing Provider.
@@ -262,10 +264,11 @@ func (q *QuickPod) Rent(ctx context.Context, offer Offer, options RentOptions) (
 		return "", fmt.Errorf("неверный ID предложения")
 	}
 	template, pubKeyB64, name := options.Template, options.PublicKeyB64, options.Name
+	reqDisk := max(diskGB, profiles.Requirements(offer.Model).DiskGB)
 	body := map[string]any{
 		"offers_id":      id,
 		"template_uuid":  template,
-		"disk_size":      strconv.Itoa(diskGB),
+		"disk_size":      strconv.Itoa(reqDisk),
 		"altname":        name,
 		"docker_options": "-p 22:22 -e PUBKEY_B64=" + pubKeyB64 + env,
 	}

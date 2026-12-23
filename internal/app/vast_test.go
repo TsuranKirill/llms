@@ -58,6 +58,37 @@ func TestVastSearch(t *testing.T) {
 	}
 }
 
+func TestVastSearchForDeepSeek(t *testing.T) {
+	v := testVast(t, func(w http.ResponseWriter, r *http.Request) {
+		var q map[string]any
+		json.NewDecoder(r.Body).Decode(&q)
+		req := profiles.Requirements(profiles.DeepSeekV41Flash)
+		if num(q["allocated_storage"]) != float64(req.DiskGB) {
+			t.Errorf("allocated_storage = %v, want %d", q["allocated_storage"], req.DiskGB)
+		}
+		if num(object(q["disk_space"])["gte"]) != float64(req.DiskGB) {
+			t.Errorf("disk_space.gte = %v, want %d", q["disk_space"], req.DiskGB)
+		}
+		if num(object(q["cpu_ram"])["gte"]) != req.MinRAMGB*1000 {
+			t.Errorf("cpu_ram.gte = %v, want %.0f", q["cpu_ram"], req.MinRAMGB*1000)
+		}
+		if num(object(q["inet_down"])["gte"]) != req.MinInetMbps {
+			t.Errorf("inet_down.gte = %v, want %.0f", q["inet_down"], req.MinInetMbps)
+		}
+		if num(object(q["disk_bw"])["gte"]) != req.MinDiskBWMBs {
+			t.Errorf("disk_bw.gte = %v, want %.0f", q["disk_bw"], req.MinDiskBWMBs)
+		}
+		io.WriteString(w, `{"offers":[{"id":456,"machine_id":9,"gpu_name":"RTX 3090","gpu_ram":24576,"gpu_mem_bw":936,"cpu_ram":128000,"cpu_cores_effective":16,"cpu_name":"EPYC","cuda_max_good":13.0,"compute_cap":860,"pci_gen":4,"gpu_lanes":16,"inet_down":2200,"disk_bw":3200,"reliability":0.98,"disk_space":400,"direct_port_count":2,"num_gpus":1,"geolocation":"CA","dph_total":0.45,"inet_down_cost":0.004}]}`)
+	})
+	all, err := v.OffersForModel(context.Background(), profiles.DeepSeekV41Flash)
+	if err != nil || len(all) != 1 {
+		t.Fatalf("offers %v %v", all, err)
+	}
+	if all[0].DiskBW != 3200 || len(FilterOffersForModel(all, nil, profiles.DeepSeekV41Flash).Offers) != 1 {
+		t.Fatalf("normalized DeepSeek offer %+v", all[0])
+	}
+}
+
 func TestVastAllPagesAndSSH(t *testing.T) {
 	requests := 0
 	v := testVast(t, func(w http.ResponseWriter, r *http.Request) {

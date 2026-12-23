@@ -98,15 +98,17 @@ type HubEvent struct {
 
 // ModelInfo describes a model profile for the web UI and CLI.
 type ModelInfo struct {
-	ID          string   `json:"id"`
-	Label       string   `json:"label"`
-	Context     int      `json:"context"`
-	DownloadGB  float64  `json:"download_gb"`
-	MinRAMGB    float64  `json:"min_ram_gb"`
-	DiskGB      int      `json:"disk_gb"`
-	Vision      bool     `json:"vision"`
-	Reasoning   []string `json:"reasoning"`
-	Description string   `json:"description"`
+	ID           string   `json:"id"`
+	Label        string   `json:"label"`
+	Context      int      `json:"context"`
+	DownloadGB   float64  `json:"download_gb"`
+	MinRAMGB     float64  `json:"min_ram_gb"`
+	DiskGB       int      `json:"disk_gb"`
+	MinInetMbps  float64  `json:"min_inet_mbps"`
+	MinDiskBWMBs float64  `json:"min_disk_bw_mbs,omitempty"`
+	Vision       bool     `json:"vision"`
+	Reasoning    []string `json:"reasoning"`
+	Description  string   `json:"description"`
 }
 
 // HubStatus aggregates live status across all clouds.
@@ -552,15 +554,17 @@ func modelCatalog() []ModelInfo {
 			continue
 		}
 		out = append(out, ModelInfo{
-			ID:          p.ID,
-			Label:       p.Title,
-			Context:     262144,
-			DownloadGB:  p.DownloadGB,
-			MinRAMGB:    p.MinRAMGB,
-			DiskGB:      p.DiskGB,
-			Vision:      p.Images,
-			Reasoning:   p.Reasoning,
-			Description: p.Description,
+			ID:           p.ID,
+			Label:        p.Title,
+			Context:      262144,
+			DownloadGB:   p.DownloadGB,
+			MinRAMGB:     p.MinRAMGB,
+			DiskGB:       p.DiskGB,
+			MinInetMbps:  p.MinInetMbps,
+			MinDiskBWMBs: p.MinDiskBWMBs,
+			Vision:       p.Images,
+			Reasoning:    p.Reasoning,
+			Description:  p.Description,
 		})
 	}
 	return out

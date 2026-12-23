@@ -170,6 +170,7 @@ type engineStats struct {
 		Model      string   `json:"model"`
 		Version    string   `json:"version"`
 		EngineName string   `json:"engine"`
+		EngineKind string   `json:"engine_kind"`
 		Arch       string   `json:"arch"`
 		Drafting   string   `json:"drafting"`
 		Images     flexBool `json:"images"`
@@ -351,6 +352,11 @@ func engineMetrics(b *strings.Builder, s engineStats, answers *requestLog) {
 	}
 	if s.Engine.Arch == "muse-glimmer" && bool(s.Engine.MTP) && (drafting == "" || drafting == "off" || drafting == "none") {
 		drafting = "dflash2"
+	}
+	if (s.Engine.Arch == "deepseek41" || s.Engine.EngineKind == "ds4") && (drafting == "" || drafting == "off" || drafting == "none") {
+		if bool(s.Engine.MTP) || s.Totals.Offered > 0 || s.Engine.EngineKind == "ds4" {
+			drafting = "dspark3"
+		}
 	}
 	if drafting == "" {
 		if s.Engine.MTPMax > 0 || bool(s.Engine.MTP) {

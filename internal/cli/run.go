@@ -368,8 +368,12 @@ func cmdOffers(ctx context.Context, dir string, cloud app.Cloud, args []string, 
 				price = fmt.Sprintf("%.1f ₽/ч", o.DphRUB)
 				dl = fmt.Sprintf("+%.0f ₽", o.DownloadRUB)
 			}
-			fmt.Fprintf(stdout, "%-10s %-8d %-14s %5.1f ГБ %4.0f %-3s %5d %6s %5.0f М %4.0f Г %-10s %-10s %s · %s\n",
-				o.ID, o.Machine, o.GPU, o.VRAMGiB, o.RAM, ramUnit, o.Threads, cuda, o.Inet, o.FreeDisk, price, dl, cmp.Or(o.Geo, "н/д"), o.CPU)
+			diskCol := fmt.Sprintf("%4.0f Г", o.FreeDisk)
+			if o.DiskBW > 0 {
+				diskCol = fmt.Sprintf("%4.0f Г/%.0f", o.FreeDisk, o.DiskBW)
+			}
+			fmt.Fprintf(stdout, "%-10s %-8d %-14s %5.1f ГБ %4.0f %-3s %5d %6s %5.0f М %-11s %-10s %-10s %s · %s\n",
+				o.ID, o.Machine, o.GPU, o.VRAMGiB, o.RAM, ramUnit, o.Threads, cuda, o.Inet, diskCol, price, dl, cmp.Or(o.Geo, "н/д"), o.CPU)
 		}
 		fmt.Fprintln(stdout)
 	}

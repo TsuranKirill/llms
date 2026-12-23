@@ -41,6 +41,8 @@ const (
 	museSamplingTemp    = 1.0
 	museSamplingTopP    = 0.95
 	museSamplingTopK    = 64
+	dsv41SamplingTemp   = 1.0
+	dsv41SamplingTopP   = 1.0
 	// the DFlash 2 / MTP draft vocabulary (Strata's terminal/data/draft_vocab_<name>.bin): English, code and Cyrillic
 	draftVocab = "cyrillic"
 	// RAM kept for the Qwen4 engine and page cache before any goes to the conversation cache
@@ -54,8 +56,9 @@ type Model struct {
 	Revision       string `json:"revision"`
 	Context        int    `json:"context"`
 	Parallel       int    `json:"parallel"`                  // requests decoded at once, each with the whole context; more wait in the queue
-	Weights        File   `json:"weights"`                   // main model weights (GGUF or .strata pack)
-	PLE            File   `json:"ple,omitempty"`             // optional Qwen4 n-gram / PLE GGUF shard
+	Weights        File   `json:"weights"`                   // main model weights (GGUF shard 1 or .strata pack)
+	WeightShards   []File `json:"weight_shards,omitempty"`   // additional split GGUF shards (e.g. DeepSeek-V4.1-Flash-1214)
+	PLE            File   `json:"ple,omitempty"`             // optional Qwen4 n-gram / PLE or external Engram GGUF shard
 	DraftModel     File   `json:"draft_model,omitempty"`     // DFlash 2 drafter pack (Qwen4)
 	ControlVector  File   `json:"control_vector,omitempty"`  // optional uncensored control vector GGUF
 	MMProj         File   `json:"mmproj,omitempty"`          // optional CPU vision projector (GGUF or .strata Vision shard)
@@ -98,6 +101,11 @@ func (m Model) fileURL(f File) string {
 func (m Model) files() []File {
 	var list []File
 	for _, f := range []File{m.Weights, m.PLE, m.DraftModel, m.ControlVector, m.MMProj, m.ExpertProfile} {
+		if f.Name != "" {
+			list = append(list, f)
+		}
+	}
+	for _, f := range m.WeightShards {
 		if f.Name != "" {
 			list = append(list, f)
 		}
@@ -314,11 +322,13 @@ func bringUp(m Model) error {
 			}
 		}
 	}()
+	jobs := make([]downloadJob, 0, len(files))
 	for _, f := range files {
-		if err := download(context.Background(), http.DefaultClient, m.fileURL(f), m.destPath(f), f, &got); err != nil {
-			close(stop)
-			return fmt.Errorf("скачивание %s: %w", filepath.Base(f.Name), err)
-		}
+		jobs = append(jobs, downloadJob{URL: m.fileURL(f), Path: m.destPath(f), File: f})
+	}
+	if err := downloadAll(context.Background(), newDownloadClient(), jobs, &got); err != nil {
+		close(stop)
+		return err
 	}
 	close(stop)
 
@@ -400,6 +410,8 @@ func prepareModel(m Model) error {
 		steps = nemochonkPrep(m)
 	case profiles.IsGlimmer(m.Name):
 		steps = glimmerPrep(m)
+	case profiles.IsDSV41(m.Name):
+		steps = dsv41Prep(m)
 	default:
 		return fmt.Errorf("неподдерживаемая модель %q", m.Name)
 	}
@@ -438,6 +450,13 @@ func nemochonkPrep(m Model) [][]string {
 func glimmerPrep(m Model) [][]string {
 	return [][]string{
 		{strataDir + "/bin/strata-glimmer", "--export-tokenizer", m.path(m.Weights), m.strataTokenizerDir()},
+	}
+}
+
+func dsv41Prep(m Model) [][]string {
+	const python = strataDir + "/.venv/bin/python"
+	return [][]string{
+		{python, "tools/strata_tokenizer.py", "--gguf", m.path(m.Weights), "--out", m.modelDataDir()},
 	}
 }
 
@@ -505,6 +524,34 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 		}
 		if m.DraftModel.Name != "" {
 			args = append(args, "--draft", m.path(m.DraftModel))
+		}
+		if m.MMProj.Name != "" {
+			args = append(args, "--mmproj", m.path(m.MMProj), "--vision-mode", "cpu")
+		}
+		cfg["args"] = args
+	case profiles.IsDSV41(m.Name):
+		cfg["exe"] = strataDir + "/bin/strata-dsv41"
+		cfg["arch"] = "deepseek41"
+		cfg["tokenizer"] = m.tokenizerDir()
+		cfg["reasoning_effort"] = "max"
+		// Official DeepSeek-V4.1-Flash-1214 sampling contract (strata_control/dsv41_family.py SAMPLING_DEFAULTS).
+		cfg["sampling"] = map[string]any{
+			"temperature": dsv41SamplingTemp,
+			"top_p":       dsv41SamplingTopP,
+		}
+		args := []string{
+			"--model", m.path(m.Weights),
+			"--max-context", strconv.Itoa(m.Context),
+			"--eos", "1",
+		}
+		if m.Parallel > 1 {
+			args = append(args, "--parallel", strconv.Itoa(m.Parallel))
+		}
+		if m.PLE.Name != "" {
+			args = append(args, "--engram", m.path(m.PLE))
+		}
+		if m.DraftModel.Name != "" {
+			args = append(args, "--dspark-gguf", m.path(m.DraftModel))
 		}
 		if m.MMProj.Name != "" {
 			args = append(args, "--mmproj", m.path(m.MMProj), "--vision-mode", "cpu")

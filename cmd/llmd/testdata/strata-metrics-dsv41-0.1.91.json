@@ -1,0 +1,76 @@
+{
+  "engine": {
+    "model": "deepseek-v4.1-flash-1214-uncensored",
+    "max_context": 262144,
+    "engine": "ds4-0.1",
+    "engine_kind": "ds4",
+    "arch": "deepseek41",
+    "kv": "fp4",
+    "kv_resident": 262144,
+    "expert_slots": 15360,
+    "cpu_experts": 11840,
+    "ram_experts": 11840,
+    "engram_layers": 2,
+    "engram_lookups": 48,
+    "vision": "ds4",
+    "images": true,
+    "drafting": "off",
+    "expert_cache_mib": 0,
+    "vram_free_mib": 1420
+  },
+  "live": {
+    "state": "idle",
+    "queued": 0,
+    "phase": null,
+    "prompt_tokens": null,
+    "prompt_read": null,
+    "prompt_total": null,
+    "generated": null,
+    "max_tokens": null,
+    "elapsed_s": null,
+    "tok_s": null,
+    "parallel": 1,
+    "running": 0,
+    "waiting": 0
+  },
+  "requests": [
+    {
+      "id": "d50141214a01",
+      "time": 1798060100.5,
+      "duration_s": 7.8,
+      "finish": "stop",
+      "prompt_tokens": 2048,
+      "reused": 1024,
+      "output_tokens": 512,
+      "first_engine_token_s": 0.92,
+      "prompt_ms": 920.0,
+      "decode_ms": 6880.0,
+      "decode_tok_s": 74.4,
+      "reasoning_tokens": 280,
+      "drafts_offered": 580,
+      "drafts_accepted": 390
+    }
+  ],
+  "conversation_cache": {
+    "enabled": false,
+    "budget_mib": 0,
+    "parked": 0,
+    "bytes": 0,
+    "evictions": 0,
+    "parks": 0,
+    "restores": 0
+  },
+  "totals": {
+    "requests": 1,
+    "prompt_tokens": 2048,
+    "reused": 1024,
+    "output_tokens": 512,
+    "prompt_ms": 920.0,
+    "drafts_offered": 580,
+    "drafts_accepted": 390
+  },
+  "hardware": {
+    "tok_s": 0.0
+  },
+  "time": 1798060110.0
+}

@@ -164,6 +164,62 @@ func TestOfferRequirementsPerModel(t *testing.T) {
 	if r := rejectionForModel(qpSmallDisk, nil, profiles.GSQDFlash2); !strings.Contains(r, "диск < 150") {
 		t.Fatalf("QuickPod must keep 150 GB disk floor for template compatibility, got %q", r)
 	}
+
+	// Strict DeepSeek-V4.1-Flash-1214 requirements must apply ONLY to DeepSeek, leaving light models unaffected.
+	vastDS := goodOffer()
+	vastDS.Provider = "vast"
+	vastDS.ComputeCap = 860
+	vastDS.RAM = 128
+	vastDS.FreeDisk = 300
+	vastDS.Inet = 1200
+	vastDS.DiskBW = 2500
+	if r := rejectionForModel(vastDS, nil, profiles.DeepSeekV41Flash); r != "" {
+		t.Fatalf("DeepSeek on Vast must accept 128 GB RAM / 300 GB disk / 1200 Mbps / 2500 MB/s NVMe, got %q", r)
+	}
+	for _, tc := range []struct {
+		name   string
+		mutate func(*Offer)
+		want   string
+	}{
+		{"RAM below 120", func(o *Offer) { o.RAM = 96 }, "RAM < 120"},
+		{"disk below 280", func(o *Offer) { o.FreeDisk = 250 }, "диск < 280"},
+		{"inet below 1000", func(o *Offer) { o.Inet = 850 }, "сеть < 1000"},
+		{"NVMe below 1500", func(o *Offer) { o.DiskBW = 900 }, "NVMe < 1500"},
+		{"missing NVMe on Vast", func(o *Offer) { o.DiskBW = 0 }, "скорость диска"},
+	} {
+		t.Run("DeepSeek_"+tc.name, func(t *testing.T) {
+			o := vastDS
+			tc.mutate(&o)
+			got := rejectionForModel(o, nil, profiles.DeepSeekV41Flash)
+			if !strings.Contains(got, tc.want) {
+				t.Fatalf("got %q, want substring %q", got, tc.want)
+			}
+			// Same host (when RAM>=60 & Disk>=100) must NOT be blocked by DeepSeek's network/NVMe floors for light models.
+			if o.RAM >= 60 && o.FreeDisk >= 100 && o.Inet >= 300 {
+				if r := rejectionForModel(o, nil, profiles.Mistral5Nano); r != "" {
+					t.Fatalf("DeepSeek strict floor leaked into Mistral 5 Nano: %q", r)
+				}
+				if r := rejectionForModel(o, nil, profiles.MuseGlimmer); r != "" {
+					t.Fatalf("DeepSeek strict floor leaked into Muse Glimmer: %q", r)
+				}
+			}
+		})
+	}
+
+	// QuickPod does not report disk_bw in /rentable; enforce RAM, disk and inet without false-rejecting DiskBW == 0.
+	qpDS := goodOffer()
+	qpDS.Provider = "quickpod"
+	qpDS.RAM = 120
+	qpDS.FreeDisk = 400
+	qpDS.Inet = 2000
+	qpDS.DiskBW = 0
+	if r := rejectionForModel(qpDS, nil, profiles.DeepSeekV41Flash); r != "" {
+		t.Fatalf("DeepSeek on QuickPod must accept fast host with unreported disk_bw, got %q", r)
+	}
+	qpDS.Inet = 500
+	if r := rejectionForModel(qpDS, nil, profiles.DeepSeekV41Flash); !strings.Contains(r, "сеть < 1000") {
+		t.Fatalf("DeepSeek on QuickPod must reject slow 500 Mbps host, got %q", r)
+	}
 }
 
 func TestAVX2OldCoreModels(t *testing.T) {

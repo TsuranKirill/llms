@@ -77,6 +77,7 @@ type OfferItem struct {
 	Inet        float64 `json:"inet_mbps"`
 	Reliability float64 `json:"reliability_pct"`
 	FreeDisk    float64 `json:"free_disk_gb"`
+	DiskBW      float64 `json:"disk_bw_mbs,omitempty"`
 	DirectPorts int     `json:"direct_ports"`
 	Geo         string  `json:"geo"`
 	DphUSD      float64 `json:"dph_usd"`
@@ -513,6 +514,7 @@ func toOfferItem(o Offer, rate float64, reason string) OfferItem {
 		Inet:        o.Inet,
 		Reliability: o.Reliability,
 		FreeDisk:    o.FreeDisk,
+		DiskBW:      o.DiskBW,
 		DirectPorts: o.DirectPorts,
 		Geo:         o.Geo,
 		DphUSD:      o.Dph,
@@ -539,7 +541,7 @@ func (c *Core) OffersReport(ctx context.Context, gpuFilter, model string, limit 
 	blocked := c.blockedLocked()
 	c.mu.Unlock()
 
-	all, err := c.p.Offers(ctx)
+	all, err := c.fetchOffers(ctx, model)
 	if err != nil {
 		return OffersReport{}, err
 	}

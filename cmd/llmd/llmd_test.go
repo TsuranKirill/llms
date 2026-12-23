@@ -73,6 +73,57 @@ func TestDownload(t *testing.T) {
 	}
 }
 
+func TestDownloadAllAndRedirect(t *testing.T) {
+	f1Data := bytes.Repeat([]byte("shard-one-"), 8000)
+	f2Data := bytes.Repeat([]byte("shard-two-"), 4000)
+	f3Data := bytes.Repeat([]byte("small-"), 1000)
+	sum1 := sha256.Sum256(f1Data)
+	sum2 := sha256.Sum256(f2Data)
+	sum3 := sha256.Sum256(f3Data)
+
+	var redirects atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/hub/f1":
+			redirects.Add(1)
+			http.Redirect(w, r, "/cdn/f1", http.StatusFound)
+		case "/cdn/f1":
+			http.ServeContent(w, r, "f1", time.Time{}, bytes.NewReader(f1Data))
+		case "/cdn/f2":
+			http.ServeContent(w, r, "f2", time.Time{}, bytes.NewReader(f2Data))
+		case "/cdn/f3":
+			http.ServeContent(w, r, "f3", time.Time{}, bytes.NewReader(f3Data))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	jobs := []downloadJob{
+		{URL: srv.URL + "/cdn/f3", Path: filepath.Join(dir, "f3.gguf"), File: File{Name: "f3.gguf", Size: int64(len(f3Data)), SHA256: hex.EncodeToString(sum3[:])}},
+		{URL: srv.URL + "/hub/f1", Path: filepath.Join(dir, "f1.gguf"), File: File{Name: "f1.gguf", Size: int64(len(f1Data)), SHA256: hex.EncodeToString(sum1[:])}},
+		{URL: srv.URL + "/cdn/f2", Path: filepath.Join(dir, "f2.gguf"), File: File{Name: "f2.gguf", Size: int64(len(f2Data)), SHA256: hex.EncodeToString(sum2[:])}},
+	}
+	var got atomic.Int64
+	if err := downloadAll(context.Background(), srv.Client(), jobs, &got); err != nil {
+		t.Fatal(err)
+	}
+	wantTotal := int64(len(f1Data) + len(f2Data) + len(f3Data))
+	if got.Load() != wantTotal {
+		t.Fatalf("got %d bytes, want %d", got.Load(), wantTotal)
+	}
+	for i, want := range [][]byte{f3Data, f1Data, f2Data} {
+		have, err := os.ReadFile(jobs[i].Path)
+		if err != nil || !bytes.Equal(have, want) {
+			t.Fatalf("file %s mismatch: err=%v len=%d", jobs[i].File.Name, err, len(have))
+		}
+	}
+	if redirects.Load() == 0 {
+		t.Fatal("expected redirect handler to be invoked")
+	}
+}
+
 func cgroup(t *testing.T, files map[string]string) string {
 	dir := t.TempDir()
 	for name, text := range files {
@@ -267,6 +318,31 @@ func TestEngineConfig(t *testing.T) {
 	wantMG := "--model /opt/llm/data/model/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf --ctx 262144 --parallel 1 --kv q8_0 --kv-swa auto --draft /opt/llm/data/model/dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf --mmproj /opt/llm/data/model/mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf --vision-mode cpu"
 	if mgArgs != wantMG {
 		t.Fatalf("unexpected Muse Glimmer args:\ngot:  %s\nwant: %s", mgArgs, wantMG)
+	}
+
+	ds := Model{
+		Name:       profiles.DeepSeekV41Flash,
+		Context:    262144,
+		Parallel:   1,
+		Weights:    File{Name: "DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00001-of-00007.gguf"},
+		DraftModel: File{Name: "dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf"},
+		MMProj:     File{Name: "mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf"},
+	}
+	cfgDS := engineConfig(ds, 16, 128)
+	if cfgDS["exe"] != "/opt/strata/bin/strata-dsv41" || cfgDS["arch"] != "deepseek41" || cfgDS["reasoning_effort"] != "max" {
+		t.Fatalf("unexpected DeepSeek-V4.1 config: %#v", cfgDS)
+	}
+	if filepath.ToSlash(fmt.Sprint(cfgDS["tokenizer"])) != "/opt/llm/data/deepseek-v4.1-flash-1214-uncensored/tokenizer" {
+		t.Fatalf("unexpected DeepSeek-V4.1 tokenizer dir: %v", cfgDS["tokenizer"])
+	}
+	dsSamp, _ := cfgDS["sampling"].(map[string]any)
+	if dsSamp["temperature"] != 1.0 || dsSamp["top_p"] != 1.0 {
+		t.Fatalf("unexpected DeepSeek-V4.1 sampling: %#v", dsSamp)
+	}
+	dsArgs := filepath.ToSlash(strings.Join(cfgDS["args"].([]string), " "))
+	wantDS := "--model /opt/llm/data/model/DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_M-00001-of-00007.gguf --max-context 262144 --eos 1 --dspark-gguf /opt/llm/data/model/dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf --mmproj /opt/llm/data/model/mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf --vision-mode cpu"
+	if dsArgs != wantDS {
+		t.Fatalf("unexpected DeepSeek-V4.1 args:\ngot:  %s\nwant: %s", dsArgs, wantDS)
 	}
 }
 
@@ -521,6 +597,10 @@ func TestDashboardMetricsContract(t *testing.T) {
 	prevOut := renderAll("testdata/strata-metrics-0.1.79.json")
 	nemoOut := renderAll("testdata/strata-metrics-nemochonk-0.1.85.json")
 	glimmerOut := renderAll("testdata/strata-metrics-glimmer-0.1.90.json")
+	dsv41Out := renderAll("testdata/strata-metrics-dsv41-0.1.91.json")
+	if !strings.Contains(dsv41Out, `drafting="dspark3"`) {
+		t.Errorf("exporter must label DeepSeek-V4.1 drafting as dspark3, got:\n%s", dsv41Out)
+	}
 	for metric := range queried {
 		if !strings.Contains(currentOut, "# TYPE "+metric+" ") {
 			t.Errorf("dashboard queries %q, but exporter did not emit it for official Strata 0.1.83", metric)
@@ -533,6 +613,9 @@ func TestDashboardMetricsContract(t *testing.T) {
 		}
 		if !strings.Contains(glimmerOut, "# TYPE "+metric+" ") {
 			t.Errorf("dashboard queries %q, but exporter did not emit it for Strata 0.1.90 Glimmer", metric)
+		}
+		if !strings.Contains(dsv41Out, "# TYPE "+metric+" ") {
+			t.Errorf("dashboard queries %q, but exporter did not emit it for Strata 0.1.91 DeepSeek-V4.1", metric)
 		}
 	}
 
@@ -803,6 +886,38 @@ func TestManifestsAndEngine(t *testing.T) {
 						t.Fatalf("Muse Glimmer args missing %q: %s", required, args)
 					}
 				}
+			case profiles.IsDSV41(id):
+				if len(m.WeightShards) != 6 || m.DraftModel.Name == "" || m.MMProj.Name == "" {
+					t.Fatalf("DeepSeek-V4.1 manifest must list 6 additional weight shards, DSpark-3 and mmproj: %+v", m)
+				}
+				cfg := engineConfig(m, 16, 128)
+				if cfg["arch"] != "deepseek41" || cfg["exe"] != strataDir+"/bin/strata-dsv41" || cfg["model_name"] != m.Name || cfg["reasoning_effort"] != "max" {
+					t.Fatalf("unexpected DeepSeek-V4.1 engine config: %#v", cfg)
+				}
+				if cfg["tokenizer"] != m.tokenizerDir() {
+					t.Fatalf("unexpected DeepSeek-V4.1 tokenizer dir: %v", cfg["tokenizer"])
+				}
+				dSteps := filepath.ToSlash(fmt.Sprint(dsv41Prep(m)))
+				if !strings.Contains(dSteps, "tools/strata_tokenizer.py --gguf") || !strings.Contains(dSteps, filepath.ToSlash(m.modelDataDir())) {
+					t.Fatalf("unexpected DeepSeek-V4.1 prep steps: %s", dSteps)
+				}
+				sampling, ok := cfg["sampling"].(map[string]any)
+				if !ok || sampling["temperature"] != dsv41SamplingTemp || sampling["top_p"] != dsv41SamplingTopP {
+					t.Fatalf("unexpected DeepSeek-V4.1 sampling: %#v", cfg["sampling"])
+				}
+				args := filepath.ToSlash(strings.Join(cfg["args"].([]string), " "))
+				for _, required := range []string{
+					"--model " + filepath.ToSlash(m.path(m.Weights)),
+					"--max-context 262144",
+					"--eos 1",
+					"--dspark-gguf " + filepath.ToSlash(m.path(m.DraftModel)),
+					"--mmproj " + filepath.ToSlash(m.path(m.MMProj)),
+					"--vision-mode cpu",
+				} {
+					if !strings.Contains(args, required) {
+						t.Fatalf("DeepSeek-V4.1 args missing %q: %s", required, args)
+					}
+				}
 			default:
 				t.Fatalf("unhandled profile %s", id)
 			}
@@ -829,7 +944,7 @@ func TestDockerfileAndPatchContract(t *testing.T) {
 		"NVIDIA_VISIBLE_DEVICES=all",
 		"NVIDIA_DRIVER_CAPABILITIES=compute,utility",
 		"ARG STRATA_REPO=https://github.com/Niko1221/Strata",
-		"ARG STRATA_COMMIT=91eb3c22e7e3986030e2304a5d6c77d7672c3494",
+		"ARG STRATA_COMMIT=715c2c3b1d19d4b87b1a930e20a3286d25765d11",
 		"ARG CUDA_ARCHITECTURES=86;89;120",
 		"ARG NCX_CUDA_ARCHITECTURES=86;89;120a",
 		"-r terminal/requirements-build.txt",
@@ -842,15 +957,22 @@ func TestDockerfileAndPatchContract(t *testing.T) {
 		"cmake --build build-ncx --target ncx",
 		"cmake -G Ninja -S engine/src/glimmer -B build-glimmer",
 		"cmake --build build-glimmer --target strata-glimmer",
+		"cmake -G Ninja -S engine/src/dsv41 -B build-dsv41",
+		"cmake --build build-dsv41 --target strata-dsv41",
 		"-DSTRATA_VISION_CUDA=OFF",
 		"tools/packaging/collect_libs.py",
 		"/opt/strata/bin/qwen4/strata",
 		"/opt/strata/bin/strata-nemochonk",
 		"/opt/strata/bin/strata-glimmer",
+		"/opt/strata/bin/strata-dsv41",
 		"/opt/strata/bin/strata-vision",
 		"serve.glimmer_kind",
 		"serve.muse_dialect",
 		"serve.nemochonk_images",
+		"serve.dsv41_kind",
+		"serve.dsml",
+		"serve.ds_pictures",
+		"strata_control.dsv41_family",
 		"/opt/strata/lib",
 		"COPY image/*.json /opt/llm/",
 		"CMD [\"/usr/local/bin/llmd\"]",
@@ -1023,6 +1145,9 @@ func TestLiveUpstreamsReadOnly(t *testing.T) {
 			"engine/src/nemochonk/ncx/ncx_vision.hpp",
 			"engine/src/glimmer/CMakeLists.txt",
 			"engine/src/glimmer/glimmer_main.cpp",
+			"engine/src/dsv41/CMakeLists.txt",
+			"engine/src/dsv41/ds4_main.cpp",
+			"engine/src/dsv41/ds4_direct_gguf.cpp",
 			"terminal/requirements.txt",
 			"terminal/requirements-build.txt",
 			"terminal/serve/server.py",
@@ -1032,6 +1157,11 @@ func TestLiveUpstreamsReadOnly(t *testing.T) {
 			"terminal/serve/glimmer_kind.py",
 			"terminal/serve/muse_kind.py",
 			"terminal/serve/muse_dialect.py",
+			"terminal/serve/dsv41_kind.py",
+			"terminal/serve/dsml.py",
+			"terminal/serve/ds_pictures.py",
+			"terminal/strata_control/dsv41_family.py",
+			"terminal/tools/strata_tokenizer.py",
 			"terminal/tools/qwen4_split_gguf.py",
 			"terminal/tools/iq_pack.py",
 			"terminal/tools/vision/CMakeLists.txt",

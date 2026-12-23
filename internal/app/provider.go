@@ -45,6 +45,12 @@ type SSHKeyRegistrar interface {
 	HasSSHKey(ctx context.Context, pubKey string) (bool, error)
 }
 
+// ModelOfferProvider is optionally implemented by providers whose offer search API supports
+// server-side hardware and bandwidth filtering for a specific model profile (e.g. Vast.ai).
+type ModelOfferProvider interface {
+	OffersForModel(ctx context.Context, model string) ([]Offer, error)
+}
+
 // TestEndpointConfigurable is implemented by cloud providers to override their base URL and retry pause in tests.
 type TestEndpointConfigurable interface {
 	SetTestEndpoints(baseURL string, pause time.Duration)
@@ -69,6 +75,7 @@ type Offer struct {
 	CUDA                        float64
 	ComputeCap                  int
 	Inet, FreeDisk, Reliability float64
+	DiskBW                      float64 // host storage read/write speed in MB/s when reported by provider
 	DirectPorts                 int
 	Verified                    bool
 	GPUs                        int

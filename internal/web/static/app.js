@@ -401,7 +401,20 @@
       return (a.dph_rub || 0) - (b.dph_rub || 0);
     });
 
-    $("offersSummary").textContent = `Показано: ${rows.length} из ${data.accepted_count} подходящих (всего опрошено ${data.total_raw}, отсеяно ${data.rejected_count}). Курс: ${data.usd_rub ? data.usd_rub.toFixed(2) + " ₽/$" : "—"}`;
+    const activeModelInfo = (state.status?.models || []).find((m) => m.id === (data.model || $("offerModel").value));
+    let reqNote = "";
+    if (activeModelInfo && (activeModelInfo.min_inet_mbps > 300 || activeModelInfo.min_disk_bw_mbs > 0)) {
+      const parts = [
+        `RAM ≥${Math.round(activeModelInfo.min_ram_gb)} ГБ`,
+        `Диск ≥${activeModelInfo.disk_gb} ГБ`,
+        `Сеть ≥${Math.round(activeModelInfo.min_inet_mbps)} Мбит/с`,
+      ];
+      if (activeModelInfo.min_disk_bw_mbs > 0) {
+        parts.push(`NVMe ≥${Math.round(activeModelInfo.min_disk_bw_mbs)} МБ/с`);
+      }
+      reqNote = ` · Фильтр: ${parts.join(", ")}`;
+    }
+    $("offersSummary").textContent = `Показано: ${rows.length} из ${data.accepted_count} подходящих (всего опрошено ${data.total_raw}, отсеяно ${data.rejected_count}). Курс: ${data.usd_rub ? data.usd_rub.toFixed(2) + " ₽/$" : "—"}${reqNote}`;
 
     const errsEl = $("offersErrors");
     errsEl.innerHTML = Object.entries(data.errors || {})
@@ -420,7 +433,7 @@
           <td class="mono">${o.hours_left != null ? `${o.hours_left.toFixed(1)} ч` : "—"}</td>
           <td class="mono">${o.vram_gib.toFixed(0)} ГБ<span class="subline">${o.memory_bw_gbs ? Math.round(o.memory_bw_gbs) + " ГБ/с" : ""}</span></td>
           <td>${Math.round(o.ram_gb)} ${esc(o.ram_unit)} · ${o.threads}п<span class="subline">${esc(o.cpu)}</span></td>
-          <td class="mono">${o.pcie ? `PCIe ${esc(o.pcie)} x${esc(o.lanes)}` : "—"}<span class="subline">${Math.round(o.inet_mbps)} Мбит/с</span></td>
+          <td class="mono">${o.pcie ? `PCIe ${esc(o.pcie)} x${esc(o.lanes)}` : "—"}<span class="subline">${Math.round(o.inet_mbps)} Мбит/с${o.disk_bw_mbs ? ` · ${Math.round(o.disk_bw_mbs)} МБ/с` : ""}</span></td>
           <td class="mono">${o.reliability_pct.toFixed(1)}%<span class="subline">CUDA ${o.cuda.toFixed(1)}</span></td>
           <td>${esc(o.geo)}</td>
           <td><button class="btn btn-primary btn-sm" data-rent-cloud="${esc(o.cloud)}" data-rent-id="${esc(o.id)}">Арендовать</button></td>
@@ -463,8 +476,13 @@
     const isCompat = (m) => {
       const minRam = m.min_ram_gb || 0;
       const minDisk = offer.cloud === "quickpod" ? Math.max(m.disk_gb || 0, 150) : (m.disk_gb || 0);
+      const minInet = m.min_inet_mbps || 300;
+      const minDiskBW = m.min_disk_bw_mbs || 0;
       if (minRam > 0 && offer.ram_gb < minRam) return `нужно ≥${minRam} ГБ RAM`;
       if (minDisk > 0 && offer.free_disk_gb < minDisk) return `нужно ≥${minDisk} ГБ диска`;
+      if (minInet > 0 && offer.inet_mbps < minInet) return `нужно ≥${Math.round(minInet)} Мбит/с сеть`;
+      if (minDiskBW > 0 && offer.cloud === "vast" && (offer.disk_bw_mbs || 0) < minDiskBW) return `нужно ≥${Math.round(minDiskBW)} МБ/с NVMe`;
+      if (minDiskBW > 0 && (offer.disk_bw_mbs || 0) > 0 && offer.disk_bw_mbs < minDiskBW) return `нужно ≥${Math.round(minDiskBW)} МБ/с NVMe`;
       return "";
     };
     let selectedModel = currentModel;

@@ -79,8 +79,8 @@ func TestWebServerSecurityAndStaticAssets(t *testing.T) {
 	if strings.Contains(string(body), "__LLMS_CSRF_TOKEN__") {
 		t.Fatal("index.html left placeholder token unreplaced")
 	}
-	if !strings.Contains(string(body), "Strata 0.1.90") {
-		t.Fatal("index.html should display updated Strata 0.1.90 subtitle")
+	if !strings.Contains(string(body), "Strata 0.1.91") {
+		t.Fatal("index.html should display updated Strata 0.1.91 subtitle")
 	}
 	if strings.Contains(string(body), `id="cloudBars"`) {
 		t.Fatal("index.html should not contain removed cloudBars on main servers tab")
@@ -198,11 +198,14 @@ func TestWebServerAPIRedactionCommandsAndSSE(t *testing.T) {
 		t.Fatal(err)
 	}
 	resp.Body.Close()
-	if len(st.Clouds) != 2 || len(st.Models) != 3 {
-		t.Fatalf("expected 2 clouds and 3 models, got clouds=%d models=%d", len(st.Clouds), len(st.Models))
+	if len(st.Clouds) != 2 || len(st.Models) != 4 {
+		t.Fatalf("expected 2 clouds and 4 models, got clouds=%d models=%d", len(st.Clouds), len(st.Models))
 	}
-	if st.Models[0].Label != "Qwen4 35B-A3B Uncensored" || st.Models[1].Label != "Mistral 5 Nano Ultra 95B" || st.Models[2].Label != "Muse Glimmer 1.5 30B Uncensored" {
-		t.Fatalf("expected full human-readable model titles in status, got %q, %q, %q", st.Models[0].Label, st.Models[1].Label, st.Models[2].Label)
+	if st.Models[0].Label != "Qwen4 35B-A3B Uncensored" || st.Models[1].Label != "Mistral 5 Nano Ultra 95B" || st.Models[2].Label != "Muse Glimmer 1.5 30B Uncensored" || st.Models[3].Label != "DeepSeek-V4.1-Flash-1214 Uncensored" {
+		t.Fatalf("expected full human-readable model titles in status, got %q, %q, %q, %q", st.Models[0].Label, st.Models[1].Label, st.Models[2].Label, st.Models[3].Label)
+	}
+	if st.Models[3].MinInetMbps != 1000 || st.Models[3].MinDiskBWMBs != 1500 || st.Models[0].MinInetMbps != 300 || st.Models[0].MinDiskBWMBs != 0 {
+		t.Fatalf("unexpected model network/disk floors in status: ds=%+v qwen4=%+v", st.Models[3], st.Models[0])
 	}
 
 	// Commands endpoint exposes unified registry for both clouds.

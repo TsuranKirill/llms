@@ -65,7 +65,9 @@ func mismatchesForModel(o Offer, blocked []int64, model string) []string {
 	req := profiles.Requirements(model)
 	ramMin := req.MinRAMGB
 	diskMin := float64(req.DiskGB)
-	// QuickPod pods always allocate the template's 150 GB disk, so QuickPod offers must have at least 150 GB free.
+	inetMin := max(float64(minInet), req.MinInetMbps)
+	diskBWMin := req.MinDiskBWMBs
+	// QuickPod pods allocate at least the template's 150 GB disk, so QuickPod offers must have >= 150 GB free.
 	if o.Provider == string(CloudQuickPod) && diskMin < diskGB {
 		diskMin = diskGB
 	}
@@ -135,8 +137,8 @@ func mismatchesForModel(o Offer, blocked []int64, model string) []string {
 	if !validNumber(o.Inet) || o.Inet <= 0 {
 		reasons = append(reasons, "нет данных: сеть")
 	}
-	if o.Inet > 0 && o.Inet < 300 {
-		reasons = append(reasons, "сеть < 300 Мбит/с")
+	if o.Inet > 0 && o.Inet < inetMin {
+		reasons = append(reasons, fmt.Sprintf("сеть < %.0f Мбит/с", inetMin))
 	}
 	if !validNumber(o.Reliability) || o.Reliability <= 0 || o.Reliability > 100 {
 		reasons = append(reasons, "нет данных: надёжность")
@@ -149,6 +151,15 @@ func mismatchesForModel(o Offer, blocked []int64, model string) []string {
 	}
 	if o.FreeDisk > 0 && o.FreeDisk < diskMin {
 		reasons = append(reasons, fmt.Sprintf("диск < %.0f ГБ", diskMin))
+	}
+	if diskBWMin > 0 {
+		if !validNumber(o.DiskBW) || o.DiskBW < 0 {
+			reasons = append(reasons, "нет данных: скорость диска")
+		} else if o.Provider == string(CloudVast) && o.DiskBW == 0 {
+			reasons = append(reasons, "нет данных: скорость диска")
+		} else if o.DiskBW > 0 && o.DiskBW < diskBWMin {
+			reasons = append(reasons, fmt.Sprintf("NVMe < %.0f МБ/с", diskBWMin))
+		}
 	}
 	if o.DirectPorts < 1 {
 		reasons = append(reasons, "нет прямого SSH-порта")
@@ -227,6 +238,12 @@ func readableRejection(reason string) string {
 	case "надёжность < 90 %":
 		return "Надёжность хоста: ниже 90 %"
 	default:
+		if strings.HasPrefix(reason, "сеть < ") {
+			return "Скорость сети: " + strings.TrimPrefix(reason, "сеть ")
+		}
+		if strings.HasPrefix(reason, "NVMe < ") {
+			return "Скорость NVMe-диска: " + strings.TrimPrefix(reason, "NVMe ")
+		}
 		if strings.HasPrefix(reason, "RAM < ") {
 			return "Оперативная память: " + strings.TrimPrefix(reason, "RAM ")
 		}

@@ -8,13 +8,15 @@ const (
 	EngineQwen4     EngineKind = "qwen4"
 	EngineNemochonk EngineKind = "nemochonk"
 	EngineGlimmer   EngineKind = "glimmer"
+	EngineDSV41     EngineKind = "dsv41"
 )
 
 const (
-	GSQDFlash2   = "qwen4-gsq-rco-iq3xxs-uncensored"
-	Mistral5Nano = "mistral5-nano-95b-ultra"
-	MuseGlimmer  = "muse-glimmer-1.5-30b-uncensored"
-	Default      = GSQDFlash2
+	GSQDFlash2       = "qwen4-gsq-rco-iq3xxs-uncensored"
+	Mistral5Nano     = "mistral5-nano-95b-ultra"
+	MuseGlimmer      = "muse-glimmer-1.5-30b-uncensored"
+	DeepSeekV41Flash = "deepseek-v4.1-flash-1214-uncensored"
+	Default          = GSQDFlash2
 )
 
 type Profile struct {
@@ -25,6 +27,8 @@ type Profile struct {
 	MinRAMGB           float64 // minimum host RAM in offer filter (GB on Vast / GiB on QuickPod)
 	ContainerMinRAMGiB float64 // minimum container cgroup RAM checked by llmd inside the pod
 	DiskGB             int     // container root disk size requested on Vast and required in offer filter
+	MinInetMbps        float64 // minimum host download speed in offer filter (Mbit/s)
+	MinDiskBWMBs       float64 // optional minimum host disk read/write bandwidth (MB/s, enforced on Vast)
 	Images             bool
 	Reasoning          []string
 	Title              string
@@ -41,6 +45,7 @@ var catalog = [...]Profile{
 		MinRAMGB:           30,
 		ContainerMinRAMGiB: 28,
 		DiskGB:             90,
+		MinInetMbps:        300,
 		Images:             true,
 		Reasoning:          []string{"xhigh"},
 		Title:              "Qwen4 35B-A3B Uncensored",
@@ -54,6 +59,7 @@ var catalog = [...]Profile{
 		MinRAMGB:           60,
 		ContainerMinRAMGiB: 54,
 		DiskGB:             100,
+		MinInetMbps:        300,
 		Images:             true,
 		Reasoning:          []string{"max"},
 		Title:              "Mistral 5 Nano Ultra 95B",
@@ -67,10 +73,26 @@ var catalog = [...]Profile{
 		MinRAMGB:           30,
 		ContainerMinRAMGiB: 20,
 		DiskGB:             90,
+		MinInetMbps:        300,
 		Images:             true,
 		Reasoning:          []string{"xhigh"},
 		Title:              "Muse Glimmer 1.5 30B Uncensored",
 		Description:        "Muse Glimmer 1.5 30B · AtomicChat Q4_K_M · DFlash 2 + 256K Q8_0 KV + Vision CPU + uncensored",
+	},
+	{
+		ID:                 DeepSeekV41Flash,
+		Engine:             EngineDSV41,
+		Manifest:           "deepseek-v4.1-flash-1214.json",
+		DownloadGB:         240.5, // AtomicChat IQ1_M 7 shards (231.47 incl. IQ4_NL Engram) + DSpark-3 MXFP4 (8.51) + mmproj Q8_0 (0.52)
+		MinRAMGB:           120,
+		ContainerMinRAMGiB: 110,
+		DiskGB:             280,
+		MinInetMbps:        1000,
+		MinDiskBWMBs:       1500,
+		Images:             true,
+		Reasoning:          []string{"max"},
+		Title:              "DeepSeek-V4.1-Flash-1214 Uncensored",
+		Description:        "DeepSeek-V4.1-Flash-1214 763B · AtomicChat GSQ-RCO IQ1_M (1.75 bpw) · DSpark-3 + 256K FP4 KV + Vision CPU + uncensored",
 	},
 }
 
@@ -136,4 +158,9 @@ func IsNemochonk(id string) bool {
 func IsGlimmer(id string) bool {
 	p, ok := Lookup(id)
 	return ok && p.Engine == EngineGlimmer
+}
+
+func IsDSV41(id string) bool {
+	p, ok := Lookup(id)
+	return ok && p.Engine == EngineDSV41
 }

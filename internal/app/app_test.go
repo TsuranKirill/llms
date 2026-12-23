@@ -458,7 +458,7 @@ func (f *fakeQuickPod) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	machine := func(cpu string) string {
-		return fmt.Sprintf(`{"cpu_name":%q,"geolocation":"US","inet_down":900,"avail_disk_space":900,"reliability":97,"max_cuda":"13.0","direct_port_count":8,"verification":true}`, cpu)
+		return fmt.Sprintf(`{"cpu_name":%q,"geolocation":"US","inet_down":1500,"avail_disk_space":900,"reliability":97,"max_cuda":"13.0","direct_port_count":8,"verification":true}`, cpu)
 	}
 	switch {
 	case r.URL.Path == "/update/api/me":
@@ -586,6 +586,13 @@ func TestModelSelectionAndReconnect(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer c.Down("test")
+			wantDisk := "150"
+			if profiles.Requirements(id).DiskGB > 150 {
+				wantDisk = fmt.Sprintf("%d", profiles.Requirements(id).DiskGB)
+			}
+			if gotDisk := str(rig.fake.rented[0]["disk_size"]); gotDisk != wantDisk {
+				t.Fatalf("QuickPod disk_size for %s = %q, want %q", id, gotDisk, wantDisk)
+			}
 			if v := c.View(); v.Model != id || v.Phase != "ready" {
 				t.Fatal(v.Phase, v.Model)
 			}
