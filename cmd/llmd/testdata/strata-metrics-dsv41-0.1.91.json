@@ -2,21 +2,31 @@
   "engine": {
     "model": "deepseek-v4.1-flash-1214-uncensored",
     "max_context": 262144,
-    "engine": "ds4-0.1",
-    "engine_kind": "ds4",
-    "arch": "deepseek41",
+    "images": true,
+    "gen": 1,
+    "version": "ds4-0.1",
+    "context": 262144,
     "kv": "fp4",
     "kv_resident": 262144,
-    "expert_slots": 15360,
-    "cpu_experts": 11840,
-    "ram_experts": 11840,
+    "expert_slots": 1538,
+    "engine_kind": "ds4",
+    "cpu_experts": 13822,
+    "ram_experts": 13822,
+    "engine": "ds4-0.1",
     "engram_layers": 2,
     "engram_lookups": 48,
     "vision": "ds4",
-    "images": true,
+    "vision_patch": 14,
+    "vision_merge": 3,
+    "vision_min_pixels": 295936,
+    "vision_max_tokens": 1024,
+    "vision_max_wh_ratio": 0,
+    "image_token": 129264,
+    "vision_gpu": -1,
+    "vision_mib": 0,
+    "vision_lazy": 0,
     "drafting": "off",
-    "expert_cache_mib": 0,
-    "vram_free_mib": 1420
+    "drafting_note": ""
   },
   "live": {
     "state": "idle",
@@ -36,19 +46,18 @@
   "requests": [
     {
       "id": "d50141214a01",
-      "time": 1798060100.5,
-      "duration_s": 7.8,
+      "time": 1798060942.5,
+      "duration_s": 13.3,
       "finish": "stop",
-      "prompt_tokens": 2048,
-      "reused": 1024,
-      "output_tokens": 512,
-      "first_engine_token_s": 0.92,
-      "prompt_ms": 920.0,
-      "decode_ms": 6880.0,
-      "decode_tok_s": 74.4,
-      "reasoning_tokens": 280,
-      "drafts_offered": 580,
-      "drafts_accepted": 390
+      "prompt_tokens": 75,
+      "reused": 0,
+      "output_tokens": 400,
+      "first_engine_token_s": 1.553,
+      "prompt_ms": 1553.0,
+      "decode_ms": 11730.0,
+      "decode_tok_s": 34.1,
+      "drafts_offered": 261,
+      "drafts_accepted": 165
     }
   ],
   "conversation_cache": {
@@ -61,16 +70,16 @@
     "restores": 0
   },
   "totals": {
-    "requests": 1,
-    "prompt_tokens": 2048,
-    "reused": 1024,
-    "output_tokens": 512,
-    "prompt_ms": 920.0,
-    "drafts_offered": 580,
-    "drafts_accepted": 390
+    "requests": 7,
+    "prompt_tokens": 464,
+    "reused": 0,
+    "output_tokens": 2099,
+    "prompt_ms": 14330.7,
+    "drafts_offered": 1705,
+    "drafts_accepted": 1059
   },
   "hardware": {
     "tok_s": 0.0
   },
-  "time": 1798060110.0
+  "time": 1798060960.0
 }

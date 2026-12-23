@@ -109,13 +109,17 @@ RUN set -eu; \
 
 COPY --from=strata-build /opt/strata /opt/strata
 
+# Upstream Strata v0.2.40 clean_shared_defaults() omitted deepseek41 from the ("max",) allowlist even though
+# dsv41_family.py and chat_template.jinja map "max" to Reasoning Effort: 100. Patch in runtime stage so strata-build stays cached.
+RUN /opt/strata/.venv/bin/python -c 'from pathlib import Path; p = Path("/opt/strata/terminal/serve/server_parts/http_api.py"); s = p.read_text(encoding="utf-8"); old = "if value not in (\"none\", \"low\", \"medium\", \"high\") + ((\"max\",) if hy4 or ling32 or nemochonk else ()) + ((\"xhigh\",) if qwen4 or muse else ()):"; new = "if value not in (\"none\", \"low\", \"medium\", \"high\", \"max\") + ((\"xhigh\",) if qwen4 or muse else ()):"; assert old in s, "http_api.py reasoning_effort guard changed upstream"; p.write_text(s.replace(old, new, 1), encoding="utf-8")'
+
 # Verify every compiled binary resolves all non-driver shared libs and the Python runtime imports cleanly inside ubuntu:24.04.
 RUN set -eu; \
     for bin in /opt/strata/bin/qwen4/strata /opt/strata/bin/strata-nemochonk /opt/strata/bin/strata-glimmer /opt/strata/bin/strata-dsv41 /opt/strata/bin/strata-vision; do \
       miss=$(LD_LIBRARY_PATH=/opt/strata/lib ldd "$bin" 2>/dev/null | grep 'not found' | grep -v -E 'libcuda\.so|libnvidia|libnvcuvid' || true); \
       if [ -n "$miss" ]; then echo "MISSING LIBRARIES in $bin: $miss"; exit 1; fi; \
     done; \
-    /opt/strata/.venv/bin/python -c "import sys; sys.path.insert(0, '/opt/strata/terminal'); import serve.server, serve.nemochonk_kind, serve.nemochonk_dialect, serve.nemochonk_images, serve.glimmer_kind, serve.muse_kind, serve.muse_dialect, serve.dsv41_kind, serve.dsml, serve.ds_pictures, strata_control.dsv41_family, numpy, jinja2, PIL, zstandard; print('strata runtime ok')"
+    /opt/strata/.venv/bin/python -c "import sys; sys.path.insert(0, '/opt/strata/terminal'); import serve.server, serve.nemochonk_kind, serve.nemochonk_dialect, serve.nemochonk_images, serve.glimmer_kind, serve.muse_kind, serve.muse_dialect, serve.dsv41_kind, serve.dsml, serve.ds_pictures, strata_control.dsv41_family, serve.server_parts.http_api as ha, numpy, jinja2, PIL, zstandard; assert ha.clean_shared_defaults({'reasoning_effort': 'max'})['reasoning_effort'] == 'max'; print('strata runtime ok')"
 
 # Monitoring stack, all on 127.0.0.1; Grafana is reached through the app's SSH tunnel
 ARG PROM=3.16.0

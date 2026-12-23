@@ -973,6 +973,7 @@ func TestDockerfileAndPatchContract(t *testing.T) {
 		"serve.dsml",
 		"serve.ds_pictures",
 		"strata_control.dsv41_family",
+		"clean_shared_defaults({'reasoning_effort': 'max'})",
 		"/opt/strata/lib",
 		"COPY image/*.json /opt/llm/",
 		"CMD [\"/usr/local/bin/llmd\"]",
