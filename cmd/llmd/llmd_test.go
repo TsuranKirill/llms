@@ -264,10 +264,11 @@ func TestEngineConfig(t *testing.T) {
 	}
 
 	m5 := Model{
-		Name:    profiles.Mistral5Nano,
-		Context: 262144,
-		Weights: File{Name: "NemoChonk-Nano-95B-A7B-Ultra.strata"},
-		MMProj:  File{Name: "NemoChonk-Nano-95B-A7B-Vision.strata", Size: 1742110720},
+		Name:       profiles.Mistral5Nano,
+		Context:    262144,
+		Weights:    File{Name: "NemoChonk-Nano-95B-A7B-Ultra.strata"},
+		DraftModel: File{Name: "NemoChonk-Nano-95B-A7B-DMTP5.strata", Size: 1075544064},
+		MMProj:     File{Name: "NemoChonk-Nano-95B-A7B-Vision.strata", Size: 1742110720},
 		TokenizerFiles: []File{
 			{Name: "tokenizer/tekken.json"},
 		},
@@ -282,8 +283,8 @@ func TestEngineConfig(t *testing.T) {
 	if cfg24["nemochonk_vision_device"] != "cpu" || filepath.ToSlash(fmt.Sprint(cfg24["nemochonk_vision"])) != "/opt/llm/data/model/NemoChonk-Nano-95B-A7B-Vision.strata" || cfg24["nemochonk_vision_ram_gib"] != 1.62 {
 		t.Fatalf("unexpected Mistral 5 CPU vision config: %#v", cfg24)
 	}
-	if cfg24["nemochonk_dmtp5"] != nil || cfg24["vram_reserve_mib"] != nil {
-		t.Fatalf("DMTP-5 never drafts sampled requests in ncx: it must not take VRAM: %#v", cfg24)
+	if filepath.ToSlash(fmt.Sprint(cfg24["nemochonk_dmtp5"])) != "/opt/llm/data/model/NemoChonk-Nano-95B-A7B-DMTP5.strata" || cfg24["vram_reserve_mib"] != nil {
+		t.Fatalf("expected DMTP-5 wired for sampled T=1.0 drafting without manual vram_reserve_mib: %#v", cfg24)
 	}
 	m5Samp, _ := cfg24["sampling"].(map[string]any)
 	if m5Samp["temperature"] != 1.0 || m5Samp["top_p"] != 1.0 || m5Samp["min_p"] != 0.005 || m5Samp["top_k"] != nil {
@@ -491,6 +492,36 @@ func TestMetricsNemochonk0185(t *testing.T) {
 	}
 }
 
+func TestMetricsNemochonk0196(t *testing.T) {
+	raw, err := os.ReadFile("testdata/strata-metrics-nemochonk-0.1.96.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stats engineStats
+	if err := json.Unmarshal(raw, &stats); err != nil {
+		t.Fatalf("nemochonk 0.1.96 metrics must unmarshal cleanly: %v", err)
+	}
+	var finished requestLog
+	var b strings.Builder
+	engineMetrics(&b, stats, &finished)
+	out := b.String()
+	for _, want := range []string{
+		`llm_engine_info{model="mistral5-nano-95b-ultra",version="0.1.96",drafting="dmtp5",cvec="off"} 1` + "\n",
+		"llm_vision_enabled 1\n",
+		"llm_context_tokens 262144\n",
+		"llm_conversation_cache_budget_bytes 4.294967296e+09\n",
+		"llm_conversation_cache_parked 1\n",
+		"llm_last_request_decode_tok_s 125.9\n",
+		"llm_last_request_draft_percent 48\n",
+		"llm_drafts_offered_total 2500\n",
+		"llm_drafts_accepted_total 1200\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+}
+
 func TestMetricsGlimmer0190(t *testing.T) {
 	raw, err := os.ReadFile("testdata/strata-metrics-glimmer-0.1.90.json")
 	if err != nil {
@@ -596,8 +627,12 @@ func TestDashboardMetricsContract(t *testing.T) {
 	currentOut := renderAll("testdata/strata-metrics-0.1.83.json")
 	prevOut := renderAll("testdata/strata-metrics-0.1.79.json")
 	nemoOut := renderAll("testdata/strata-metrics-nemochonk-0.1.85.json")
+	nemo0196Out := renderAll("testdata/strata-metrics-nemochonk-0.1.96.json")
 	glimmerOut := renderAll("testdata/strata-metrics-glimmer-0.1.90.json")
 	dsv41Out := renderAll("testdata/strata-metrics-dsv41-0.1.91.json")
+	if !strings.Contains(nemo0196Out, `drafting="dmtp5"`) {
+		t.Errorf("exporter must label Strata 0.1.96 NemoChonk DMTP-5 drafting as dmtp5, got:\n%s", nemo0196Out)
+	}
 	if !strings.Contains(dsv41Out, `drafting="dspark3"`) {
 		t.Errorf("exporter must label DeepSeek-V4.1 drafting as dspark3, got:\n%s", dsv41Out)
 	}
@@ -610,6 +645,9 @@ func TestDashboardMetricsContract(t *testing.T) {
 		}
 		if !strings.Contains(nemoOut, "# TYPE "+metric+" ") {
 			t.Errorf("dashboard queries %q, but exporter did not emit it for Strata 0.1.85 NemoChonk", metric)
+		}
+		if !strings.Contains(nemo0196Out, "# TYPE "+metric+" ") {
+			t.Errorf("dashboard queries %q, but exporter did not emit it for Strata 0.1.96 NemoChonk", metric)
 		}
 		if !strings.Contains(glimmerOut, "# TYPE "+metric+" ") {
 			t.Errorf("dashboard queries %q, but exporter did not emit it for Strata 0.1.90 Glimmer", metric)
@@ -848,7 +886,7 @@ func TestManifestsAndEngine(t *testing.T) {
 				if !ok || sampling["temperature"] != mistralSamplingTemp || sampling["top_p"] != mistralSamplingTopP || sampling["min_p"] != mistralSamplingMinP || sampling["top_k"] != nil {
 					t.Fatalf("unexpected Mistral 5 sampling: %#v", cfg["sampling"])
 				}
-				if cfg["nemochonk_vision_device"] != "cpu" || cfg["nemochonk_dmtp5"] != nil || m.DraftModel.Name != "" {
+				if cfg["nemochonk_vision_device"] != "cpu" || filepath.ToSlash(fmt.Sprint(cfg["nemochonk_dmtp5"])) != filepath.ToSlash(m.path(m.DraftModel)) || m.DraftModel.Name != "NemoChonk-Nano-95B-A7B-DMTP5.strata" {
 					t.Fatalf("unexpected Mistral 5 vision/dmtp5 config: %#v", cfg)
 				}
 				assertNcxFlagValues(t, cfg["args"].([]string))
@@ -944,7 +982,7 @@ func TestDockerfileAndPatchContract(t *testing.T) {
 		"NVIDIA_VISIBLE_DEVICES=all",
 		"NVIDIA_DRIVER_CAPABILITIES=compute,utility",
 		"ARG STRATA_REPO=https://github.com/Niko1221/Strata",
-		"ARG STRATA_COMMIT=715c2c3b1d19d4b87b1a930e20a3286d25765d11",
+		"ARG STRATA_COMMIT=464a7bde8c67caf98a65a971fa8bc9856720941c",
 		"ARG CUDA_ARCHITECTURES=86;89;120",
 		"ARG NCX_CUDA_ARCHITECTURES=86;89;120a",
 		"-r terminal/requirements-build.txt",

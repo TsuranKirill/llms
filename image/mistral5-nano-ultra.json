@@ -5,11 +5,16 @@
   "context": 262144,
   "parallel": 1,
   "weights": {
-    "repo": "CreeJee/Concise-NemoChonk-Nano-95B-A7B-Derisked-Strata",
-    "revision": "54277d525d4613a9f7004645455addf9659962ae",
-    "name": "Concise-NemoChonk-Nano-95B-A7B-Derisked-Ultra.strata",
+    "repo": "Kujirachan/NemoChonk-Nano-95B-A7B-Preview-CHiPS-Abliterated-Strata",
+    "revision": "4df19563a6ffb0e1cb9b54263d86ecca28671766",
+    "name": "NemoChonk-Nano-95B-A7B-Ultra.strata",
     "size": 50699124736,
-    "sha256": "e9073832e02219c7fce959e75cb63060ebbaec553a0975bb6c7038eb7d18878a"
+    "sha256": "e4ed55bb3d7fd320cef9a0674c7431bdd3842f381643051fd40aabfc1d42c28c"
+  },
+  "draft_model": {
+    "name": "NemoChonk-Nano-95B-A7B-DMTP5.strata",
+    "size": 1075544064,
+    "sha256": "af6e03223b72cf7533fee38bd378751f35c94bb081b6051ea75d68ab227aa86a"
   },
   "mmproj": {
     "name": "NemoChonk-Nano-95B-A7B-Vision.strata",

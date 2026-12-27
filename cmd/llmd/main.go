@@ -490,11 +490,14 @@ func engineConfig(m Model, cpus int, memGiB float64) map[string]any {
 			"min_p":       mistralSamplingMinP,
 		}
 		// Only flags with values: ncx's parser takes the next token as the value of every flag it knows, and Strata's
-		// serve appends --vision/--vision-mode/--ram-gib after these. The prefix cache (12 checkpoints) is on by default.
-		// No DMTP-5: ncx drafts only greedy requests (temperature 0), the official sampling above never uses it.
+		// serve appends --dmtp5/--vision/--vision-mode/--ram-gib after these. Prefix cache (12 checkpoints) and
+		// auto-sized host-RAM conversation cache are on by default in Strata 0.1.96; DMTP-5 drafts lossless at T=1.0.
 		cfg["args"] = []string{
 			"--model", m.path(m.Weights),
 			"--ctx", strconv.Itoa(m.Context),
+		}
+		if m.DraftModel.Name != "" {
+			cfg["nemochonk_dmtp5"] = m.path(m.DraftModel)
 		}
 		if m.MMProj.Name != "" {
 			cfg["nemochonk_vision"] = m.path(m.MMProj)

@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Multi-stage slim runtime image:
 #   1. llmd         - static Go supervisor binary
-#   2. strata-build - compiles Strata v0.2.40 engines (Qwen4 q4_lite + CPU strata-vision + Mistral 5 Nano ncx + Muse Glimmer 1.5 strata-glimmer + DeepSeek-V4.1-Flash strata-dsv41)
+#   2. strata-build - compiles Strata v0.2.44 engines (Qwen4 q4_lite + CPU strata-vision + Mistral 5 Nano ncx + Muse Glimmer 1.5 strata-glimmer + DeepSeek-V4.1-Flash strata-dsv41)
 #   3. runtime      - minimal ubuntu:24.04 with binaries, CUDA .so libs, Python runtime venv, llmd and monitoring stack
 # Build context is the repository root: docker build -f image/Dockerfile .
 # Model weights are NOT in the image: llmd downloads the pinned revision from the selected manifest with SHA256 checks.
@@ -30,11 +30,11 @@ RUN set -eu; \
 
 # The engines are compiled for fixed CUDA architectures because docker build has no GPU:
 #   RTX 30 = 86 (Ampere), RTX 40 = 89 (Ada), RTX 50 = 120 / 120a (Blackwell).
-# Official Niko1221/Strata v0.2.40 (engine 0.1.91 / control 0.1.92: native DeepSeek-V4.1-Flash-1214 strata-dsv41
-# with direct multi-shard GGUF + Engram + DSpark-3 + Vision, Muse Glimmer 1.5 fixes & lower NVIDIA latency,
-# Qwen4 sm_86 optimizations, and NemoChonk ncx speedups).
+# Official Niko1221/Strata v0.2.44 (engine 0.1.96 / control 0.1.96: Mistral 5 Nano lossless sampled T=1.0 DMTP-5
+# drafting + auto host-RAM conversation cache + NCX_OVERLAP, Muse Glimmer 1.5 sm_86 CUDA speedups, Qwen4 q4_lite
+# updates, and DeepSeek-V4.1-Flash strata-dsv41 improvements).
 ARG STRATA_REPO=https://github.com/Niko1221/Strata
-ARG STRATA_COMMIT=715c2c3b1d19d4b87b1a930e20a3286d25765d11
+ARG STRATA_COMMIT=464a7bde8c67caf98a65a971fa8bc9856720941c
 ARG CUDA_ARCHITECTURES=86;89;120
 ARG NCX_CUDA_ARCHITECTURES=86;89;120a
 WORKDIR /src/strata
@@ -109,7 +109,7 @@ RUN set -eu; \
 
 COPY --from=strata-build /opt/strata /opt/strata
 
-# Upstream Strata v0.2.40 clean_shared_defaults() omitted deepseek41 from the ("max",) allowlist even though
+# Upstream Strata v0.2.44 clean_shared_defaults() still omits deepseek41 from the ("max",) allowlist even though
 # dsv41_family.py and chat_template.jinja map "max" to Reasoning Effort: 100. Patch in runtime stage so strata-build stays cached.
 RUN /opt/strata/.venv/bin/python -c 'from pathlib import Path; p = Path("/opt/strata/terminal/serve/server_parts/http_api.py"); s = p.read_text(encoding="utf-8"); old = "if value not in (\"none\", \"low\", \"medium\", \"high\") + ((\"max\",) if hy4 or ling32 or nemochonk else ()) + ((\"xhigh\",) if qwen4 or muse else ()):"; new = "if value not in (\"none\", \"low\", \"medium\", \"high\", \"max\") + ((\"xhigh\",) if qwen4 or muse else ()):"; assert old in s, "http_api.py reasoning_effort guard changed upstream"; p.write_text(s.replace(old, new, 1), encoding="utf-8")'
 

@@ -55,7 +55,7 @@ var catalog = [...]Profile{
 		ID:                 Mistral5Nano,
 		Engine:             EngineNemochonk,
 		Manifest:           "mistral5-nano-ultra.json",
-		DownloadGB:         52.5, // Derisked Ultra.strata 50.70 + Vision.strata 1.74 + tokenizer 0.06
+		DownloadGB:         53.6, // CHiPS-Abliterated Ultra.strata 50.70 + DMTP5.strata 1.08 + Vision.strata 1.74 + tokenizer 0.06
 		MinRAMGB:           60,
 		ContainerMinRAMGiB: 54,
 		DiskGB:             100,
@@ -63,7 +63,7 @@ var catalog = [...]Profile{
 		Images:             true,
 		Reasoning:          []string{"max"},
 		Title:              "Mistral 5 Nano Ultra 95B",
-		Description:        "Mistral 5 Nano 95B-A7B · Derisked Ultra.strata (4.26 bpw) · 256K KV 0.8 ГБ + Vision CPU + uncensored",
+		Description:        "Mistral 5 Nano 95B-A7B · CHiPS-Abliterated Ultra.strata (4.26 bpw) · DMTP-5 + 256K KV + Vision CPU + uncensored",
 	},
 	{
 		ID:                 MuseGlimmer,

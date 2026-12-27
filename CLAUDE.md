@@ -10,7 +10,7 @@
 >
 > **Перед каждым `git commit` и `git push` обязательно** проверить `git status --short` и `git diff --cached`, чтобы ни один секрет, ключ или личный файл не попал в публичную историю.
 
-Единый Go-проект (`https://github.com/TsuranKirill/llms`) для аренды GPU в облаках **Vast.ai** и **QuickPod**, запуска выбранной модели на официальном движке **Strata v0.2.40 (`0.1.91`)** с мониторингом (Prometheus/Loki/Alloy/Grafana) и пробросом OpenAI-совместимого API для ZCode.
+Единый Go-проект (`https://github.com/TsuranKirill/llms`) для аренды GPU в облаках **Vast.ai** и **QuickPod**, запуска выбранной модели на официальном движке **Strata v0.2.44 (`0.1.96`)** с мониторингом (Prometheus/Loki/Alloy/Grafana) и пробросом OpenAI-совместимого API для ZCode.
 
 Управление идёт через два лёгких Go-бинарника без Win32 GUI (`lxn/walk` удалён):
 - **`llmsd.exe`** (`cmd/llmsd`) — фоновый демон со встроенной через `go:embed` светлой веб-панелью на порту **`http://127.0.0.1:18010`** (SSE-стриминг, CSRF/Origin/Host защита, автозапуск через Планировщик Windows) и встроенным лёгким OpenAI-роутером для ZCode на порту **`http://127.0.0.1:18011/v1`** (`internal/router`, маршрутизация по полю `model`, least-inflight балансировка и KV-кэш липкость).
@@ -33,7 +33,7 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
     web\                      HTTP/SSE API, CSRF-защита и встроенный светлый SPA (static/*)
     cli\                      единый CLI (daemon.go + run.go)
     profiles\                 каталог моделей
-  image\                      multi-stage Dockerfile (Niko1221/Strata v0.2.40), qwen4-gsq-dflash2.json, mistral5-nano-ultra.json, muse-glimmer-1.5-30b.json, deepseek-v4.1-flash-1214.json, monitoring\
+  image\                      multi-stage Dockerfile (Niko1221/Strata v0.2.44), qwen4-gsq-dflash2.json, mistral5-nano-ultra.json, muse-glimmer-1.5-30b.json, deepseek-v4.1-flash-1214.json, monitoring\
   scripts\                    start-llms.bat/.ps1, stop-llms.bat/.ps1, status-llms.bat/.ps1, start-hidden.vbs, install-autostart.ps1
   benchmarks\                 зафиксированные замеры GPU
   llmsd.exe, llms-cli.exe     собранные локальные бинарники (в .gitignore)
@@ -52,7 +52,7 @@ LLMS\                         единый ПУБЛИЧНЫЙ репозитор
 | Настройки и ключ Vast | `vast\vast.config.json` (секрет, в `.gitignore`) |
 | Настройки, ключ QuickPod и UUID шаблона | `quickpod\quickpod.config.json` (секрет, в `.gitignore`) |
 | Шаблон QuickPod | console.quickpod.io -> Templates; образ `ghcr.io/tsurankirill/llms:latest`, mode docker, `-p 22:22` |
-| Образ контейнера | `ghcr.io/tsurankirill/llms:latest`, собирается из `main` workflow `image.yml` (multi-stage `ubuntu:24.04`, официальный `Niko1221/Strata v0.2.40`) |
+| Образ контейнера | `ghcr.io/tsurankirill/llms:latest`, собирается из `main` workflow `image.yml` (multi-stage `ubuntu:24.04`, официальный `Niko1221/Strata v0.2.44`) |
 | Профили моделей и пороги железа | `internal\profiles\profiles.go`, `image\qwen4-gsq-dflash2.json`, `image\mistral5-nano-ultra.json`, `image\muse-glimmer-1.5-30b.json`, `image\deepseek-v4.1-flash-1214.json` (`Qwen4` и `Muse Glimmer 1.5`: ≥30 ГБ RAM / ≥90 ГБ диск Vast; `Mistral 5 Nano`: ≥60 ГБ RAM / ≥100 ГБ диск Vast; `DeepSeek-V4.1-Flash-1214`: ≥120 ГБ RAM / ≥280 ГБ диск / ≥1000 Мбит/с сеть / ≥1500 МБ/с NVMe на Vast) |
 | Движок и сборка образа | `image\Dockerfile`, `cmd\llmd\main.go` |
 | Мониторинг (Prometheus/Loki/Alloy/Grafana) | `cmd\llmd\exporter.go`, `cmd\llmd\dashboards.go`, `cmd\llmd\testdata\strata-metrics*.json`, `image\monitoring\` |
