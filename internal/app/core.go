@@ -740,6 +740,36 @@ func (c *Core) blockedLocked() []int64 {
 	return machines
 }
 
+// blockedMachines returns active blocked machine IDs across the cloud owner and all Fleet slots.
+func (c *Core) blockedMachines() []int64 {
+	root := c
+	if c.slot != nil {
+		root = c.slot.owner
+	}
+	seen := map[int64]bool{}
+	var out []int64
+	collect := func(core *Core) {
+		core.mu.Lock()
+		ids := core.blockedLocked()
+		core.mu.Unlock()
+		for _, id := range ids {
+			if !seen[id] {
+				seen[id] = true
+				out = append(out, id)
+			}
+		}
+	}
+	collect(root)
+	if root.fleet != nil {
+		for _, w := range root.fleet.snapshot() {
+			if w != root {
+				collect(w)
+			}
+		}
+	}
+	return out
+}
+
 // rentSelectedWith rents exactly the accepted offer, or resumes an existing pending machine.
 func (c *Core) rentSelectedWith(ctx context.Context, model string, choose Choose, onRented func()) (string, error) {
 	if c.signer == nil {

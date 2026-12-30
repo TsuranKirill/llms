@@ -256,7 +256,7 @@ func (s *Server) guard(next http.Handler) http.Handler {
 				writeErr(w, http.StatusForbidden, "кросс-сайтовый запрос запрещён")
 				return
 			}
-			if !s.validToken(r) {
+			if s.allowAny && !s.validToken(r) {
 				writeErr(w, http.StatusUnauthorized, "требуется действительный CSRF/Bearer токен")
 				return
 			}

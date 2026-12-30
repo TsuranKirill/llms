@@ -130,14 +130,15 @@ func TestWebServerSecurityAndStaticAssets(t *testing.T) {
 		t.Fatalf("evil Host expected 403, got %d", resp.StatusCode)
 	}
 
-	// 4. POST without token is rejected with 401.
-	resp, err = http.Post(ts.URL+"/api/v1/up", "application/json", strings.NewReader(`{"cloud":"vast","offer_id":"1"}`))
+	// 4. Local loopback POST works WITHOUT auth/CSRF token (loopback-only local API).
+	resp, err = http.Post(ts.URL+"/api/v1/config", "application/json", strings.NewReader(`{"cloud":"vast","key":"log_retention_days","value":"21"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
+	rawNoTok, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != http.StatusUnauthorized {
-		t.Fatalf("POST without token expected 401, got %d", resp.StatusCode)
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(rawNoTok), `"log_retention_days":21`) {
+		t.Fatalf("local loopback POST without token expected 200, got %d: %s", resp.StatusCode, rawNoTok)
 	}
 
 	// 5. Cross-origin POST even WITH valid token is rejected with 403.

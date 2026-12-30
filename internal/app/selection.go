@@ -45,9 +45,7 @@ func (c *Core) selectionForModel(ctx context.Context, model string) (SelectionDa
 	if c.Config().UsdRub <= 0 {
 		return SelectionData{}, fmt.Errorf("курс ЦБ пока не получен. Проверьте интернет и повторите попытку, чтобы рассчитать цены в рублях")
 	}
-	c.mu.Lock()
-	blocked := c.blockedLocked()
-	c.mu.Unlock()
+	blocked := c.blockedMachines()
 	all, err := c.fetchOffers(ctx, model)
 	if err != nil {
 		return SelectionData{}, err

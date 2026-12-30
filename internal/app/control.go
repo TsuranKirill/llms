@@ -316,9 +316,7 @@ func (c *Core) programmaticChoose(opts UpOptions) Choose {
 			}
 			// Check whether the offer exists in raw offers but was rejected by hardware filters.
 			if all, rawErr := c.p.Offers(ctx); rawErr == nil {
-				c.mu.Lock()
-				blocked := c.blockedLocked()
-				c.mu.Unlock()
+				blocked := c.blockedMachines()
 				for _, o := range all {
 					if o.ID == opts.OfferID {
 						if reason := rejectionForModel(o, blocked, opts.Model); reason != "" {
@@ -327,7 +325,7 @@ func (c *Core) programmaticChoose(opts UpOptions) Choose {
 					}
 				}
 			}
-			return Offer{}, false, fmt.Errorf("подходящее предложение с ID %s не найдено", opts.OfferID)
+			return Offer{}, false, fmt.Errorf("предложение с ID %s уже занято или исчезло с рынка — обновите список и выберите другое", opts.OfferID)
 		}
 		for _, o := range d.List.Offers {
 			if matchesGPU(o.GPU, opts.GPU) {
@@ -457,9 +455,7 @@ func (c *Core) StatusReport(ctx context.Context, live bool, pid int) StatusRepor
 	}
 
 	v := c.View()
-	c.mu.Lock()
-	blockedCount := len(c.blockedLocked())
-	c.mu.Unlock()
+	blockedCount := len(c.blockedMachines())
 
 	if live && (c.slot == nil || v.Tunnel) {
 		apiReady = localModelID(v.Cfg.LocalPort) == v.Model
@@ -546,9 +542,7 @@ func (c *Core) OffersReport(ctx context.Context, gpuFilter, model string, limit 
 	_ = c.refreshRate(ctx)
 	cfg := c.Config()
 	rate := cfg.UsdRub
-	c.mu.Lock()
-	blocked := c.blockedLocked()
-	c.mu.Unlock()
+	blocked := c.blockedMachines()
 
 	all, err := c.fetchOffers(ctx, model)
 	if err != nil {
@@ -915,9 +909,7 @@ func (c *Core) Doctor(ctx context.Context) DoctorReport {
 		if err != nil {
 			add("offers", false, err.Error())
 		} else {
-			c.mu.Lock()
-			blocked := c.blockedLocked()
-			c.mu.Unlock()
+			blocked := c.blockedMachines()
 			filtered := FilterOffersForModel(all, blocked, profiles.GSQDFlash2)
 			if len(filtered.Offers) == 0 {
 				add("offers", false, fmt.Sprintf("получено %d предложений, подходящих: 0", len(all)))

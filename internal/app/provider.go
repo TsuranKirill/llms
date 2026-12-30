@@ -280,15 +280,18 @@ func (p Pod) stopped() bool {
 	return p.Intended == "stopped" || p.State == "exited" || p.State == "stopped" || p.State == "dead"
 }
 
-var fatalStatusPatterns = []struct{ marker, explanation string }{
-	{"manifest unknown", "реестр не нашёл указанный тег или версию образа"},
-	{"not found: manifest", "реестр не нашёл манифест образа"},
-	{"pull access denied", "реестр отказал в доступе к образу"},
-	{"no such image", "облако не нашло образ"},
-	{"image not found", "облако не нашло образ"},
-	{"invalid reference", "неверно задан адрес образа"},
-	{"failed to pull", "облаку не удалось скачать образ"},
-	{"error response from daemon", "служба контейнеров вернула ошибку"},
+var fatalStatusPatterns = []struct{ marker, prefix, explanation string }{
+	{"failed to inject cdi devices", "битый хост облака", "на узле сломан GPU/CDI (драйвер NVIDIA на стороне хоста)"},
+	{"unresolvable cdi devices", "битый хост облака", "на узле сломан GPU/CDI (драйвер NVIDIA на стороне хоста)"},
+	{"nvidia-container-cli", "битый хост облака", "на узле сломан nvidia-container-runtime"},
+	{"manifest unknown", "ошибка образа контейнера", "реестр не нашёл указанный тег или версию образа"},
+	{"not found: manifest", "ошибка образа контейнера", "реестр не нашёл манифест образа"},
+	{"pull access denied", "ошибка образа контейнера", "реестр отказал в доступе к образу"},
+	{"no such image", "ошибка образа контейнера", "облако не нашло образ"},
+	{"image not found", "ошибка образа контейнера", "облако не нашло образ"},
+	{"invalid reference", "ошибка образа контейнера", "неверно задан адрес образа"},
+	{"failed to pull", "ошибка образа контейнера", "облаку не удалось скачать образ"},
+	{"error response from daemon", "ошибка запуска контейнера на хосте", "служба контейнеров хоста вернула ошибку"},
 }
 
 // fatalBootError reports a non-recoverable container start/pull error reported by the cloud API.
@@ -297,7 +300,7 @@ func (p Pod) fatalBootError() string {
 	low := strings.ToLower(msg)
 	for _, pat := range fatalStatusPatterns {
 		if strings.Contains(low, pat.marker) {
-			return "ошибка образа контейнера: " + pat.explanation + ". Ответ облака: " + strings.Join(strings.Fields(msg), " ")
+			return pat.prefix + ": " + pat.explanation + ". Ответ облака: " + strings.Join(strings.Fields(msg), " ")
 		}
 	}
 	if p.stopped() {

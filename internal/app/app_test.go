@@ -914,11 +914,15 @@ func TestBootDiagnosticsRecovery(t *testing.T) {
 		"manifest unknown":               "не нашёл",
 		"pull access denied":             "отказал в доступе",
 		"failed to pull: unexpected EOF": "не удалось скачать",
+		"Error response from daemon: failed to create task for container: failed to inject CDI devices: unresolvable CDI devices D.abc/gpu=1: unknown": "битый хост облака",
 	} {
 		message := (Pod{State: "loading", StatusMsg: event}).fatalBootError()
 		if !strings.Contains(message, want) || !strings.Contains(message, event) {
 			t.Fatalf("fatal event %q -> %q", event, message)
 		}
+	}
+	if got := (Pod{State: "loading", StatusMsg: "Error response from daemon: failed to inject CDI devices: unresolvable CDI devices D.abc/gpu=1: unknown"}).fatalBootError(); strings.Contains(got, "ошибка образа контейнера") {
+		t.Fatalf("CDI host failure must not be mislabeled as container image error: %q", got)
 	}
 }
 

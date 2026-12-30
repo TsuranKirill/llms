@@ -613,3 +613,55 @@ func TestFleetInventoryErrorDoesNotSpawnGhostIdleSlot(t *testing.T) {
 		t.Fatalf("expected cloud-level InventoryError in StatusReport, got %q", rep.InventoryError)
 	}
 }
+
+func TestFleetBlockedHostHiddenFromOwnerOffersReport(t *testing.T) {
+	rig := newRig(t, "", "ready")
+	c := NewPanel(rig.dir, CloudVast)
+	cfg := c.Config()
+	cfg.Key = "local-test"
+	cfg.UsdRub = 83
+	cfg.RateDate = time.Now().Format("02.01.2006")
+	c.setConfig(cfg)
+	c.rates = rig.srv.URL + "/rate"
+
+	c.p = testVast(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v0/users/current/":
+			io.WriteString(w, `{"credit":10}`)
+		case "/v1/instances/":
+			io.WriteString(w, `{"instances":[]}`)
+		case "/v0/bundles/":
+			io.WriteString(w, `{"offers":[
+				{"id":"57742156","machine_id":41789,"gpu_name":"RTX 3090","num_gpus":1,"gpu_ram":24576,"cpu_ram":64000,"cpu_cores_effective":16,"cpu_name":"AMD EPYC","cuda_max_good":13.0,"compute_cap":860,"inet_down":800,"reliability":0.99,"disk_space":200,"direct_port_count":5,"dph_total":0.20,"geolocation":"Utah, US"},
+				{"id":"67886299","machine_id":99999,"gpu_name":"RTX 3090","num_gpus":1,"gpu_ram":24576,"cpu_ram":64000,"cpu_cores_effective":16,"cpu_name":"AMD EPYC","cuda_max_good":13.0,"compute_cap":860,"inet_down":800,"reliability":0.99,"disk_space":200,"direct_port_count":5,"dph_total":0.22,"geolocation":"Germany, DE"}
+			]}`)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	})
+
+	ctx := context.Background()
+	if err := c.RefreshServers(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// Block broken machine 41789 on slot-1 (just as failMachine does at runtime), leaving owner.st.Blocked untouched.
+	slot1 := c.Selected()
+	slot1.mu.Lock()
+	slot1.blockLocked(41789, false, "битый хост облака: CDI")
+	slot1.mu.Unlock()
+
+	rep, err := c.OffersReport(ctx, "", profiles.MuseGlimmer, 50, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rep.Offers) != 1 || rep.Offers[0].Machine != 99999 {
+		t.Fatalf("blocked host 41789 leaked into owner OffersReport: %+v", rep.Offers)
+	}
+	if len(rep.Rejected) != 1 || rep.Rejected[0].Machine != 41789 || !strings.Contains(rep.Rejected[0].Reason, "заблокирована") {
+		t.Fatalf("expected machine 41789 in rejected offers as blocked, got: %+v", rep.Rejected)
+	}
+	st := c.StatusReport(ctx, true, os.Getpid())
+	if st.BlockedCount != 1 {
+		t.Fatalf("expected BlockedCount=1 across fleet, got %d", st.BlockedCount)
+	}
+}
