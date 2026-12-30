@@ -69,6 +69,9 @@ func (q *QuickPod) call(ctx context.Context, method, path string, in, out any) e
 		status, text, err := q.once(ctx, method, path, body)
 		switch {
 		case err != nil:
+			if q.HTTP != nil {
+				q.HTTP.CloseIdleConnections()
+			}
 			last = err
 			q.Debug("quickpod %s %s ошибка: %v", method, path, err)
 		case status/100 == 2:
@@ -78,12 +81,20 @@ func (q *QuickPod) call(ctx context.Context, method, path string, in, out any) e
 			}
 			return json.Unmarshal(text, out)
 		default:
+			if q.HTTP != nil && (status == http.StatusForbidden || status >= 500) {
+				q.HTTP.CloseIdleConnections()
+			}
 			message := string(text)
 			if key := q.Key(); key != "" {
 				message = strings.ReplaceAll(message, key, "[скрыто]")
 			}
 			last = &HTTPError{status, message}
 			q.Debug("quickpod %s %s -> %d", method, path, status)
+			// A long-lived keep-alive socket opened before a VPN comes up keeps hitting a geo/WAF 403 HTML page;
+			// dropping idle connections and retrying an idempotent GET once switches onto the active route.
+			if status == http.StatusForbidden && isHTMLBody(message) && method == http.MethodGet && try == 1 {
+				continue
+			}
 			if status < 500 && status != http.StatusTooManyRequests {
 				return last
 			}

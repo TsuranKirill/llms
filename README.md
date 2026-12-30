@@ -1,6 +1,6 @@
 # LLMS
 
-Единая веб-панель (`llmsd.exe`), CLI (`llms-cli.exe`) и компактный multi-stage GPU-контейнер (`ghcr.io/tsurankirill/llms:latest`) на Go для аренды GPU в **Vast.ai** и **QuickPod** с официальным движком **Strata v0.2.44 (`0.1.96`)**, стеком мониторинга (Prometheus/Loki/Alloy/Grafana) и автосинхронизацией ZCode.
+Единая веб-панель (`llmsd.exe`), CLI (`llms-cli.exe`) и компактный multi-stage GPU-контейнер (`ghcr.io/tsurankirill/llms:latest`) на Go для аренды GPU в **Vast.ai** и **QuickPod** с официальным движком **Strata v0.2.47 (`0.1.99`)**, стеком мониторинга (Prometheus/Loki/Alloy/Grafana) и автосинхронизацией ZCode.
 
 ## Быстрый старт
 

@@ -144,7 +144,20 @@ type HTTPError struct {
 	Body   string
 }
 
-func (e *HTTPError) Error() string { return fmt.Sprintf("HTTP %d: %.300s", e.Status, e.Body) }
+func isHTMLBody(body string) bool {
+	s := strings.ToLower(strings.TrimSpace(body))
+	return strings.HasPrefix(s, "<!doctype html") || strings.HasPrefix(s, "<html")
+}
+
+func (e *HTTPError) Error() string {
+	if isHTMLBody(e.Body) {
+		if e.Status == http.StatusForbidden {
+			return "HTTP 403: доступ заблокирован защитой/WAF (проверьте VPN или сеть)"
+		}
+		return fmt.Sprintf("HTTP %d: сервер вернул HTML вместо JSON (проверьте VPN или сеть)", e.Status)
+	}
+	return fmt.Sprintf("HTTP %d: %.300s", e.Status, e.Body)
+}
 
 func pauseContext(ctx context.Context, d time.Duration) error {
 	timer := time.NewTimer(d)

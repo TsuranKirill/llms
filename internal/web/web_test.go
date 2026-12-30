@@ -79,8 +79,8 @@ func TestWebServerSecurityAndStaticAssets(t *testing.T) {
 	if strings.Contains(string(body), "__LLMS_CSRF_TOKEN__") {
 		t.Fatal("index.html left placeholder token unreplaced")
 	}
-	if !strings.Contains(string(body), "Strata 0.1.96") {
-		t.Fatal("index.html should display updated Strata 0.1.96 subtitle")
+	if !strings.Contains(string(body), "Strata 0.1.99") {
+		t.Fatal("index.html should display updated Strata 0.1.99 subtitle")
 	}
 	if strings.Contains(string(body), `id="cloudBars"`) {
 		t.Fatal("index.html should not contain removed cloudBars on main servers tab")

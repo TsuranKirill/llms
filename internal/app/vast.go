@@ -102,7 +102,16 @@ func (v *Vast) call(ctx context.Context, method, path string, in, out any) error
 				err = &HTTPError{status, text}
 			}
 		}
+		if v.HTTP != nil && (err != nil || status == http.StatusForbidden || status >= 500) {
+			v.HTTP.CloseIdleConnections()
+		}
 		v.Debug("vast %s %s -> %d", method, path, status)
+		if status == http.StatusForbidden && method == http.MethodGet && attempt == 1 {
+			var he *HTTPError
+			if errors.As(err, &he) && isHTMLBody(he.Body) {
+				continue
+			}
+		}
 		if !canRetry || attempt >= 4 || status > 0 && status < 500 && status != 429 {
 			return err
 		}

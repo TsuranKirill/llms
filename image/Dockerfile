@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Multi-stage slim runtime image:
 #   1. llmd         - static Go supervisor binary
-#   2. strata-build - compiles Strata v0.2.44 engines (Qwen4 q4_lite + CPU strata-vision + Mistral 5 Nano ncx + Muse Glimmer 1.5 strata-glimmer + DeepSeek-V4.1-Flash strata-dsv41)
+#   2. strata-build - compiles Strata v0.2.47 engines (Qwen4 q4_lite + CPU strata-vision + Mistral 5 Nano ncx + Muse Glimmer 1.5 strata-glimmer + DeepSeek-V4.1-Flash strata-dsv41)
 #   3. runtime      - minimal ubuntu:24.04 with binaries, CUDA .so libs, Python runtime venv, llmd and monitoring stack
 # Build context is the repository root: docker build -f image/Dockerfile .
 # Model weights are NOT in the image: llmd downloads the pinned revision from the selected manifest with SHA256 checks.
@@ -30,11 +30,11 @@ RUN set -eu; \
 
 # The engines are compiled for fixed CUDA architectures because docker build has no GPU:
 #   RTX 30 = 86 (Ampere), RTX 40 = 89 (Ada), RTX 50 = 120 / 120a (Blackwell).
-# Official Niko1221/Strata v0.2.44 (engine 0.1.96 / control 0.1.96: Mistral 5 Nano lossless sampled T=1.0 DMTP-5
-# drafting + auto host-RAM conversation cache + NCX_OVERLAP, Muse Glimmer 1.5 sm_86 CUDA speedups, Qwen4 q4_lite
-# updates, and DeepSeek-V4.1-Flash strata-dsv41 improvements).
+# Official Niko1221/Strata v0.2.47 (engine 0.1.99 / control 0.1.99: universal GPU vision & 90 merged PRs,
+# Mistral 5 Nano lossless sampled T=1.0 DMTP-5 + AVX-VNNI + prefill speedups, Muse Glimmer 1.5 sm_86 CUDA
+# optimizations, Qwen4 q4_lite long-context speedups, and DeepSeek-V4.1 zero-spill CUDA + sm_120a + native max effort).
 ARG STRATA_REPO=https://github.com/Niko1221/Strata
-ARG STRATA_COMMIT=464a7bde8c67caf98a65a971fa8bc9856720941c
+ARG STRATA_COMMIT=03bfd7fa6b43cb5cde8f060b01ffb526eda0d7b3
 ARG CUDA_ARCHITECTURES=86;89;120
 ARG NCX_CUDA_ARCHITECTURES=86;89;120a
 WORKDIR /src/strata
@@ -109,24 +109,20 @@ RUN set -eu; \
 
 COPY --from=strata-build /opt/strata /opt/strata
 
-# Upstream Strata v0.2.44 clean_shared_defaults() still omits deepseek41 from the ("max",) allowlist even though
-# dsv41_family.py and chat_template.jinja map "max" to Reasoning Effort: 100. Patch in runtime stage so strata-build stays cached.
-RUN /opt/strata/.venv/bin/python -c 'from pathlib import Path; p = Path("/opt/strata/terminal/serve/server_parts/http_api.py"); s = p.read_text(encoding="utf-8"); old = "if value not in (\"none\", \"low\", \"medium\", \"high\") + ((\"max\",) if hy4 or ling32 or nemochonk else ()) + ((\"xhigh\",) if qwen4 or muse else ()):"; new = "if value not in (\"none\", \"low\", \"medium\", \"high\", \"max\") + ((\"xhigh\",) if qwen4 or muse else ()):"; assert old in s, "http_api.py reasoning_effort guard changed upstream"; p.write_text(s.replace(old, new, 1), encoding="utf-8")'
-
 # Verify every compiled binary resolves all non-driver shared libs and the Python runtime imports cleanly inside ubuntu:24.04.
 RUN set -eu; \
     for bin in /opt/strata/bin/qwen4/strata /opt/strata/bin/strata-nemochonk /opt/strata/bin/strata-glimmer /opt/strata/bin/strata-dsv41 /opt/strata/bin/strata-vision; do \
       miss=$(LD_LIBRARY_PATH=/opt/strata/lib ldd "$bin" 2>/dev/null | grep 'not found' | grep -v -E 'libcuda\.so|libnvidia|libnvcuvid' || true); \
       if [ -n "$miss" ]; then echo "MISSING LIBRARIES in $bin: $miss"; exit 1; fi; \
     done; \
-    /opt/strata/.venv/bin/python -c "import sys; sys.path.insert(0, '/opt/strata/terminal'); import serve.server, serve.nemochonk_kind, serve.nemochonk_dialect, serve.nemochonk_images, serve.glimmer_kind, serve.muse_kind, serve.muse_dialect, serve.dsv41_kind, serve.dsml, serve.ds_pictures, strata_control.dsv41_family, serve.server_parts.http_api as ha, numpy, jinja2, PIL, zstandard; assert ha.clean_shared_defaults({'reasoning_effort': 'max'})['reasoning_effort'] == 'max'; print('strata runtime ok')"
+    /opt/strata/.venv/bin/python -c "import sys; sys.path.insert(0, '/opt/strata/terminal'); import serve.server, serve.nemochonk_kind, serve.nemochonk_dialect, serve.nemochonk_images, serve.glimmer_kind, serve.muse_kind, serve.muse_dialect, serve.dsv41_kind, serve.dsml, serve.ds_pictures, strata_control.dsv41_family, serve.server_parts.http_api as ha, numpy, jinja2, PIL, zstandard; assert ha.clean_shared_defaults({'reasoning_effort': 'max'}, dsv41=True)['reasoning_effort'] == 'max'; print('strata runtime ok')"
 
 # Monitoring stack, all on 127.0.0.1; Grafana is reached through the app's SSH tunnel
-ARG PROM=3.16.0
+ARG PROM=3.17.0
 ARG NODE=1.13.1
 ARG LOKI=3.7.11
-ARG ALLOY=1.22.0
-ARG GRAF=13.3.2
+ARG ALLOY=1.23.0
+ARG GRAF=13.4.1
 RUN curl -fsSL "https://github.com/prometheus/prometheus/releases/download/v${PROM}/prometheus-${PROM}.linux-amd64.tar.gz" | tar -xz -C /opt \
     && mv /opt/prometheus-${PROM}.linux-amd64 /opt/prometheus \
     && curl -fsSL "https://github.com/prometheus/node_exporter/releases/download/v${NODE}/node_exporter-${NODE}.linux-amd64.tar.gz" | tar -xz -C /opt \

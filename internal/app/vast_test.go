@@ -265,3 +265,81 @@ func TestVastLostAnswerWithoutInstanceDoesNotRetry(t *testing.T) {
 		t.Fatalf("%s %v puts %d", id, err, puts)
 	}
 }
+
+func TestHTTPErrorHTMLFormatting(t *testing.T) {
+	cf403 := &HTTPError{Status: 403, Body: "<!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->"}
+	if got := cf403.Error(); !strings.Contains(got, "WAF") || strings.Contains(got, "<!DOCTYPE") {
+		t.Fatalf("403 HTML must be summarized cleanly, got: %q", got)
+	}
+	html502 := &HTTPError{Status: 502, Body: "<html><body>502 Bad Gateway</body></html>"}
+	if got := html502.Error(); !strings.Contains(got, "HTML") || strings.Contains(got, "<html>") {
+		t.Fatalf("502 HTML must be summarized cleanly, got: %q", got)
+	}
+	json403 := &HTTPError{Status: 403, Body: `{"error":"invalid api key"}`}
+	if got := json403.Error(); got != `HTTP 403: {"error":"invalid api key"}` {
+		t.Fatalf("JSON 403 must stay intact, got: %q", got)
+	}
+}
+
+func TestQuickPodAndVastRecoverOnStaleHTML403(t *testing.T) {
+	const cfPage = "<!DOCTYPE html>\n<html class=\"no-js\" lang=\"en-US\"><body>Access denied</body></html>"
+
+	// 1. QuickPod GET recovers on the 2nd attempt after dropping idle connections on HTML 403.
+	qpHits := 0
+	qpSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		qpHits++
+		if qpHits == 1 {
+			w.WriteHeader(http.StatusForbidden)
+			io.WriteString(w, cfPage)
+			return
+		}
+		io.WriteString(w, `{"credit":"4.22"}`)
+	}))
+	defer qpSrv.Close()
+	qp := newQuickPod(func() string { return "secret" }, func(string, ...any) {})
+	qp.Base = qpSrv.URL
+	qp.HTTP = qpSrv.Client()
+	qp.Sleep = func(context.Context, time.Duration) error { return nil }
+	credit, err := qp.Credit(context.Background())
+	if err != nil || credit != 4.22 || qpHits != 2 {
+		t.Fatalf("QuickPod GET should recover once on HTML 403: credit=%v err=%v hits=%d", credit, err, qpHits)
+	}
+
+	// 2. QuickPod JSON 403 (bad key) must NOT retry.
+	qpHits = 0
+	qpJSONSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		qpHits++
+		w.WriteHeader(http.StatusForbidden)
+		io.WriteString(w, `{"detail":"bad key"}`)
+	}))
+	defer qpJSONSrv.Close()
+	qp.Base = qpJSONSrv.URL
+	qp.HTTP = qpJSONSrv.Client()
+	if _, err := qp.Credit(context.Background()); err == nil || qpHits != 1 {
+		t.Fatalf("QuickPod JSON 403 must fail immediately without retry: err=%v hits=%d", err, qpHits)
+	}
+
+	// 3. Vast GET recovers on the 2nd attempt after HTML 403; persistent HTML 403 stops at 2 attempts.
+	vHits := 0
+	v := testVast(t, func(w http.ResponseWriter, r *http.Request) {
+		vHits++
+		if vHits == 1 {
+			w.WriteHeader(http.StatusForbidden)
+			io.WriteString(w, cfPage)
+			return
+		}
+		io.WriteString(w, `{"credit":1.5}`)
+	})
+	if got, err := v.Credit(context.Background()); err != nil || got != 1.5 || vHits != 2 {
+		t.Fatalf("Vast GET should recover once on HTML 403: credit=%v err=%v hits=%d", got, err, vHits)
+	}
+	vHits = 0
+	vFail := testVast(t, func(w http.ResponseWriter, r *http.Request) {
+		vHits++
+		w.WriteHeader(http.StatusForbidden)
+		io.WriteString(w, cfPage)
+	})
+	if _, err := vFail.Credit(context.Background()); err == nil || vHits != 2 || !strings.Contains(err.Error(), "WAF") {
+		t.Fatalf("Vast persistent HTML 403 must stop after 2 attempts with clean error: err=%v hits=%d", err, vHits)
+	}
+}
