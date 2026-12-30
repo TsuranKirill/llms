@@ -75,7 +75,7 @@ button.metric-chip:hover { border-color: var(--primary); background: #eff6ff; }
   border-bottom: 1px solid var(--border);
 }
 .tab {
-  padding: 11px 16px; background: none; border: none; border-bottom: 2px solid transparent;
+  padding: 11px 16px; background: none; border: none; border-bottom: 2px solid transparent; text-decoration: none;
   color: var(--muted); cursor: pointer; font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
 }
 .tab:hover { color: var(--text); }

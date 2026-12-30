@@ -82,28 +82,46 @@
     }
   }
 
-  // Tabs
-  document.querySelectorAll(".tab").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      $(`tab-${btn.dataset.tab}`).classList.add("active");
-      if (btn.dataset.tab === "market" && !state.offersLoadedOnce) {
-        loadOffers();
-      }
-      if (btn.dataset.tab === "settings" && !state.configs) {
-        loadConfigs();
-      }
+  // Tabs with URL hash navigation (#servers, #market, #logs, #settings) so middle-click / Ctrl+click opens a new browser tab natively.
+  const validTabs = new Set(["servers", "market", "logs", "settings"]);
+  function tabFromHash() {
+    const h = (window.location.hash || "").replace(/^#/, "").trim();
+    return validTabs.has(h) ? h : "servers";
+  }
+  function activateTab(tab, updateHash = true) {
+    if (!validTabs.has(tab)) tab = "servers";
+    document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
+    if (updateHash && window.location.hash !== `#${tab}`) {
+      history.pushState(null, "", `#${tab}`);
+    }
+    if (tab === "market" && !state.offersLoadedOnce) {
+      loadOffers();
+    }
+    if (tab === "settings" && !state.configs) {
+      loadConfigs();
+    }
+  }
+  function isPlainLeftClick(ev) {
+    return ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey;
+  }
+  document.querySelectorAll(".tab").forEach((link) => {
+    link.addEventListener("click", (ev) => {
+      if (!isPlainLeftClick(ev)) return; // let browser open new tab on middle/Ctrl/Shift click
+      ev.preventDefault();
+      activateTab(link.dataset.tab);
     });
   });
+  window.addEventListener("hashchange", () => activateTab(tabFromHash(), false));
 
-  $("btnGoMarket").addEventListener("click", () => {
-    document.querySelector('.tab[data-tab="market"]').click();
+  $("btnGoMarket").addEventListener("click", (ev) => {
+    if (!isPlainLeftClick(ev)) return;
+    ev.preventDefault();
+    activateTab("market");
   });
 
   $("zcodeChip").addEventListener("click", () => {
-    document.querySelector('.tab[data-tab="settings"]').click();
+    activateTab("settings");
   });
 
   $("btnDownAll").addEventListener("click", () => {
@@ -223,11 +241,16 @@
     );
 
     const activeCards = [];
+    const cloudAlerts = [];
+    let realActiveCount = 0;
     (st.cloud_order || ["vast", "quickpod"]).forEach((cloudId) => {
       const rep = st.clouds?.[cloudId];
       if (!rep) return;
       const machines = rep.machines || [];
       const servers = (rep.servers || []).filter((srv) => srv.id || srv.phase !== "off");
+      if (rep.inventory_error && !servers.some((srv) => srv.phase === "unverified")) {
+        cloudAlerts.push(`<div class="alert-err"><strong>${esc(rep.cloud || cloudId)}:</strong> ${esc(rep.inventory_error)}</div>`);
+      }
 
       servers.forEach((srv) => {
         const mach = machines.find((m) => m.pod_uuid === srv.id) || {};
@@ -235,6 +258,10 @@
         const modelTitle = srv.model_label || modelID || "Модель";
         const instKey = srv.id || `slot-${srv.number}`;
         const menuKey = `${cloudId}:${instKey}`;
+        const hasMachine = Boolean(srv.id);
+        const isLaunchErr = !hasMachine && srv.phase === "error";
+        const isStopping = srv.phase === "stopping";
+        if (hasMachine) realActiveCount++;
         const grafURL = `http://127.0.0.1:${srv.grafana_port}/d/llm-metrics`;
         const vram = srv.vram_gib || mach.vram_gib || 0;
         const ram = srv.ram_gb || mach.ram_gb || 0;
@@ -250,9 +277,13 @@
 
         // Concise single-line hardware summary: GPU · VRAM · RAM · Cloud · ₽/ч
         const specs = [];
-        specs.push(`<strong>${esc(srv.gpu || mach.gpu || "GPU")}</strong>`);
-        if (vram > 0) specs.push(`${Math.round(vram)} ГБ VRAM`);
-        if (ram > 0) specs.push(`${Math.round(ram)} ГБ RAM`);
+        if (isLaunchErr) {
+          specs.push(`<span class="muted">Запуск не состоялся</span>`);
+        } else {
+          specs.push(`<strong>${esc(srv.gpu || mach.gpu || "Подбор GPU")}</strong>`);
+          if (vram > 0) specs.push(`${Math.round(vram)} ГБ VRAM`);
+          if (ram > 0) specs.push(`${Math.round(ram)} ГБ RAM`);
+        }
         specs.push(`<span class="cloud-inline cloud-inline-${cloudId}">${esc(rep.cloud || cloudId)}</span>`);
         if (st.usd_rub > 0 && srv.usd_per_hour > 0) {
           specs.push(`<span class="mono">${(srv.usd_per_hour * st.usd_rub).toFixed(1)} ₽/ч</span>`);
@@ -273,9 +304,24 @@
           `;
         } else if (srv.phase === "error" || srv.phase === "unverified") {
           bodyHtml = `<div class="status-msg status-msg-err">${esc(srv.message || rep.message || "Ошибка")}</div>`;
-        } else if (srv.phase === "stopping") {
-          bodyHtml = `<div class="status-msg">${esc(srv.message || "Остановка сервера…")}</div>`;
+        } else if (isStopping) {
+          bodyHtml = `<div class="status-msg">${esc(srv.message || "Остановка сервера в фоне…")}</div>`;
         }
+
+        const actionsHtml = isLaunchErr
+          ? `<button class="btn btn-sm" data-dismiss-cloud="${cloudId}" data-dismiss-inst="${esc(instKey)}">Скрыть</button>`
+          : `
+              <button class="btn btn-danger btn-sm" ${isStopping ? "disabled" : ""} data-down-cloud="${cloudId}" data-down-inst="${esc(instKey)}" data-down-label="${esc(modelTitle)} (${esc(srv.gpu || instKey)}, ${esc(rep.cloud || cloudId)})">${isStopping ? "Удаляется…" : "Погасить"}</button>
+              <details class="more-menu" data-menu-key="${esc(menuKey)}" ${openMenus.has(menuKey) ? "open" : ""}>
+                <summary class="btn btn-ghost btn-sm">Ещё ▾</summary>
+                <div class="more-dropdown">
+                  <a class="menu-item" href="${esc(grafURL)}" target="_blank" rel="noopener">Grafana</a>
+                  <button type="button" class="menu-item" data-remote-cloud="${cloudId}" data-remote-inst="${esc(instKey)}">Логи / SSH</button>
+                  <button type="button" class="menu-item" data-reconn-cloud="${cloudId}" data-reconn-inst="${esc(instKey)}">Переподключить</button>
+                  <button type="button" class="menu-item" data-copy="${esc(modelID)}" data-copy-label="ID модели">Копировать ID модели</button>
+                </div>
+              </details>
+            `;
 
         const activeCard = `
           <div class="server-card">
@@ -288,38 +334,32 @@
             </div>
             <div class="server-specs">${specs.join(`<span class="sep">·</span>`)}</div>
             ${bodyHtml}
-            <div class="server-actions">
-              <button class="btn btn-danger btn-sm" data-down-cloud="${cloudId}" data-down-inst="${esc(instKey)}" data-down-label="${esc(modelTitle)} (${esc(srv.gpu || instKey)}, ${esc(rep.cloud || cloudId)})">Погасить</button>
-              <details class="more-menu" data-menu-key="${esc(menuKey)}" ${openMenus.has(menuKey) ? "open" : ""}>
-                <summary class="btn btn-ghost btn-sm">Ещё ▾</summary>
-                <div class="more-dropdown">
-                  <a class="menu-item" href="${esc(grafURL)}" target="_blank" rel="noopener">Grafana</a>
-                  <button type="button" class="menu-item" data-remote-cloud="${cloudId}" data-remote-inst="${esc(instKey)}">Логи / SSH</button>
-                  <button type="button" class="menu-item" data-reconn-cloud="${cloudId}" data-reconn-inst="${esc(instKey)}">Переподключить</button>
-                  <button type="button" class="menu-item" data-copy="${esc(modelID)}" data-copy-label="ID модели">Копировать ID модели</button>
-                </div>
-              </details>
-            </div>
+            <div class="server-actions">${actionsHtml}</div>
           </div>
         `;
         activeCards.push(activeCard);
       });
     });
 
-    $("serversCount").textContent = String(st.active_machines || activeCards.length);
-    $("btnDownAll").classList.toggle("hidden", activeCards.length < 2);
+    $("serversCount").textContent = String(st.active_machines || realActiveCount);
+    $("btnDownAll").classList.toggle("hidden", realActiveCount < 2);
 
     const grid = $("serversGrid");
+    const alertsHtml = cloudAlerts.join("");
     if (activeCards.length === 0) {
-      grid.innerHTML = `
+      grid.innerHTML = alertsHtml + `
         <div class="empty-state">
           <div style="font-size:16px;font-weight:600;margin-bottom:6px;">Активных GPU-серверов сейчас нет</div>
           <div class="muted" style="margin-bottom:14px;">Оплата облаков не идёт. Выберите GPU во вкладке «Арендовать GPU».</div>
-          <button class="btn btn-primary" id="emptyGoMarket">Открыть рынок GPU</button>
+          <a class="btn btn-primary" id="emptyGoMarket" href="#market">Открыть рынок GPU</a>
         </div>`;
-      $("emptyGoMarket").addEventListener("click", () => document.querySelector('.tab[data-tab="market"]').click());
+      $("emptyGoMarket").addEventListener("click", (ev) => {
+        if (!isPlainLeftClick(ev)) return;
+        ev.preventDefault();
+        activateTab("market");
+      });
     } else {
-      grid.innerHTML = activeCards.join("");
+      grid.innerHTML = alertsHtml + activeCards.join("");
     }
 
     // Wire dynamic buttons inside server cards and "Ещё" menus
@@ -344,6 +384,19 @@
     });
     grid.querySelectorAll("[data-down-cloud]").forEach((b) => {
       b.addEventListener("click", () => openDownModal(b.dataset.downCloud, b.dataset.downInst, false, b.dataset.downLabel));
+    });
+    grid.querySelectorAll("[data-dismiss-cloud]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        b.disabled = true;
+        try {
+          const res = await api("/api/v1/down", { method: "POST", body: { cloud: b.dataset.dismissCloud, instance: b.dataset.dismissInst, all: false } });
+          if (res.status) renderStatus(res.status);
+          state.offersLoadedOnce = false;
+        } catch (e) {
+          b.disabled = false;
+          toast(e.message, "err");
+        }
+      });
     });
     grid.querySelectorAll("[data-remote-cloud]").forEach((b) => {
       b.addEventListener("click", () => {
@@ -525,6 +578,7 @@
         body: { cloud: p.offer.cloud, offer_id: p.offer.id, model: p.model },
       });
       if (res.status) renderStatus(res.status);
+      state.offersLoadedOnce = false;
       $("rentModal").classList.add("hidden");
       toast(`Аренда запущена: ${p.offer.gpu} · ${p.model} (${p.offer.cloud_name}). Можно заказать ещё сервер или перейти на «Серверы».`);
     } catch (e) {
@@ -546,10 +600,11 @@
     if (!p) return;
     $("downConfirm").disabled = true;
     try {
-      const res = await api("/api/v1/down", { method: "POST", body: p });
+      const res = await api("/api/v1/down", { method: "POST", body: { ...p, async: true } });
       if (res.status) renderStatus(res.status);
+      state.offersLoadedOnce = false;
       $("downModal").classList.add("hidden");
-      toast("Машина удалена, оплата остановлена");
+      toast("Удаление запущено в фоне - сервер подтвердит остановку оплаты автоматически");
     } catch (e) {
       toast(e.message, "err");
     } finally {
@@ -775,6 +830,7 @@
     } catch (e) {
       toast("Не удалось загрузить статус: " + e.message, "err");
     }
+    activateTab(tabFromHash(), false);
 
     const es = new EventSource("/api/v1/events");
     es.onopen = () => {

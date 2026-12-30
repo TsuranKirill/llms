@@ -450,12 +450,30 @@ func (s *Server) handleDown(w http.ResponseWriter, r *http.Request) {
 		Cloud    string `json:"cloud"`
 		Instance string `json:"instance"`
 		All      bool   `json:"all"`
+		Async    bool   `json:"async"`
 	}
 	if err := readJSON(r, &req); err != nil {
 		writeErr(w, http.StatusBadRequest, "некорректный JSON: "+err.Error())
 		return
 	}
 	if strings.EqualFold(strings.TrimSpace(req.Cloud), "all") && req.All {
+		if req.Async {
+			for _, cl := range app.AllClouds() {
+				p, err := s.hub.Panel(cl)
+				if err != nil || p.Config().Key == "" {
+					continue
+				}
+				panel := p
+				panel.MarkStopping("", true)
+				panel.Go("удаление", func() {
+					if err := panel.RemoveServer(context.Background(), "", true); err != nil {
+						panel.Log("ошибка удаления: " + err.Error())
+					}
+				})
+			}
+			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "accepted": true, "status": s.hub.Status(r.Context())})
+			return
+		}
 		var errs []string
 		for _, cl := range app.AllClouds() {
 			p, err := s.hub.Panel(cl)
@@ -487,7 +505,18 @@ func (s *Server) handleDown(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if err := panel.RemoveServer(r.Context(), strings.TrimSpace(req.Instance), req.All); err != nil {
+	inst := strings.TrimSpace(req.Instance)
+	if req.Async {
+		panel.MarkStopping(inst, req.All)
+		panel.Go("удаление", func() {
+			if err := panel.RemoveServer(context.Background(), inst, req.All); err != nil {
+				panel.Log("ошибка удаления: " + err.Error())
+			}
+		})
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "accepted": true, "status": s.hub.Status(r.Context())})
+		return
+	}
+	if err := panel.RemoveServer(r.Context(), inst, req.All); err != nil {
 		writeJSON(w, http.StatusConflict, map[string]any{
 			"ok":     false,
 			"error":  err.Error(),

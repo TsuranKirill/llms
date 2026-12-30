@@ -17,6 +17,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/TsuranKirill/llms/internal/profiles"
 )
 
 // Both real provider adapters talk only to these loopback HTTP and SSH servers.
@@ -503,4 +505,111 @@ func TestParallelRentSameCloud(t *testing.T) {
 		t.Fatalf("second rent failed: %v", e)
 	}
 	_ = c.RemoveServer(ctx, "", true)
+}
+
+func TestFleetFailedUpPreservesModelAndDismissesCleanly(t *testing.T) {
+	rig := newRig(t, "", "ready")
+	c := NewPanel(rig.dir, CloudVast)
+	cfg := c.Config()
+	cfg.Key = "local-test"
+	cfg.UsdRub = 83
+	cfg.RateDate = time.Now().Format("02.01.2006")
+	c.setConfig(cfg)
+	c.poll = time.Millisecond
+	c.rates = rig.srv.URL + "/rate"
+
+	var podsErr bool
+	var mu sync.Mutex
+	c.p = testVast(t, func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		failPods := podsErr
+		mu.Unlock()
+		switch r.URL.Path {
+		case "/v0/users/current/":
+			io.WriteString(w, `{"credit":10}`)
+		case "/v0/bundles/":
+			io.WriteString(w, `{"offers":[]}`)
+		case "/v1/instances/":
+			if failPods {
+				w.WriteHeader(http.StatusInternalServerError)
+				io.WriteString(w, `{"error":"cloud offline"}`)
+				return
+			}
+			io.WriteString(w, `{"instances":[]}`)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	})
+
+	ctx := context.Background()
+	err := c.UpWith(ctx, UpOptions{Model: profiles.MuseGlimmer, OfferID: "57742156", Wait: true})
+	if err == nil || !strings.Contains(err.Error(), "57742156") {
+		t.Fatalf("expected missing offer error for 57742156, got: %v", err)
+	}
+
+	rows := c.Servers()
+	if len(rows) != 1 {
+		t.Fatalf("expected 1 slot, got %d", len(rows))
+	}
+	if rows[0].Model != profiles.MuseGlimmer || rows[0].ModelLabel != "Muse Glimmer 1.5 30B Uncensored" {
+		t.Fatalf("failed launch must preserve requested model, got model=%q label=%q", rows[0].Model, rows[0].ModelLabel)
+	}
+	if rows[0].ID != "" || rows[0].Phase != "error" || !strings.Contains(rows[0].Message, "57742156") {
+		t.Fatalf("unexpected failed slot state: %+v", rows[0])
+	}
+
+	// Daemon restart must clear unrented persisted error instead of resurrecting a ghost error card.
+	restarted := NewPanel(rig.dir, CloudVast)
+	restarted.p = c.p
+	if err := restarted.RefreshServers(ctx); err != nil {
+		t.Fatal(err)
+	}
+	rr := restarted.Servers()
+	if len(rr) != 1 || rr[0].Phase != "off" || rr[0].Message != "" {
+		t.Fatalf("unrented launch error resurrected after restart: %+v", rr)
+	}
+
+	// Re-trigger error and verify dismissing slot-1 works immediately even when the cloud API is offline.
+	if err := c.UpWith(ctx, UpOptions{Model: profiles.MuseGlimmer, OfferID: "57742156", Wait: true}); err == nil {
+		t.Fatal("expected second missing offer error")
+	}
+	mu.Lock()
+	podsErr = true
+	mu.Unlock()
+	if err := c.RemoveServer(ctx, "slot-1", false); err != nil {
+		t.Fatalf("dismissing unrented error slot failed: %v", err)
+	}
+	rows = c.Servers()
+	if len(rows) != 1 || rows[0].Phase != "off" || rows[0].Message != "" {
+		t.Fatalf("slot was not cleared after dismiss: %+v", rows)
+	}
+}
+
+func TestFleetInventoryErrorDoesNotSpawnGhostIdleSlot(t *testing.T) {
+	rig := newRig(t, "", "ready")
+	c := NewPanel(rig.dir, CloudQuickPod)
+	adapter := c.p.(*QuickPod)
+	adapter.Base = rig.srv.URL
+	c.p = hookedProvider{
+		Provider: adapter,
+		pods: func(context.Context) ([]Pod, error) {
+			return nil, errors.New("HTTP 403: доступ временно ограничен защитой провайдера")
+		},
+	}
+
+	ctx := context.Background()
+	if err := c.RefreshServers(ctx); err == nil {
+		t.Fatal("expected inventory refresh error")
+	}
+	rows := c.Servers()
+	if len(rows) != 1 {
+		t.Fatalf("expected 1 idle slot, got %+v", rows)
+	}
+	if rows[0].ID != "" || rows[0].Phase != "off" {
+		t.Fatalf("idle slot must stay off during inventory error instead of spawning ghost card: %+v", rows[0])
+	}
+	rep := c.StatusReport(ctx, true, os.Getpid())
+	if !strings.Contains(rep.InventoryError, "HTTP 403") {
+		t.Fatalf("expected cloud-level InventoryError in StatusReport, got %q", rep.InventoryError)
+	}
 }

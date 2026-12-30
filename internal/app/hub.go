@@ -306,7 +306,7 @@ func (h *Hub) Upstreams() []router.Upstream {
 		}
 		for _, w := range c.fleet.snapshot() {
 			info := w.serverInfo()
-			if info.ID == "" && info.Phase == "off" {
+			if info.ID == "" && (info.Phase == "off" || info.Phase == "error") {
 				continue
 			}
 			ready := info.Phase == "ready" && w.tunnel().alive() && info.API > 0 && info.Model != ""

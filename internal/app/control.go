@@ -36,29 +36,30 @@ type UpOptions struct {
 
 // StatusReport is the complete state of the cloud runner for CLI and control bridge output.
 type StatusReport struct {
-	Servers       []ServerInfo `json:"servers,omitempty"`
-	Cloud         string       `json:"cloud"`
-	Profile       string       `json:"profile"`
-	GUI           bool         `json:"gui"`
-	PID           int          `json:"pid,omitempty"`
-	Phase         string       `json:"phase"`
-	PhaseName     string       `json:"phase_name"`
-	Message       string       `json:"message"`
-	Tunnel        bool         `json:"tunnel"`
-	APIURL        string       `json:"api_url"`
-	APIReady      bool         `json:"api_ready"`
-	GrafanaURL    string       `json:"grafana_url"`
-	Model         string       `json:"model"`
-	IdleMin       int          `json:"idle_minutes"`
-	CreditUSD     *float64     `json:"credit_usd,omitempty"`
-	CreditRUB     *float64     `json:"credit_rub,omitempty"`
-	CreditChecked *time.Time   `json:"credit_checked_at,omitempty"`
-	CreditError   string       `json:"credit_error,omitempty"`
-	Rate          float64      `json:"usd_rub"`
-	RateDate      string       `json:"usd_rub_date,omitempty"`
-	RateError     string       `json:"rate_error,omitempty"`
-	Machines      []Machine    `json:"machines"`
-	BlockedCount  int          `json:"blocked_count"`
+	Servers        []ServerInfo `json:"servers,omitempty"`
+	Cloud          string       `json:"cloud"`
+	Profile        string       `json:"profile"`
+	GUI            bool         `json:"gui"`
+	PID            int          `json:"pid,omitempty"`
+	Phase          string       `json:"phase"`
+	PhaseName      string       `json:"phase_name"`
+	Message        string       `json:"message"`
+	Tunnel         bool         `json:"tunnel"`
+	APIURL         string       `json:"api_url"`
+	APIReady       bool         `json:"api_ready"`
+	GrafanaURL     string       `json:"grafana_url"`
+	Model          string       `json:"model"`
+	IdleMin        int          `json:"idle_minutes"`
+	CreditUSD      *float64     `json:"credit_usd,omitempty"`
+	CreditRUB      *float64     `json:"credit_rub,omitempty"`
+	CreditChecked  *time.Time   `json:"credit_checked_at,omitempty"`
+	CreditError    string       `json:"credit_error,omitempty"`
+	Rate           float64      `json:"usd_rub"`
+	RateDate       string       `json:"usd_rub_date,omitempty"`
+	RateError      string       `json:"rate_error,omitempty"`
+	Machines       []Machine    `json:"machines"`
+	BlockedCount   int          `json:"blocked_count"`
+	InventoryError string       `json:"inventory_error,omitempty"`
 }
 
 // OfferItem is a normalized offer with RUB prices and optional rejection reason for CLI inspection.
@@ -255,6 +256,14 @@ func (c *Core) UpWith(ctx context.Context, opts UpOptions) error {
 	}
 	if opts.resumeOnly && len(c.View().Machines) == 0 {
 		return errors.New("аренда уже завершена")
+	}
+	if opts.Model != "" && len(c.View().Machines) == 0 {
+		c.mu.Lock()
+		c.st.Model = opts.Model
+		if c.slot != nil {
+			_ = c.saveState()
+		}
+		c.mu.Unlock()
 	}
 	if opts.reconnect {
 		c.closeTunnel()

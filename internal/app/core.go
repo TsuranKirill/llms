@@ -123,6 +123,8 @@ func (c *Core) View() View {
 	v.Model = Model
 	if len(v.Machines) > 0 && (c.slot != nil || v.Machines[0].Model != "") {
 		v.Model = v.Machines[0].Model
+	} else if c.st.Model != "" {
+		v.Model = c.st.Model
 	}
 	if c.tun != nil {
 		v.IdleMin = int(time.Since(time.Unix(c.tun.lastUse.Load(), 0)).Minutes())

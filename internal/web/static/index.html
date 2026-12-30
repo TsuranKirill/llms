@@ -39,10 +39,10 @@
   </header>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="servers">Серверы <span id="serversCount" class="badge">0</span></button>
-    <button class="tab" data-tab="market">Арендовать GPU</button>
-    <button class="tab" data-tab="logs">Логи</button>
-    <button class="tab" data-tab="settings">Настройки и Doctor</button>
+    <a class="tab active" href="#servers" data-tab="servers">Серверы <span id="serversCount" class="badge">0</span></a>
+    <a class="tab" href="#market" data-tab="market">Арендовать GPU</a>
+    <a class="tab" href="#logs" data-tab="logs">Логи</a>
+    <a class="tab" href="#settings" data-tab="settings">Настройки и Doctor</a>
     <div class="tabs-right">
       <button id="btnRefreshAll" class="btn btn-ghost">Обновить</button>
     </div>
@@ -55,7 +55,7 @@
         <h2>Активные серверы</h2>
         <div class="btn-row">
           <button id="btnDownAll" class="btn btn-danger hidden">Погасить все</button>
-          <button id="btnGoMarket" class="btn btn-primary">+ Арендовать GPU</button>
+          <a id="btnGoMarket" class="btn btn-primary" href="#market">+ Арендовать GPU</a>
         </div>
       </div>
 

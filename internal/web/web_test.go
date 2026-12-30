@@ -11,11 +11,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/TsuranKirill/llms/internal/app"
 	"github.com/TsuranKirill/llms/internal/cli"
+	"github.com/TsuranKirill/llms/internal/profiles"
 	"github.com/TsuranKirill/llms/internal/router"
 	"github.com/TsuranKirill/llms/internal/web"
 )
@@ -84,6 +86,18 @@ func TestWebServerSecurityAndStaticAssets(t *testing.T) {
 	}
 	if strings.Contains(string(body), `id="cloudBars"`) {
 		t.Fatal("index.html should not contain removed cloudBars on main servers tab")
+	}
+	// Navigation tabs and "+ Арендовать GPU" must be real hash links for native middle-click / Ctrl+Click.
+	for _, want := range []string{
+		`<a class="tab active" href="#servers" data-tab="servers">`,
+		`<a class="tab" href="#market" data-tab="market">`,
+		`<a class="tab" href="#logs" data-tab="logs">`,
+		`<a class="tab" href="#settings" data-tab="settings">`,
+		`<a id="btnGoMarket" class="btn btn-primary" href="#market">`,
+	} {
+		if !strings.Contains(string(body), want) {
+			t.Fatalf("index.html missing native hash link %q", want)
+		}
 	}
 	// Router bar belongs in Settings tab, after tab-settings opens.
 	tabSettingsIdx := strings.Index(string(body), `id="tab-settings"`)
@@ -336,4 +350,178 @@ func TestUnifiedCLIViaLiveDaemon(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("shutdown callback was not triggered by llms-cli stop")
 	}
+}
+
+func TestWebServerFailedUpModelDismissAndAsyncDown(t *testing.T) {
+	_, hub, srv := setupTestHub(t)
+
+	var (
+		mu            sync.Mutex
+		instances     []map[string]any
+		releaseDelete = make(chan struct{})
+		deleteStarted = make(chan struct{}, 1)
+	)
+	fakeVast := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.URL.Path == "/rate":
+			io.WriteString(w, `<ValCurs Date="30.12.2026"><Valute><CharCode>USD</CharCode><Nominal>1</Nominal><Value>83,00</Value></Valute></ValCurs>`)
+		case r.URL.Path == "/v0/users/current/":
+			io.WriteString(w, `{"credit":10}`)
+		case r.URL.Path == "/v0/bundles/":
+			io.WriteString(w, `{"offers":[]}`)
+		case r.URL.Path == "/v1/instances/":
+			mu.Lock()
+			list := append([]map[string]any(nil), instances...)
+			mu.Unlock()
+			if list == nil {
+				list = []map[string]any{}
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"instances": list})
+		case r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/v0/instances/"):
+			select {
+			case deleteStarted <- struct{}{}:
+			default:
+			}
+			<-releaseDelete
+			id := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/v0/instances/"), "/")
+			mu.Lock()
+			var keep []map[string]any
+			for _, it := range instances {
+				if it["id"] != id {
+					keep = append(keep, it)
+				}
+			}
+			instances = keep
+			mu.Unlock()
+			io.WriteString(w, `{"success":true}`)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer fakeVast.Close()
+
+	vastPanel, err := hub.Panel(app.CloudVast)
+	if err != nil {
+		t.Fatal(err)
+	}
+	vastPanel.SetTestEndpoints(fakeVast.URL, fakeVast.URL+"/rate", time.Millisecond)
+
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+
+	postJSON := func(path, payload string) (*http.Response, []byte) {
+		t.Helper()
+		req, err := http.NewRequest(http.MethodPost, ts.URL+path, strings.NewReader(payload))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-LLMS-Token", srv.Token())
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		raw, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		return resp, raw
+	}
+
+	// 1. Failed rent for Muse Glimmer must keep Muse Glimmer (not default Qwen4) in /api/v1/status.
+	resp, raw := postJSON("/api/v1/up", `{"cloud":"vast","offer_id":"57742156","model":"`+profiles.MuseGlimmer+`","wait":true}`)
+	if resp.StatusCode != http.StatusConflict {
+		t.Fatalf("expected 409 for missing offer, got %d: %s", resp.StatusCode, raw)
+	}
+	var upRes struct {
+		OK     bool          `json:"ok"`
+		Error  string        `json:"error"`
+		Status app.HubStatus `json:"status"`
+	}
+	if err := json.Unmarshal(raw, &upRes); err != nil {
+		t.Fatal(err)
+	}
+	vastSrv := upRes.Status.Clouds["vast"].Servers
+	if len(vastSrv) != 1 || vastSrv[0].Model != profiles.MuseGlimmer || vastSrv[0].ModelLabel != "Muse Glimmer 1.5 30B Uncensored" || vastSrv[0].Phase != "error" {
+		t.Fatalf("failed /api/v1/up reported wrong model/state: %+v", vastSrv)
+	}
+	if upRes.Status.Router != nil && len(upRes.Status.Router.Upstreams) != 0 {
+		t.Fatalf("failed unrented launch must not appear in router upstreams: %+v", upRes.Status.Router.Upstreams)
+	}
+
+	// 2. Dismissing the unrented error slot via POST /api/v1/down clears it to off.
+	resp, raw = postJSON("/api/v1/down", `{"cloud":"vast","instance":"slot-1","all":false}`)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("dismiss /api/v1/down failed: %d %s", resp.StatusCode, raw)
+	}
+	var dismissRes struct {
+		OK     bool          `json:"ok"`
+		Status app.HubStatus `json:"status"`
+	}
+	if err := json.Unmarshal(raw, &dismissRes); err != nil {
+		t.Fatal(err)
+	}
+	vastSrv = dismissRes.Status.Clouds["vast"].Servers
+	if len(vastSrv) != 1 || vastSrv[0].Phase != "off" || vastSrv[0].Message != "" {
+		t.Fatalf("dismiss did not clear slot-1: %+v", vastSrv)
+	}
+
+	// 3. Async /api/v1/down returns immediately with accepted=true and phase=stopping while cloud DELETE blocks.
+	mu.Lock()
+	instances = []map[string]any{{
+		"id":            "999001",
+		"label":         app.VastLabel + "-test",
+		"actual_status": "running",
+		"gpu_name":      "RTX 3090",
+		"gpu_ram":       24576,
+		"cpu_ram":       64000,
+		"dph_total":     0.15,
+	}}
+	mu.Unlock()
+	if err := vastPanel.RefreshServers(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+
+	started := time.Now()
+	resp, raw = postJSON("/api/v1/down", `{"cloud":"vast","instance":"999001","all":false,"async":true}`)
+	elapsed := time.Since(started)
+	if resp.StatusCode != http.StatusOK || elapsed > 2*time.Second {
+		t.Fatalf("async /api/v1/down blocked or failed: status=%d elapsed=%v body=%s", resp.StatusCode, elapsed, raw)
+	}
+	var asyncRes struct {
+		OK       bool          `json:"ok"`
+		Accepted bool          `json:"accepted"`
+		Status   app.HubStatus `json:"status"`
+	}
+	if err := json.Unmarshal(raw, &asyncRes); err != nil {
+		t.Fatal(err)
+	}
+	if !asyncRes.Accepted {
+		t.Fatalf("expected accepted=true in async down response: %s", raw)
+	}
+	if srvs := asyncRes.Status.Clouds["vast"].Servers; len(srvs) != 1 || srvs[0].Phase != "stopping" {
+		t.Fatalf("expected immediate phase=stopping on async down, got %+v", srvs)
+	}
+
+	// Wait for background DELETE to start, then release it and verify server transitions cleanly to off.
+	select {
+	case <-deleteStarted:
+	case <-time.After(3 * time.Second):
+		close(releaseDelete)
+		t.Fatal("background DELETE did not start")
+	}
+	close(releaseDelete)
+
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		r, err := http.Get(ts.URL + "/api/v1/status")
+		if err == nil {
+			var st app.HubStatus
+			_ = json.NewDecoder(r.Body).Decode(&st)
+			r.Body.Close()
+			if srvs := st.Clouds["vast"].Servers; len(srvs) == 1 && srvs[0].ID == "" && srvs[0].Phase == "off" {
+				return
+			}
+		}
+		time.Sleep(30 * time.Millisecond)
+	}
+	t.Fatal("background async deletion did not finish cleanly within 5s")
 }

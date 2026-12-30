@@ -162,7 +162,12 @@ func (f *Fleet) makeWorker(n int) *Core {
 	}
 	w.loadState()
 	if w.st.Phase == "error" {
-		w.phase, w.message = w.st.Phase, w.st.Message
+		if w.st.ID != "" || len(w.st.Pending) > 0 || w.st.Operation != "" {
+			w.phase, w.message = w.st.Phase, w.st.Message
+		} else {
+			w.st.Phase, w.st.Message, w.st.Model = "", "", ""
+			_ = w.saveState()
+		}
 	}
 	if w.st.APIPort != 0 {
 		w.slot.api, w.slot.grafana = w.st.APIPort, w.st.GrafanaPort
@@ -249,7 +254,7 @@ func (c *Core) Servers() []ServerInfo {
 	var result []ServerInfo
 	for _, w := range c.fleet.snapshot() {
 		r := w.serverInfo()
-		if problem != "" {
+		if problem != "" && (r.ID != "" || !slotFree(w) || r.Phase != "off") {
 			r.Phase = "unverified"
 			r.Message = problem
 		}
@@ -677,6 +682,20 @@ func (f *Fleet) down(ctx context.Context, id string, all bool, reason string) er
 		return leaseErr
 	}
 	defer release()
+	if !all && id != "" {
+		if err := f.load(); err != nil {
+			return err
+		}
+		if w, err := f.target(id); err == nil && slotFree(w) {
+			if v := w.View(); v.Phase == "error" || v.Phase == "unverified" {
+				w.mu.Lock()
+				w.st.Model = ""
+				w.mu.Unlock()
+				w.set("off", "")
+			}
+			return nil
+		}
+	}
 	if err := f.refresh(ctx); err != nil {
 		return err
 	}
@@ -693,6 +712,12 @@ func (f *Fleet) down(ctx context.Context, id string, all bool, reason string) er
 	var errs []error
 	for _, w := range targets {
 		if slotFree(w) {
+			if v := w.View(); v.Phase == "error" || v.Phase == "unverified" {
+				w.mu.Lock()
+				w.st.Model = ""
+				w.mu.Unlock()
+				w.set("off", "")
+			}
 			continue
 		}
 		w.Down(reason)
@@ -706,7 +731,7 @@ func (f *Fleet) down(ctx context.Context, id string, all bool, reason string) er
 func (f *Fleet) status(ctx context.Context, gui bool, pid int) StatusReport {
 	if !gui {
 		if err := f.refresh(ctx); err != nil {
-			return StatusReport{Cloud: f.owner.cloud.Name(), Phase: "error", Message: err.Error()}
+			return StatusReport{Cloud: f.owner.cloud.Name(), Phase: "error", Message: err.Error(), InventoryError: err.Error()}
 		}
 		_, _ = f.owner.refreshCredit(ctx)
 	}
@@ -716,6 +741,9 @@ func (f *Fleet) status(ctx context.Context, gui bool, pid int) StatusReport {
 	}
 	rep := selected.StatusReport(ctx, true, pid)
 	rep.GUI = gui
+	f.mu.Lock()
+	rep.InventoryError = f.inventoryError
+	f.mu.Unlock()
 	rep.Servers = f.owner.Servers()
 	rep.Machines = nil
 	for _, w := range f.snapshot() {
@@ -739,6 +767,32 @@ func (c *Core) RefreshServers(ctx context.Context) error {
 }
 func (c *Core) RemoveServer(ctx context.Context, id string, all bool) error {
 	return c.fleet.down(ctx, id, all, "вручную")
+}
+func (c *Core) MarkStopping(id string, all bool) {
+	if c.fleet == nil {
+		return
+	}
+	if err := c.fleet.load(); err != nil {
+		return
+	}
+	var targets []*Core
+	if all {
+		targets = c.fleet.snapshot()
+	} else if w, err := c.fleet.target(id); err == nil {
+		targets = []*Core{w}
+	}
+	for _, w := range targets {
+		if slotFree(w) {
+			continue
+		}
+		w.mu.Lock()
+		cancel := w.cancelUp
+		w.mu.Unlock()
+		if cancel != nil {
+			cancel()
+		}
+		w.set("stopping", "остановка сервера в фоне…")
+	}
 }
 func (c *Core) ReconnectServer(ctx context.Context, id string) error {
 	w, err := c.fleet.target(id)
